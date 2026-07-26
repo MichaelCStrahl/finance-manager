@@ -1,12 +1,17 @@
 import { SumExpensesByMonthUseCase } from '@/src/application/use-cases/sum-expenses-by-month'
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
+import { InMemoryExpensesTagsRepository } from '@/test/repositories/in-memory-expenses-tags-repository'
 
+let inMemoryExpensesTagsRepository: InMemoryExpensesTagsRepository
 let inMemoryExpensesRepository: InMemoryExpensesRepository
 let sut: SumExpensesByMonthUseCase
 
 describe('Sum Expenses By Month Use Case', () => {
   beforeEach(() => {
-    inMemoryExpensesRepository = new InMemoryExpensesRepository()
+    inMemoryExpensesTagsRepository = new InMemoryExpensesTagsRepository()
+    inMemoryExpensesRepository = new InMemoryExpensesRepository(
+      inMemoryExpensesTagsRepository,
+    )
     sut = new SumExpensesByMonthUseCase(inMemoryExpensesRepository)
   })
 

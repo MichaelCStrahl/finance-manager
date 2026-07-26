@@ -1,3 +1,4 @@
+import { TagsRepository } from '@/src/application/repositories/tags-repository'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 
 export interface CreateExpenseUseCaseRequest {
@@ -17,7 +18,10 @@ export interface CreateExpenseUseCaseResponse {
 }
 
 export class CreateExpenseUseCase {
-  constructor(private expensesRepository: ExpensesRepository) {}
+  constructor(
+    private expensesRepository: ExpensesRepository,
+    private tagsRepository: TagsRepository,
+  ) { }
 
   async execute({
     name,
@@ -32,7 +36,17 @@ export class CreateExpenseUseCase {
   }: CreateExpenseUseCaseRequest): Promise<CreateExpenseUseCaseResponse> {
     // TODO: validar se categoryId existe (categoryRepository)
     // TODO: validar se paymentMethodId existe (paymentMethodRepository)
-    // TODO: validar se tagIds existem (tagRepository)
+
+    // remove duplicates and empty strings from tagIds
+    const uniqueTagIds = [...new Set(tagIds ?? [])]
+
+    if (uniqueTagIds.length > 0) {
+      const tags = await this.tagsRepository.findManyByIds(uniqueTagIds)
+
+      if (tags.length !== uniqueTagIds.length) {
+        throw new Error('One or more tags were not found.')
+      }
+    }
 
     const expense = await this.expensesRepository.create({
       name,
@@ -43,7 +57,7 @@ export class CreateExpenseUseCase {
       categoryId,
       paymentMethodId,
       comment,
-      tagIds,
+      tagIds: uniqueTagIds,
     })
 
     return { expense }

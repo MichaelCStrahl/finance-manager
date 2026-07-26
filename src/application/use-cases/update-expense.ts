@@ -1,3 +1,4 @@
+import { TagsRepository } from '@/src/application/repositories/tags-repository'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 
 export interface UpdateExpenseUseCaseRequest {
@@ -18,7 +19,10 @@ export interface UpdateExpenseUseCaseResponse {
 }
 
 export class UpdateExpenseUseCase {
-  constructor(private expensesRepository: ExpensesRepository) { }
+  constructor(
+    private expensesRepository: ExpensesRepository,
+    private tagsRepository: TagsRepository,
+  ) { }
 
   async execute({
     id,
@@ -34,12 +38,22 @@ export class UpdateExpenseUseCase {
   }: UpdateExpenseUseCaseRequest): Promise<UpdateExpenseUseCaseResponse> {
     // TODO: validar se categoryId existe (categoryRepository)
     // TODO: validar se paymentMethodId existe (paymentMethodRepository)
-    // TODO: validar se tagIds existem (tagRepository)
 
     const existingExpense = await this.expensesRepository.findById(id)
 
     if (!existingExpense) {
       throw new Error('Expense not found')
+    }
+
+    const uniqueTagIds =
+      tagIds === undefined ? undefined : [...new Set(tagIds)]
+
+    if (uniqueTagIds && uniqueTagIds.length > 0) {
+      const tags = await this.tagsRepository.findManyByIds(uniqueTagIds)
+
+      if (tags.length !== uniqueTagIds.length) {
+        throw new Error('One or more tags were not found.')
+      }
     }
 
     const expense = await this.expensesRepository.update(id, {
@@ -51,7 +65,7 @@ export class UpdateExpenseUseCase {
       categoryId,
       paymentMethodId,
       comment,
-      tagIds,
+      tagIds: uniqueTagIds,
     })
 
     return { expense }

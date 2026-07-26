@@ -87,7 +87,7 @@ Não trocar para WatermelonDB “por precaução” — só faria sentido numa r
 | Recorrência | Pontual, por N meses (ex.: parcela no cartão) ou indeterminada (ex.: aluguel) |
 | Categorias | Toda despesa pertence a uma categoria |
 | Forma de pagamento | Toda despesa tem um meio: cartão, dinheiro, PIX, etc. |
-| Tags | Tags prontas + tags cadastráveis pelo usuário |
+| Tags | Tags prontas + tags cadastráveis pelo usuário; exclusão só se a tag **não** estiver vinculada a nenhuma despesa (`expense_tags`) |
 | Comentários | Texto opcional para contextualizar o gasto |
 | Somatório | Deve existir total de despesas (no mês exibido) |
 | Exclusão | Deve ser possível deletar uma despesa |
@@ -285,6 +285,8 @@ incomes (independente)
 
 Com `ON DELETE CASCADE` em `expenseId` para limpar vínculos ao deletar despesa.
 
+> Tags **não** usam cascade no `tagId`: a exclusão da tag é bloqueada na aplicação se ainda existir vínculo em `expense_tags` (ver §3.2 e §6.6).
+
 ### 4.3 Tipos TypeScript (domínio)
 
 ```ts
@@ -425,6 +427,8 @@ Fluxo:
 - Seleção de tags existentes no formulário de despesa.
 - Opção “criar nova tag” inline (nome único).
 - Tags system (seed) não precisam ser editáveis no MVP.
+- Exclusão de tag: só permitida se **nenhuma despesa** estiver usando a tag (sem linhas em `expense_tags` para aquele `tagId`). Caso contrário, bloquear com feedback claro (ex.: “Tag em uso”).
+- No MVP, tags se aplicam apenas a **despesas** (não há tags em receitas).
 
 ---
 
@@ -452,6 +456,7 @@ Contratos da camada de dados (independentes de pasta/arquivo). A implementação
 
 - `list()` — categorias, tags e formas de pagamento
 - `create(name)` — tags e, se necessário, categorias custom (formas de pagamento: só seeds no MVP)
+- `delete(id)` — tags: só se a tag **não** estiver em uso (sem vínculos em `expense_tags`); caso contrário, rejeitar
 
 ### Consulta de resumo
 
@@ -548,6 +553,7 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 - [ ] `createdAt` permanece inalterado após edição
 - [ ] Exclusão remove receita ou despesa (some de todos os meses cobertos)
 - [ ] Tags seed disponíveis; usuário pode cadastrar nova tag
+- [ ] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
 - [ ] App funciona offline (sem rede)
 - [ ] Cadastro feito via Bottom Sheet com escolha Receita/Despesa
 - [ ] Persistência via SQLite + Drizzle (schema tipado + migrations)

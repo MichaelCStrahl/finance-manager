@@ -1,20 +1,26 @@
 import { GetMonthSummaryUseCase } from '@/src/application/use-cases/get-month-summary'
 import { InMemoryIncomesRepository } from '@/test/repositories/in-memory-incomes-repository'
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
+import { InMemoryExpensesTagsRepository } from '@/test/repositories/in-memory-expenses-tags-repository'
 
 let inMemoryIncomesRepository: InMemoryIncomesRepository
+let inMemoryExpensesTagsRepository: InMemoryExpensesTagsRepository
 let inMemoryExpensesRepository: InMemoryExpensesRepository
 let sut: GetMonthSummaryUseCase
 
 describe('Get Month Summary Use Case', () => {
   beforeEach(() => {
     inMemoryIncomesRepository = new InMemoryIncomesRepository()
-    inMemoryExpensesRepository = new InMemoryExpensesRepository()
+    inMemoryExpensesTagsRepository = new InMemoryExpensesTagsRepository()
+    inMemoryExpensesRepository = new InMemoryExpensesRepository(
+      inMemoryExpensesTagsRepository,
+    )
     sut = new GetMonthSummaryUseCase(
       inMemoryIncomesRepository,
       inMemoryExpensesRepository,
     )
   })
+
 
   it('should return the month summary', async () => {
     await inMemoryIncomesRepository.create({

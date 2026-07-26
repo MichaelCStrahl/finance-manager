@@ -1,12 +1,17 @@
-import { ListExpensesByMonthUseCase } from '@/src/application/use-cases/list-expenses-by-month'
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
+import { ListExpensesByMonthUseCase } from '@/src/application/use-cases/list-expenses-by-month'
+import { InMemoryExpensesTagsRepository } from '@/test/repositories/in-memory-expenses-tags-repository'
 
+let inMemoryExpensesTagsRepository: InMemoryExpensesTagsRepository
 let inMemoryExpensesRepository: InMemoryExpensesRepository
 let sut: ListExpensesByMonthUseCase
 
 describe('List Expenses By Month Use Case', () => {
   beforeEach(() => {
-    inMemoryExpensesRepository = new InMemoryExpensesRepository()
+    inMemoryExpensesTagsRepository = new InMemoryExpensesTagsRepository()
+    inMemoryExpensesRepository = new InMemoryExpensesRepository(
+      inMemoryExpensesTagsRepository,
+    )
     sut = new ListExpensesByMonthUseCase(inMemoryExpensesRepository)
   })
 
@@ -65,5 +70,22 @@ describe('List Expenses By Month Use Case', () => {
     expect(december.expenses).toHaveLength(0)
     expect(january.expenses).toHaveLength(1)
     expect(july.expenses).toHaveLength(1)
+  })
+
+  it('should hydrate tag ids when listing expenses', async () => {
+    const created = await inMemoryExpensesRepository.create({
+      name: 'Mercado',
+      amountCents: 8000,
+      occurredOn: '2026-07-01',
+      recurrenceType: 'once',
+      categoryId: 'category-1',
+      paymentMethodId: 'payment-1',
+      tagIds: ['tag-1', 'tag-2'],
+    })
+
+    const result = await sut.execute({ yearMonth: '2026-07' })
+
+    expect(result.expenses[0].id).toBe(created.id)
+    expect(result.expenses[0].tagIds).toEqual(['tag-1', 'tag-2'])
   })
 })
