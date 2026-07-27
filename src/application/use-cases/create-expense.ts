@@ -1,5 +1,6 @@
 import { TagsRepository } from '@/src/application/repositories/tags-repository'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
+import { CategoriesRepository } from '@/src/application/repositories/categories-repository'
 
 export interface CreateExpenseUseCaseRequest {
   name: string
@@ -19,8 +20,9 @@ export interface CreateExpenseUseCaseResponse {
 
 export class CreateExpenseUseCase {
   constructor(
-    private expensesRepository: ExpensesRepository,
     private tagsRepository: TagsRepository,
+    private expensesRepository: ExpensesRepository,
+    private categoriesRepository: CategoriesRepository,
   ) { }
 
   async execute({
@@ -34,10 +36,14 @@ export class CreateExpenseUseCase {
     comment,
     tagIds,
   }: CreateExpenseUseCaseRequest): Promise<CreateExpenseUseCaseResponse> {
-    // TODO: validar se categoryId existe (categoryRepository)
     // TODO: validar se paymentMethodId existe (paymentMethodRepository)
 
-    // remove duplicates and empty strings from tagIds
+    const category = await this.categoriesRepository.findById(categoryId)
+
+    if (!category) {
+      throw new Error('Category not found.')
+    }
+
     const uniqueTagIds = [...new Set(tagIds ?? [])]
 
     if (uniqueTagIds.length > 0) {

@@ -11,16 +11,16 @@ describe('List Tags Use Case', () => {
   })
 
   it('should be able to list tags', async () => {
-    await inMemoryTagsRepository.create({ name: 'mercado' })
-    await inMemoryTagsRepository.create({ name: 'lazer', isSystem: true })
+    await inMemoryTagsRepository.create({ name: 'Alimentação' })
+    await inMemoryTagsRepository.create({ name: 'Moradia', isSystem: true })
 
     const result = await sut.execute()
 
     expect(result.tags).toHaveLength(2)
     expect(result.tags).toEqual(
       expect.arrayContaining([
-        expect.objectContaining({ name: 'mercado', isSystem: false }),
-        expect.objectContaining({ name: 'lazer', isSystem: true }),
+        expect.objectContaining({ name: 'Alimentação', isSystem: false }),
+        expect.objectContaining({ name: 'Moradia', isSystem: true }),
       ]),
     )
   })

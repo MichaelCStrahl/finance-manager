@@ -12,7 +12,7 @@ describe('Create Tag Use Case', () => {
 
   it('should be able to create a tag', async () => {
     const result = await sut.execute({
-      name: 'mercado',
+      name: 'Alimentação',
     })
 
     expect(result.tag).toBeDefined()
@@ -20,7 +20,7 @@ describe('Create Tag Use Case', () => {
     expect(inMemoryTagsRepository.items[0]).toEqual(result.tag)
     expect(inMemoryTagsRepository.items[0]).toEqual(
       expect.objectContaining({
-        name: 'mercado',
+        name: 'Alimentação',
         isSystem: false,
       }),
     )
@@ -28,10 +28,10 @@ describe('Create Tag Use Case', () => {
 
   it('should trim tag name before creating', async () => {
     const result = await sut.execute({
-      name: '  lazer  ',
+      name: '  Lazer  ',
     })
 
-    expect(result.tag.name).toBe('lazer')
+    expect(result.tag.name).toBe('Lazer')
   })
 
   it('should not be able to create a tag with empty name', async () => {
@@ -44,12 +44,12 @@ describe('Create Tag Use Case', () => {
 
   it('should not be able to create a tag with duplicated name', async () => {
     await sut.execute({
-      name: 'mercado',
+      name: 'Alimentação',
     })
 
     await expect(
       sut.execute({
-        name: 'mercado',
+        name: 'Alimentação',
       }),
     ).rejects.toThrow('Tag name already exists.')
   })

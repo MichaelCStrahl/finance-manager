@@ -14,7 +14,7 @@ Permitir que o usuário registre, visualize, edite e exclua receitas e despesas 
 
 - CRUD de receitas e despesas
 - Recorrência personalizada (pontual, por N meses ou indeterminada)
-- Categorias, tags e forma de pagamento em despesas (cartão, dinheiro, PIX, etc.)
+- Categorias (agrupamento, ex.: Custos pessoais), tags (tipo de gasto, ex.: Moradia) e forma de pagamento em despesas
 - Comentários em receitas e despesas
 - Resumo do mês atual (receitas − despesas = saldo)
 - Cadastro via Bottom Sheet
@@ -85,9 +85,9 @@ Não trocar para WatermelonDB “por precaução” — só faria sentido numa r
 |-------|---------|
 | Campos obrigatórios | Nome, valor, data (ou mês), categoria, forma de pagamento |
 | Recorrência | Pontual, por N meses (ex.: parcela no cartão) ou indeterminada (ex.: aluguel) |
-| Categorias | Toda despesa pertence a uma categoria |
+| Categorias | Agrupamento do gasto (ex.: Custos pessoais, Custos profissionais, Custos fixos). Toda despesa pertence a **uma** categoria; exclusão só se **não** estiver vinculada a nenhuma despesa (`expenses.categoryId`) |
 | Forma de pagamento | Toda despesa tem um meio: cartão, dinheiro, PIX, etc. |
-| Tags | Tags prontas + tags cadastráveis pelo usuário; exclusão só se a tag **não** estiver vinculada a nenhuma despesa (`expense_tags`) |
+| Tags | Tipo / natureza do gasto (ex.: Moradia, Alimentação, Transporte). Seeds + tags cadastráveis; 0..N por despesa; exclusão só se **não** estiver vinculada a nenhuma despesa (`expense_tags`) |
 | Comentários | Texto opcional para contextualizar o gasto |
 | Somatório | Deve existir total de despesas (no mês exibido) |
 | Exclusão | Deve ser possível deletar uma despesa |
@@ -218,7 +218,11 @@ incomes (independente)
 | createdAt | TEXT NOT NULL | ISO-8601 |
 | updatedAt | TEXT NOT NULL | ISO-8601 |
 
-**Seeds sugeridos:** Moradia, Alimentação, Transporte, Saúde, Lazer, Educação, Outros.
+**Papel:** agrupar despesas em “buckets” financeiros (pessoal, profissional, fixo, etc.) — **não** classificar o tipo de gasto (isso é papel das tags).
+
+**Seeds sugeridos:** Custos pessoais, Custos profissionais, Custos fixos, Outros.
+
+> Relacionamento **1:N** com `expenses` via `categoryId`. A exclusão da categoria é bloqueada na aplicação se ainda existir despesa usando aquele `categoryId` (ver §3.2).
 
 #### `payment_methods`
 
@@ -243,7 +247,9 @@ incomes (independente)
 | createdAt | TEXT NOT NULL | ISO-8601 |
 | updatedAt | TEXT NOT NULL | ISO-8601 |
 
-**Seeds sugeridos:** lazer, farmácia, mercado, assinatura, urgente, trabalho.
+**Papel:** classificar o **tipo / natureza** do gasto (onde o dinheiro foi / para quê). Uma despesa pode ter várias tags.
+
+**Seeds sugeridos:** Moradia, Alimentação, Transporte, Saúde, Lazer, Educação, Outros.
 
 #### `incomes`
 
@@ -269,7 +275,7 @@ incomes (independente)
 | occurredOn | TEXT NOT NULL | Data de competência / início (YYYY-MM-DD) |
 | recurrenceType | TEXT NOT NULL | `once` \| `fixed` \| `indefinite` |
 | recurrenceMonths | INTEGER NULL | Nº de meses se `fixed`; NULL caso contrário |
-| categoryId | TEXT NOT NULL FK → categories.id | Categoria |
+| categoryId | TEXT NOT NULL FK → categories.id | Categoria (agrupamento) |
 | paymentMethodId | TEXT NOT NULL FK → payment_methods.id | Forma de pagamento |
 | comment | TEXT NULL | Comentário livre |
 | createdAt | TEXT NOT NULL | ISO-8601 (imutável) |
@@ -285,7 +291,7 @@ incomes (independente)
 
 Com `ON DELETE CASCADE` em `expenseId` para limpar vínculos ao deletar despesa.
 
-> Tags **não** usam cascade no `tagId`: a exclusão da tag é bloqueada na aplicação se ainda existir vínculo em `expense_tags` (ver §3.2 e §6.6).
+> Tags **não** usam cascade no `tagId`: a exclusão da tag é bloqueada na aplicação se ainda existir vínculo em `expense_tags` (ver §3.2 e §6.7).
 
 ### 4.3 Tipos TypeScript (domínio)
 
@@ -417,15 +423,23 @@ Fluxo:
 - Ação de deletar no detalhe/edição (com confirmação simples).
 - Remover registro e vínculos (`expense_tags`).
 
-### 6.5 Forma de pagamento (MVP mínimo)
+### 6.5 Categorias (MVP mínimo)
+
+- Seletor **obrigatório** no formulário de despesa: agrupamento do gasto (seeds: Custos pessoais, Custos profissionais, Custos fixos, Outros).
+- Opção de criar categoria custom (nome único; cor opcional).
+- Exemplo: Aluguel → categoria **Custos fixos**; jantar com cliente → categoria **Custos profissionais**.
+- Exclusão de categoria: só permitida se **nenhuma despesa** estiver usando a categoria (`expenses.categoryId`). Caso contrário, bloquear com feedback claro (ex.: “Categoria em uso”).
+
+### 6.6 Forma de pagamento (MVP mínimo)
 
 - Seletor obrigatório no formulário de despesa (seeds: Cartão, Dinheiro, PIX, Transferência, Outros).
 - Pós-MVP: cadastrar novos meios de pagamento pelo usuário, se necessário.
 
-### 6.6 Tags (MVP mínimo)
+### 6.7 Tags (MVP mínimo)
 
-- Seleção de tags existentes no formulário de despesa.
+- Multi-select de tags no formulário de despesa: tipo / natureza do gasto (seeds: Moradia, Alimentação, Transporte, Saúde, Lazer, Educação, Outros).
 - Opção “criar nova tag” inline (nome único).
+- Exemplo: Aluguel → tags **Moradia**; Uber → tags **Transporte**; mercado → tags **Alimentação**.
 - Tags system (seed) não precisam ser editáveis no MVP.
 - Exclusão de tag: só permitida se **nenhuma despesa** estiver usando a tag (sem linhas em `expense_tags` para aquele `tagId`). Caso contrário, bloquear com feedback claro (ex.: “Tag em uso”).
 - No MVP, tags se aplicam apenas a **despesas** (não há tags em receitas).
@@ -455,8 +469,10 @@ Contratos da camada de dados (independentes de pasta/arquivo). A implementação
 ### `categoryRepository` / `tagRepository` / `paymentMethodRepository`
 
 - `list()` — categorias, tags e formas de pagamento
-- `create(name)` — tags e, se necessário, categorias custom (formas de pagamento: só seeds no MVP)
-- `delete(id)` — tags: só se a tag **não** estiver em uso (sem vínculos em `expense_tags`); caso contrário, rejeitar
+- `create(name)` — tags e categorias custom (formas de pagamento: só seeds no MVP)
+- `delete(id)` —
+  - tags: só se a tag **não** estiver em uso (sem vínculos em `expense_tags`); caso contrário, rejeitar
+  - categorias: só se a categoria **não** estiver em uso (nenhuma despesa com aquele `categoryId`); caso contrário, rejeitar
 
 ### Consulta de resumo
 
@@ -552,7 +568,9 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 - [ ] Edição altera nome/valor/data/recorrência (e campos de despesa) e atualiza `updatedAt`
 - [ ] `createdAt` permanece inalterado após edição
 - [ ] Exclusão remove receita ou despesa (some de todos os meses cobertos)
-- [ ] Tags seed disponíveis; usuário pode cadastrar nova tag
+- [ ] Categorias seed de agrupamento disponíveis (ex.: Custos pessoais); usuário pode cadastrar nova categoria
+- [ ] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
+- [ ] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação); usuário pode cadastrar nova tag
 - [ ] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
 - [ ] App funciona offline (sem rede)
 - [ ] Cadastro feito via Bottom Sheet com escolha Receita/Despesa
@@ -585,7 +603,8 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 | Duração fixa | `endsOn` vs `recurrenceMonths` | **`recurrenceMonths`** (mais alinhado a “3x”) |
 | Navegação de meses | Só mês atual vs setas mês anterior/próximo | Só mês atual; navegação depois |
 | Soft delete | Hard delete vs `deletedAt` | Hard delete no MVP; revisitar se sync entrar |
-| Categorias custom | Só seeds vs criar novas | Seeds + criar novas se der tempo |
+| Categorias custom | Só seeds vs criar novas | Seeds de agrupamento (pessoal/profissional/fixos) + criar novas |
+| Tags custom | Só seeds vs criar novas | Seeds de tipo de gasto (Moradia, Alimentação, …) + criar novas inline |
 | Unidade monetária | Float vs centavos | Centavos (`INTEGER`) |
 | Editar só uma parcela | Afeta série toda vs ocorrência isolada | Série toda; ocorrência isolada pós-MVP |
 | Sync | Embutir agora vs depois | **Depois** — SQLite + Drizzle permanecem; sync é camada extra |
@@ -605,7 +624,8 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 | Drizzle | ORM leve sobre SQLite: schema tipado e migrations |
 | Saldo | Receitas − Despesas no período |
 | Forma de pagamento | Meio usado na despesa: cartão, dinheiro, PIX, transferência, etc. |
-| Tag | Rótulo livre/adicional à categoria, para filtrar/contextualizar |
+| Categoria | Agrupamento do gasto (ex.: Custos pessoais, Custos profissionais, Custos fixos) — 1 por despesa |
+| Tag | Tipo / natureza do gasto (ex.: Moradia, Alimentação, Transporte) — 0..N por despesa |
 
 ---
 

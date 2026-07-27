@@ -19,7 +19,7 @@ describe('Delete Expense Use Case', () => {
   })
 
   it('should be able to delete a expense', async () => {
-    const tag = await inMemoryTagsRepository.create({ name: 'mercado' })
+    const tag = await inMemoryTagsRepository.create({ name: 'Alimentação' })
 
     const created = await inMemoryExpensesRepository.create({
       name: 'Aluguel',

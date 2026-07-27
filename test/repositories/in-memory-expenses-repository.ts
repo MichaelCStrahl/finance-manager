@@ -99,6 +99,16 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
     return this.hydrate(expense)
   }
 
+  async findManyByCategoryId(categoryId: string): Promise<Expense[]> {
+    const expenses = this.items.filter(
+      (expense) => expense.categoryId === categoryId,
+    )
+
+    const hydrated = await Promise.all(expenses.map((expense) => this.hydrate(expense)))
+
+    return hydrated
+  }
+
   async delete(id: string): Promise<void> {
     const index = this.items.findIndex((item) => item.id === id)
 

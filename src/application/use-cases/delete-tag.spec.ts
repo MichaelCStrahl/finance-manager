@@ -22,7 +22,7 @@ describe('Delete Tag Use Case', () => {
   })
 
   it('should be able to delete a tag that is not in use', async () => {
-    const tag = await inMemoryTagsRepository.create({ name: 'mercado' })
+    const tag = await inMemoryTagsRepository.create({ name: 'Alimentação' })
 
     await sut.execute({ id: tag.id })
 
@@ -36,7 +36,7 @@ describe('Delete Tag Use Case', () => {
   })
 
   it('should not be able to delete a tag that is linked to an expense', async () => {
-    const tag = await inMemoryTagsRepository.create({ name: 'mercado' })
+    const tag = await inMemoryTagsRepository.create({ name: 'Alimentação' })
 
     await inMemoryExpensesRepository.create({
       name: 'Compra',

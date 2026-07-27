@@ -1,5 +1,6 @@
 import { TagsRepository } from '@/src/application/repositories/tags-repository'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
+import { CategoriesRepository } from '@/src/application/repositories/categories-repository'
 
 export interface UpdateExpenseUseCaseRequest {
   id: string
@@ -20,8 +21,9 @@ export interface UpdateExpenseUseCaseResponse {
 
 export class UpdateExpenseUseCase {
   constructor(
-    private expensesRepository: ExpensesRepository,
     private tagsRepository: TagsRepository,
+    private expensesRepository: ExpensesRepository,
+    private categoriesRepository: CategoriesRepository,
   ) { }
 
   async execute({
@@ -36,13 +38,18 @@ export class UpdateExpenseUseCase {
     comment,
     tagIds,
   }: UpdateExpenseUseCaseRequest): Promise<UpdateExpenseUseCaseResponse> {
-    // TODO: validar se categoryId existe (categoryRepository)
     // TODO: validar se paymentMethodId existe (paymentMethodRepository)
 
     const existingExpense = await this.expensesRepository.findById(id)
 
     if (!existingExpense) {
       throw new Error('Expense not found')
+    }
+
+    const category = await this.categoriesRepository.findById(categoryId)
+
+    if (!category) {
+      throw new Error('Category not found.')
     }
 
     const uniqueTagIds =
