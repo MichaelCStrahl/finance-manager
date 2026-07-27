@@ -3,13 +3,16 @@ import { InMemoryTagsRepository } from '@/test/repositories/in-memory-tags-repos
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
 import { InMemoryCategoriesRepository } from '@/test/repositories/in-memory-categories-repository'
 import { InMemoryExpensesTagsRepository } from '@/test/repositories/in-memory-expenses-tags-repository'
+import { InMemoryPaymentMethodsRepository } from '@/test/repositories/in-memory-payment-methods-repository'
 
 let inMemoryExpensesTagsRepository: InMemoryExpensesTagsRepository
 let inMemoryExpensesRepository: InMemoryExpensesRepository
 let inMemoryCategoriesRepository: InMemoryCategoriesRepository
+let inMemoryPaymentMethodsRepository: InMemoryPaymentMethodsRepository
 let inMemoryTagsRepository: InMemoryTagsRepository
 let sut: CreateExpenseUseCase
 let category: Category
+let paymentMethod: PaymentMethod
 
 describe('Create Expense Use Case', () => {
   beforeEach(async () => {
@@ -18,15 +21,21 @@ describe('Create Expense Use Case', () => {
       inMemoryExpensesTagsRepository,
     )
     inMemoryCategoriesRepository = new InMemoryCategoriesRepository()
+    inMemoryPaymentMethodsRepository = new InMemoryPaymentMethodsRepository()
     inMemoryTagsRepository = new InMemoryTagsRepository()
     sut = new CreateExpenseUseCase(
       inMemoryTagsRepository,
       inMemoryExpensesRepository,
       inMemoryCategoriesRepository,
+      inMemoryPaymentMethodsRepository,
     )
 
     category = await inMemoryCategoriesRepository.create({
       name: 'Custos pessoais',
+    })
+    paymentMethod = await inMemoryPaymentMethodsRepository.create({
+      name: 'PIX',
+      slug: 'pix',
     })
   })
 
@@ -40,7 +49,7 @@ describe('Create Expense Use Case', () => {
       recurrenceType: 'indefinite',
       recurrenceMonths: null,
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
       comment: 'Apartamento',
       tagIds: [tag.id],
     })
@@ -55,7 +64,7 @@ describe('Create Expense Use Case', () => {
         recurrenceType: 'indefinite',
         recurrenceMonths: null,
         categoryId: category.id,
-        paymentMethodId: 'payment-1',
+        paymentMethodId: paymentMethod.id,
         comment: 'Apartamento',
         tagIds: [tag.id],
       }),
@@ -75,7 +84,7 @@ describe('Create Expense Use Case', () => {
       occurredOn: '2026-07-01',
       recurrenceType: 'once',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
     })
 
     expect(result.expense).toEqual(
@@ -96,9 +105,22 @@ describe('Create Expense Use Case', () => {
         occurredOn: '2026-07-01',
         recurrenceType: 'once',
         categoryId: 'non-existing-category',
-        paymentMethodId: 'payment-1',
+        paymentMethodId: paymentMethod.id,
       }),
     ).rejects.toThrow('Category not found.')
+  })
+
+  it('should not be able to create a expense with unknown payment method', async () => {
+    await expect(
+      sut.execute({
+        name: 'Uber',
+        amountCents: 5000,
+        occurredOn: '2026-07-01',
+        recurrenceType: 'once',
+        categoryId: category.id,
+        paymentMethodId: 'non-existing-payment-method',
+      }),
+    ).rejects.toThrow('Payment method not found.')
   })
 
   it('should not be able to create a expense with unknown tags', async () => {
@@ -109,7 +131,7 @@ describe('Create Expense Use Case', () => {
         occurredOn: '2026-07-01',
         recurrenceType: 'once',
         categoryId: category.id,
-        paymentMethodId: 'payment-1',
+        paymentMethodId: paymentMethod.id,
         tagIds: ['non-existing-tag'],
       }),
     ).rejects.toThrow('One or more tags were not found.')

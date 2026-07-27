@@ -86,7 +86,7 @@ Não trocar para WatermelonDB “por precaução” — só faria sentido numa r
 | Campos obrigatórios | Nome, valor, data (ou mês), categoria, forma de pagamento |
 | Recorrência | Pontual, por N meses (ex.: parcela no cartão) ou indeterminada (ex.: aluguel) |
 | Categorias | Agrupamento do gasto (ex.: Custos pessoais, Custos profissionais, Custos fixos). Toda despesa pertence a **uma** categoria; exclusão só se **não** estiver vinculada a nenhuma despesa (`expenses.categoryId`) |
-| Forma de pagamento | Toda despesa tem um meio: cartão, dinheiro, PIX, etc. |
+| Forma de pagamento | Toda despesa tem **um** meio (cartão, dinheiro, PIX, etc.); exclusão só se **não** estiver vinculada a nenhuma despesa (`expenses.paymentMethodId`) |
 | Tags | Tipo / natureza do gasto (ex.: Moradia, Alimentação, Transporte). Seeds + tags cadastráveis; 0..N por despesa; exclusão só se **não** estiver vinculada a nenhuma despesa (`expense_tags`) |
 | Comentários | Texto opcional para contextualizar o gasto |
 | Somatório | Deve existir total de despesas (no mês exibido) |
@@ -237,6 +237,8 @@ incomes (independente)
 
 **Seeds sugeridos:** Cartão (`card`), Dinheiro (`cash`), PIX (`pix`), Transferência (`transfer`), Outros (`other`).
 
+> Relacionamento **1:N** com `expenses` via `paymentMethodId`. No MVP, meios de pagamento vêm só de seed (cadastro pelo usuário é pós-MVP). A exclusão é bloqueada na aplicação se ainda existir despesa usando aquele `paymentMethodId` (ver §3.2 e §6.6).
+
 #### `tags`
 
 | Coluna | Tipo | Descrição |
@@ -276,7 +278,7 @@ incomes (independente)
 | recurrenceType | TEXT NOT NULL | `once` \| `fixed` \| `indefinite` |
 | recurrenceMonths | INTEGER NULL | Nº de meses se `fixed`; NULL caso contrário |
 | categoryId | TEXT NOT NULL FK → categories.id | Categoria (agrupamento) |
-| paymentMethodId | TEXT NOT NULL FK → payment_methods.id | Forma de pagamento |
+| paymentMethodId | TEXT NOT NULL FK → payment_methods.id | Forma de pagamento (1:N) |
 | comment | TEXT NULL | Comentário livre |
 | createdAt | TEXT NOT NULL | ISO-8601 (imutável) |
 | updatedAt | TEXT NOT NULL | ISO-8601 (atualizado em edits) |
@@ -432,7 +434,9 @@ Fluxo:
 
 ### 6.6 Forma de pagamento (MVP mínimo)
 
-- Seletor obrigatório no formulário de despesa (seeds: Cartão, Dinheiro, PIX, Transferência, Outros).
+- Seletor **obrigatório** no formulário de despesa (seeds: Cartão, Dinheiro, PIX, Transferência, Outros).
+- No MVP, apenas seeds — sem UI para criar novo meio de pagamento.
+- Exclusão de forma de pagamento: só permitida se **nenhuma despesa** estiver usando o meio (`expenses.paymentMethodId`). Caso contrário, bloquear com feedback claro (ex.: “Forma de pagamento em uso”).
 - Pós-MVP: cadastrar novos meios de pagamento pelo usuário, se necessário.
 
 ### 6.7 Tags (MVP mínimo)
@@ -469,10 +473,11 @@ Contratos da camada de dados (independentes de pasta/arquivo). A implementação
 ### `categoryRepository` / `tagRepository` / `paymentMethodRepository`
 
 - `list()` — categorias, tags e formas de pagamento
-- `create(name)` — tags e categorias custom (formas de pagamento: só seeds no MVP)
+- `create(...)` — tags e categorias custom; formas de pagamento: só seeds no MVP (create disponível na camada de dados para seed / pós-MVP)
 - `delete(id)` —
   - tags: só se a tag **não** estiver em uso (sem vínculos em `expense_tags`); caso contrário, rejeitar
   - categorias: só se a categoria **não** estiver em uso (nenhuma despesa com aquele `categoryId`); caso contrário, rejeitar
+  - formas de pagamento: só se o meio **não** estiver em uso (nenhuma despesa com aquele `paymentMethodId`); caso contrário, rejeitar
 
 ### Consulta de resumo
 
@@ -570,6 +575,8 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 - [ ] Exclusão remove receita ou despesa (some de todos os meses cobertos)
 - [ ] Categorias seed de agrupamento disponíveis (ex.: Custos pessoais); usuário pode cadastrar nova categoria
 - [ ] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
+- [ ] Formas de pagamento seed disponíveis (Cartão, Dinheiro, PIX, Transferência, Outros)
+- [ ] Exclusão de forma de pagamento é bloqueada se estiver vinculada a alguma despesa
 - [ ] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação); usuário pode cadastrar nova tag
 - [ ] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
 - [ ] App funciona offline (sem rede)

@@ -109,6 +109,16 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
     return hydrated
   }
 
+  async findManyByPaymentMethodId(
+    paymentMethodId: string,
+  ): Promise<Expense[]> {
+    const expenses = this.items.filter(
+      (expense) => expense.paymentMethodId === paymentMethodId,
+    )
+
+    return Promise.all(expenses.map((expense) => this.hydrate(expense)))
+  }
+
   async delete(id: string): Promise<void> {
     const index = this.items.findIndex((item) => item.id === id)
 

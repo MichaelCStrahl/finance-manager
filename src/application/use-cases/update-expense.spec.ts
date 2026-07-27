@@ -3,14 +3,18 @@ import { InMemoryTagsRepository } from '@/test/repositories/in-memory-tags-repos
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
 import { InMemoryCategoriesRepository } from '@/test/repositories/in-memory-categories-repository'
 import { InMemoryExpensesTagsRepository } from '@/test/repositories/in-memory-expenses-tags-repository'
+import { InMemoryPaymentMethodsRepository } from '@/test/repositories/in-memory-payment-methods-repository'
 
 let inMemoryExpensesTagsRepository: InMemoryExpensesTagsRepository
 let inMemoryExpensesRepository: InMemoryExpensesRepository
 let inMemoryCategoriesRepository: InMemoryCategoriesRepository
+let inMemoryPaymentMethodsRepository: InMemoryPaymentMethodsRepository
 let inMemoryTagsRepository: InMemoryTagsRepository
 let sut: UpdateExpenseUseCase
 let category: Category
 let anotherCategory: Category
+let paymentMethod: PaymentMethod
+let anotherPaymentMethod: PaymentMethod
 
 describe('Update Expense Use Case', () => {
   beforeEach(async () => {
@@ -19,11 +23,13 @@ describe('Update Expense Use Case', () => {
       inMemoryExpensesTagsRepository,
     )
     inMemoryCategoriesRepository = new InMemoryCategoriesRepository()
+    inMemoryPaymentMethodsRepository = new InMemoryPaymentMethodsRepository()
     inMemoryTagsRepository = new InMemoryTagsRepository()
     sut = new UpdateExpenseUseCase(
       inMemoryTagsRepository,
       inMemoryExpensesRepository,
       inMemoryCategoriesRepository,
+      inMemoryPaymentMethodsRepository,
     )
 
     category = await inMemoryCategoriesRepository.create({
@@ -31,6 +37,14 @@ describe('Update Expense Use Case', () => {
     })
     anotherCategory = await inMemoryCategoriesRepository.create({
       name: 'Custos profissionais',
+    })
+    paymentMethod = await inMemoryPaymentMethodsRepository.create({
+      name: 'PIX',
+      slug: 'pix',
+    })
+    anotherPaymentMethod = await inMemoryPaymentMethodsRepository.create({
+      name: 'Cartão',
+      slug: 'card',
     })
   })
 
@@ -43,7 +57,7 @@ describe('Update Expense Use Case', () => {
       occurredOn: '2026-01-01',
       recurrenceType: 'indefinite',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
       tagIds: [],
     })
 
@@ -57,7 +71,7 @@ describe('Update Expense Use Case', () => {
       recurrenceType: 'fixed',
       recurrenceMonths: 3,
       categoryId: anotherCategory.id,
-      paymentMethodId: 'payment-2',
+      paymentMethodId: anotherPaymentMethod.id,
       comment: 'Reajuste',
       tagIds: [tag.id],
     })
@@ -71,7 +85,7 @@ describe('Update Expense Use Case', () => {
         recurrenceType: 'fixed',
         recurrenceMonths: 3,
         categoryId: anotherCategory.id,
-        paymentMethodId: 'payment-2',
+        paymentMethodId: anotherPaymentMethod.id,
         comment: 'Reajuste',
         tagIds: [tag.id],
         createdAt: created.createdAt,
@@ -97,7 +111,7 @@ describe('Update Expense Use Case', () => {
       occurredOn: '2026-07-01',
       recurrenceType: 'once',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
       tagIds: [oldTag.id],
     })
 
@@ -108,7 +122,7 @@ describe('Update Expense Use Case', () => {
       occurredOn: '2026-07-01',
       recurrenceType: 'once',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
       tagIds: [newTag.id],
     })
 
@@ -131,7 +145,7 @@ describe('Update Expense Use Case', () => {
         recurrenceType: 'fixed',
         recurrenceMonths: 3,
         categoryId: anotherCategory.id,
-        paymentMethodId: 'payment-2',
+        paymentMethodId: anotherPaymentMethod.id,
         comment: 'Reajuste',
         tagIds: ['tag-1'],
       }),
@@ -145,7 +159,7 @@ describe('Update Expense Use Case', () => {
       occurredOn: '2026-01-01',
       recurrenceType: 'indefinite',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
     })
 
     await expect(
@@ -156,19 +170,19 @@ describe('Update Expense Use Case', () => {
         occurredOn: '2026-01-01',
         recurrenceType: 'indefinite',
         categoryId: 'non-existing-category',
-        paymentMethodId: 'payment-1',
+        paymentMethodId: paymentMethod.id,
       }),
     ).rejects.toThrow('Category not found.')
   })
 
-  it('should not be able to update a expense with unknown tags', async () => {
+  it('should not be able to update a expense with unknown payment method', async () => {
     const created = await inMemoryExpensesRepository.create({
       name: 'Aluguel',
       amountCents: 150000,
       occurredOn: '2026-01-01',
       recurrenceType: 'indefinite',
       categoryId: category.id,
-      paymentMethodId: 'payment-1',
+      paymentMethodId: paymentMethod.id,
     })
 
     await expect(
@@ -179,7 +193,30 @@ describe('Update Expense Use Case', () => {
         occurredOn: '2026-01-01',
         recurrenceType: 'indefinite',
         categoryId: category.id,
-        paymentMethodId: 'payment-1',
+        paymentMethodId: 'non-existing-payment-method',
+      }),
+    ).rejects.toThrow('Payment method not found.')
+  })
+
+  it('should not be able to update a expense with unknown tags', async () => {
+    const created = await inMemoryExpensesRepository.create({
+      name: 'Aluguel',
+      amountCents: 150000,
+      occurredOn: '2026-01-01',
+      recurrenceType: 'indefinite',
+      categoryId: category.id,
+      paymentMethodId: paymentMethod.id,
+    })
+
+    await expect(
+      sut.execute({
+        id: created.id,
+        name: 'Aluguel',
+        amountCents: 150000,
+        occurredOn: '2026-01-01',
+        recurrenceType: 'indefinite',
+        categoryId: category.id,
+        paymentMethodId: paymentMethod.id,
         tagIds: ['non-existing-tag'],
       }),
     ).rejects.toThrow('One or more tags were not found.')
