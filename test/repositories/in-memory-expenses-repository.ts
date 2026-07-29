@@ -74,10 +74,14 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
       amountCents: expense.amountCents,
       occurredOn: expense.occurredOn,
       recurrenceType: expense.recurrenceType,
-      recurrenceMonths: expense.recurrenceMonths ?? current.recurrenceMonths,
+      recurrenceMonths:
+        expense.recurrenceMonths !== undefined
+          ? expense.recurrenceMonths
+          : current.recurrenceMonths,
       categoryId: expense.categoryId,
       paymentMethodId: expense.paymentMethodId,
-      comment: expense.comment ?? current.comment,
+      comment:
+        expense.comment !== undefined ? expense.comment : current.comment,
       tagIds: [],
       updatedAt: now,
     }

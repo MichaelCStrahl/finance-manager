@@ -135,6 +135,37 @@ describe('Update Expense Use Case', () => {
     ])
   })
 
+  it('should clear recurrenceMonths when changing from fixed to once', async () => {
+    const created = await inMemoryExpensesRepository.create({
+      name: 'Parcela',
+      amountCents: 10000,
+      occurredOn: '2026-01-01',
+      recurrenceType: 'fixed',
+      recurrenceMonths: 3,
+      categoryId: category.id,
+      paymentMethodId: paymentMethod.id,
+      comment: '3x no cartão',
+      tagIds: [],
+    })
+
+    const result = await sut.execute({
+      id: created.id,
+      name: 'Parcela',
+      amountCents: 10000,
+      occurredOn: '2026-01-01',
+      recurrenceType: 'once',
+      recurrenceMonths: null,
+      categoryId: category.id,
+      paymentMethodId: paymentMethod.id,
+      comment: null,
+      tagIds: [],
+    })
+
+    expect(result.expense.recurrenceType).toBe('once')
+    expect(result.expense.recurrenceMonths).toBeNull()
+    expect(result.expense.comment).toBeNull()
+  })
+
   it('should not be able to update a expense that does not exist', async () => {
     await expect(
       sut.execute({

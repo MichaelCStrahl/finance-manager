@@ -35,8 +35,12 @@ export class InMemoryIncomesRepository implements IncomesRepository {
     const updated: Income = {
       ...current,
       ...income,
-      recurrenceMonths: income.recurrenceMonths ?? current.recurrenceMonths,
-      comment: income.comment ?? current.comment,
+      recurrenceMonths:
+        income.recurrenceMonths !== undefined
+          ? income.recurrenceMonths
+          : current.recurrenceMonths,
+      comment:
+        income.comment !== undefined ? income.comment : current.comment,
       updatedAt: now,
     }
 

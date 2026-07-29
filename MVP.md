@@ -373,16 +373,49 @@ A organização de pastas e o detalhamento arquitetural **ainda serão documenta
 - [ ] Definir estrutura de pastas da UI, rotas (Expo Router) e ViewModels
 - [ ] Documentar fluxo View → ViewModel → camada de dados
 
+Fluxo pretendido:
+
+```
+View (src/app) → ViewModel → Use Cases (src/application) → Repository contract
+                                                              ↓
+                                                    Infra Drizzle (src/infra)
+```
+
 ### TODO — Camada de dados (estilo back-end)
 
 Separar lógica, setup e persistência de forma semelhante a um back-end (mesmo sem API remota), para facilitar implementação e testes. Inspiração: `application/` (contratos de repositório + use cases) e `infra/` (Drizzle/SQLite, seeds, migrations), com implementações in-memory para testes.
 
-- [ ] Documentar camadas: contratos de repositório vs implementação Drizzle
-- [ ] Documentar setup do banco (client, migrations, seeds)
-- [ ] Documentar estratégia de testes (ex.: repositórios in-memory)
-- [ ] Evoluir a estrutura conforme o projeto crescer — sem fixar pastas agora
+Inspiração de organização (Nest clean / DDD):
 
-> Até esses TODOs serem fechados, use as regras de negócio (§3), o modelo (§4) e os contratos (§7) como guia de implementação.
+| Nest (`05-nest-clean`) | Finance Manager |
+|------------------------|-----------------|
+| `domain/.../application` (use cases + contratos) | `src/application` |
+| `infra/database/prisma` (PrismaService + repos + mappers) | `src/infra/database/drizzle` |
+| Controllers HTTP | Views + ViewModels (MVVM) |
+| In-memory em `test/` | `test/repositories` |
+
+Setup da camada de dados:
+
+```
+src/infra/database/
+  index.ts
+  drizzle/
+    client.ts          # openDatabaseSync + drizzle() — análogo ao PrismaService
+    schema/            # tabelas tipadas (§4) + index.ts (barrel)
+    migrations/        # geradas pelo drizzle-kit (bundled no app)
+    seeds/             # categories / tags / payment_methods (se vazias)
+    bootstrap.ts       # migrate → seed
+```
+
+- [x] Setup inicial Drizzle + Expo SQLite (config, client, metro/babel para `.sql`)
+- [x] Declarar schema das tabelas (§4) e gerar primeira migration
+- [ ] Implementar repositórios Drizzle + mappers (persistência ↔ tipos de domínio)
+- [x] Seeds de categories / tags / payment_methods
+- [x] Boot §10 no root layout (abrir DB → migrate → seed → render)
+- [ ] Documentar MVVM + pastas estabilizadas
+- [ ] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root) para injetar nos repositórios
+
+> Até esses TODOs serem fechados, use as regras de negócio (§3), o modelo (§4) e os contratos (§7) como guia de implementação. A UI / ViewModels **não** falam com o Drizzle diretamente.
 
 ---
 
@@ -558,7 +591,9 @@ No boot do app (provider / root layout):
 
 Evitar race: a Home não consulta o banco antes do DB estar pronto.
 
-> TODO: encaixar esse boot na organização MVVM + `infra` quando o §5 for documentado.
+Implementação atual: `bootstrapDatabase()` em `src/infra/database/drizzle/bootstrap.ts`, chamado no root layout (`src/app/_layout.tsx`) com gate de loading/erro antes do `<Stack />`.
+
+> TODO: quando o §5 (MVVM) for documentado, encaixar o `DrizzleDb` retornado pelo boot num provider / composition root (hoje o layout ainda não compartilha a instância com a árvore de Views/ViewModels).
 
 ---
 
@@ -587,15 +622,16 @@ Evitar race: a Home não consulta o banco antes do DB estar pronto.
 
 ## 12. Ordem de implementação sugerida
 
-1. Setup SQLite + Drizzle (schema, migrations, client, seeds)
-2. Contratos + implementação dos repositórios (CRUD + list/sum por mês)
-3. Helper de recorrência (`isActiveInMonth`)
+1. Setup SQLite + Drizzle (schema, migrations, client, seeds) — **feito**
+2. Contratos + implementação dos repositórios (CRUD + list/sum por mês) — contratos + in-memory feitos; Drizzle pendente
+3. Helper de recorrência (`isActiveInMonth`) — **feito**
 4. Home com resumo do mês + lista (via ViewModel quando MVVM estiver definido)
 5. Bottom Sheet + formulário de receita (recorrência + comentário)
 6. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
 7. Edição e exclusão
 8. Polimento visual alinhado ao DT Money
 9. TODO §5: documentar pastas MVVM + camada de dados estilo back-end
+10. Provider / composition root do `DrizzleDb` (não descartar a instância do boot)
 
 ---
 
