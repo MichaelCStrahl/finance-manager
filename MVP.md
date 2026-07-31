@@ -409,7 +409,7 @@ src/infra/database/
 
 - [x] Setup inicial Drizzle + Expo SQLite (config, client, metro/babel para `.sql`)
 - [x] Declarar schema das tabelas (§4) e gerar primeira migration
-- [ ] Implementar repositórios Drizzle + mappers (persistência ↔ tipos de domínio)
+- [x] Implementar repositórios Drizzle + mappers (persistência ↔ tipos de domínio)
 - [x] Seeds de categories / tags / payment_methods
 - [x] Boot §10 no root layout (abrir DB → migrate → seed → render)
 - [ ] Documentar MVVM + pastas estabilizadas
