@@ -2,10 +2,17 @@ import { Stack } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 
+import {
+  createDependencies,
+  DependenciesProvider,
+  type AppDependencies,
+} from '@/src/infra/dependencies'
 import { bootstrapDatabase } from '@/src/infra/database'
 
 export default function RootLayout() {
-  const [isReady, setIsReady] = useState(false)
+  const [dependencies, setDependencies] = useState<AppDependencies | null>(
+    null,
+  )
   const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
@@ -13,10 +20,11 @@ export default function RootLayout() {
 
     async function boot() {
       try {
-        await bootstrapDatabase()
+        const db = await bootstrapDatabase()
+        const nextDependencies = createDependencies(db)
 
         if (!cancelled) {
-          setIsReady(true)
+          setDependencies(nextDependencies)
         }
       } catch (bootError) {
         if (!cancelled) {
@@ -45,7 +53,7 @@ export default function RootLayout() {
     )
   }
 
-  if (!isReady) {
+  if (!dependencies) {
     return (
       <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator />
@@ -53,5 +61,9 @@ export default function RootLayout() {
     )
   }
 
-  return <Stack />
+  return (
+    <DependenciesProvider value={dependencies}>
+      <Stack />
+    </DependenciesProvider>
+  )
 }

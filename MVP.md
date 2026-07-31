@@ -413,7 +413,7 @@ src/infra/database/
 - [x] Seeds de categories / tags / payment_methods
 - [x] Boot §10 no root layout (abrir DB → migrate → seed → render)
 - [ ] Documentar MVVM + pastas estabilizadas
-- [ ] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root) para injetar nos repositórios
+- [x] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root) para injetar nos repositórios
 
 > Até esses TODOs serem fechados, use as regras de negócio (§3), o modelo (§4) e os contratos (§7) como guia de implementação. A UI / ViewModels **não** falam com o Drizzle diretamente.
 
@@ -591,9 +591,12 @@ No boot do app (provider / root layout):
 
 Evitar race: a Home não consulta o banco antes do DB estar pronto.
 
-Implementação atual: `bootstrapDatabase()` em `src/infra/database/drizzle/bootstrap.ts`, chamado no root layout (`src/app/_layout.tsx`) com gate de loading/erro antes do `<Stack />`.
+Implementação atual:
+1. `bootstrapDatabase()` em `src/infra/database/drizzle/bootstrap.ts`
+2. `createDependencies(db)` em `src/infra/dependencies/create-dependencies.ts` (repos Drizzle + use cases)
+3. Root layout (`src/app/_layout.tsx`) com gate de loading/erro e `DependenciesProvider` antes do `<Stack />`
 
-> TODO: quando o §5 (MVVM) for documentado, encaixar o `DrizzleDb` retornado pelo boot num provider / composition root (hoje o layout ainda não compartilha a instância com a árvore de Views/ViewModels).
+ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzle diretamente.
 
 ---
 
@@ -623,15 +626,15 @@ Implementação atual: `bootstrapDatabase()` em `src/infra/database/drizzle/boot
 ## 12. Ordem de implementação sugerida
 
 1. Setup SQLite + Drizzle (schema, migrations, client, seeds) — **feito**
-2. Contratos + implementação dos repositórios (CRUD + list/sum por mês) — contratos + in-memory feitos; Drizzle pendente
+2. Contratos + implementação dos repositórios (CRUD + list/sum por mês) — **feito** (in-memory + Drizzle)
 3. Helper de recorrência (`isActiveInMonth`) — **feito**
-4. Home com resumo do mês + lista (via ViewModel quando MVVM estiver definido)
-5. Bottom Sheet + formulário de receita (recorrência + comentário)
-6. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
-7. Edição e exclusão
-8. Polimento visual alinhado ao DT Money
-9. TODO §5: documentar pastas MVVM + camada de dados estilo back-end
-10. Provider / composition root do `DrizzleDb` (não descartar a instância do boot)
+4. Provider / composition root (`src/infra/dependencies`) — **feito**
+5. Home com resumo do mês + lista (via ViewModel quando MVVM estiver definido)
+6. Bottom Sheet + formulário de receita (recorrência + comentário)
+7. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
+8. Edição e exclusão
+9. Polimento visual alinhado ao DT Money
+10. TODO §5: documentar pastas MVVM + camada de dados estilo back-end
 
 ---
 
