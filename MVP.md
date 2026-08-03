@@ -363,59 +363,99 @@ type MonthSummary = {
 
 ---
 
-## 5. Arquitetura e organização do projeto (TODO)
+## 5. Arquitetura e organização do projeto
 
-A organização de pastas e o detalhamento arquitetural **ainda serão documentados**. Por enquanto, apenas as intenções:
+### 5.1 MVVM + camada de dados
 
-### TODO — App (MVVM)
-
-- [ ] Documentar arquitetura **MVVM** no app (View / ViewModel / Model)
-- [ ] Definir estrutura de pastas da UI, rotas (Expo Router) e ViewModels
-- [ ] Documentar fluxo View → ViewModel → camada de dados
-
-Fluxo pretendido:
+Fluxo (inspiração: apponteme MVVM):
 
 ```
-View (src/app) → ViewModel → Use Cases (src/application) → Repository contract
-                                                              ↓
-                                                    Infra Drizzle (src/infra)
+Route (src/app)
+  const props = useHomeViewModel()
+  return <HomeView {...props} />
+
+  → View + ViewModel co-localizados em src/presentation/<feature>/
+      → Use Cases (src/application)     ← Model
+        → Repository contract
+          → Infra Drizzle (src/infra)
 ```
 
-### TODO — Camada de dados (estilo back-end)
+O **Model** do MVVM não fica em `presentation` — é `application` + `domain` + `infra`.
 
-Separar lógica, setup e persistência de forma semelhante a um back-end (mesmo sem API remota), para facilitar implementação e testes. Inspiração: `application/` (contratos de repositório + use cases) e `infra/` (Drizzle/SQLite, seeds, migrations), com implementações in-memory para testes.
+Exemplo de pasta por tela (1 responsabilidade por arquivo):
 
-Inspiração de organização (Nest clean / DDD):
+```
+src/presentation/home/           # feature/tela (não “view-models”)
+  home.types.ts
+  home.mapper.ts
+  useHome.viewModel.ts
+  home.view.tsx
+  home-entry-item.view.tsx
 
-| Nest (`05-nest-clean`) | Finance Manager |
-|------------------------|-----------------|
-| `domain/.../application` (use cases + contratos) | `src/application` |
-| `infra/database/prisma` (PrismaService + repos + mappers) | `src/infra/database/drizzle` |
-| Controllers HTTP | Views + ViewModels (MVVM) |
+src/shared/utils/
+  format-cents.ts
+  current-year-month.ts
+  format-month-label.ts
+
+src/app/index.tsx                # rota fina: hook → spread na View
+```
+
+| Camada | Pasta | Responsabilidade |
+|--------|-------|------------------|
+| **Route** | `src/app` | Expo Router — chama o ViewModel e passa props para a View |
+| **View** | `src/presentation/<feature>/*.view.tsx` | UI pura; **não** chama o hook do ViewModel |
+| **ViewModel** | `src/presentation/<feature>/use*.viewModel.ts` | Estado da tela; use cases via `useDependencies()` |
+| **Model** | `src/application`, `src/domain`, `src/infra` | Use cases, regras e persistência |
+| **Test doubles** | `test/repositories` | Repositórios in-memory |
+
+Regras:
+
+- Rota: `const props = useXViewModel(); return <XView {...props} />`
+- View tipada como `FC<ReturnType<typeof useXViewModel>>` — só renderiza
+- View **não** importa Drizzle nem chama o ViewModel por dentro
+- ViewModel **não** importa Drizzle — só `useDependencies().useCases`
+- Use cases dependem só de **contratos** (interfaces), não de Drizzle
+- Composition root: `src/infra/dependencies`
+
+Inspiração Nest clean / DDD + apponteme:
+
+| Nest / apponteme | Finance Manager |
+|------------------|-----------------|
+| Controllers / `src/app` routes | `src/app` (rotas finas) |
+| `src/view-models/<Feature>/` | `src/presentation/<feature>/` (View + ViewModel co-localizados) |
+| `domain/.../application` | `src/application` + `src/domain` (Model) |
+| `infra/database` | `src/infra/database/drizzle` (Model) |
 | In-memory em `test/` | `test/repositories` |
+| Module / DI | `src/infra/dependencies` |
 
 Setup da camada de dados:
 
 ```
-src/infra/database/
-  index.ts
-  drizzle/
-    client.ts          # openDatabaseSync + drizzle() — análogo ao PrismaService
-    schema/            # tabelas tipadas (§4) + index.ts (barrel)
-    migrations/        # geradas pelo drizzle-kit (bundled no app)
-    seeds/             # categories / tags / payment_methods (se vazias)
-    bootstrap.ts       # migrate → seed
+src/infra/
+  dependencies/        # composition root (db → repos → use cases)
+  database/
+    index.ts
+    drizzle/
+      client.ts
+      schema/
+      migrations/
+      seeds/
+      bootstrap.ts
+      repositories/
+      mappers/
 ```
+
+Checklist:
 
 - [x] Setup inicial Drizzle + Expo SQLite (config, client, metro/babel para `.sql`)
 - [x] Declarar schema das tabelas (§4) e gerar primeira migration
 - [x] Implementar repositórios Drizzle + mappers (persistência ↔ tipos de domínio)
 - [x] Seeds de categories / tags / payment_methods
 - [x] Boot §10 no root layout (abrir DB → migrate → seed → render)
-- [ ] Documentar MVVM + pastas estabilizadas
-- [x] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root) para injetar nos repositórios
-
-> Até esses TODOs serem fechados, use as regras de negócio (§3), o modelo (§4) e os contratos (§7) como guia de implementação. A UI / ViewModels **não** falam com o Drizzle diretamente.
+- [x] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root)
+- [x] Documentar MVVM + pastas estabilizadas
+- [x] `HomeViewModel` (`useHomeViewModel`) — resumo + lista do mês
+- [ ] UI completa da Home (§6.1) + Bottom Sheet (§6.2)
 
 ---
 
@@ -629,12 +669,12 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 2. Contratos + implementação dos repositórios (CRUD + list/sum por mês) — **feito** (in-memory + Drizzle)
 3. Helper de recorrência (`isActiveInMonth`) — **feito**
 4. Provider / composition root (`src/infra/dependencies`) — **feito**
-5. Home com resumo do mês + lista (via ViewModel quando MVVM estiver definido)
-6. Bottom Sheet + formulário de receita (recorrência + comentário)
-7. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
-8. Edição e exclusão
-9. Polimento visual alinhado ao DT Money
-10. TODO §5: documentar pastas MVVM + camada de dados estilo back-end
+5. MVVM documentado + `HomeViewModel` — **feito** (UI Home ainda esqueleto)
+6. UI Home completa (§6.1) + FAB
+7. Bottom Sheet + formulário de receita (recorrência + comentário)
+8. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
+9. Edição e exclusão
+10. Polimento visual alinhado ao DT Money
 
 ---
 
@@ -643,8 +683,8 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 | Tema | Opções | Recomendação MVP |
 |------|--------|------------------|
 | Acesso ao SQLite | SQL cru vs Drizzle | **Drizzle** + repositórios |
-| Arquitetura do app | — | **MVVM** (estrutura de pastas: TODO §5) |
-| Camada de dados | Acoplada à UI vs estilo back-end | **Estilo back-end** (contratos + infra Drizzle; pastas: TODO §5) |
+| Arquitetura do app | — | **MVVM** (ver §5.1) |
+| Camada de dados | Acoplada à UI vs estilo back-end | **Estilo back-end** (contratos + infra Drizzle; ver §5.1) |
 | Persistência da recorrência | Materializar N linhas vs 1 template | **1 template** + filtro por mês |
 | Duração fixa | `endsOn` vs `recurrenceMonths` | **`recurrenceMonths`** (mais alinhado a “3x”) |
 | Navegação de meses | Só mês atual vs setas mês anterior/próximo | Só mês atual; navegação depois |
@@ -666,7 +706,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 | Recorrência fixa (`fixed`) | N meses consecutivos a partir do início (ex.: parcela 3x) |
 | Recorrência indeterminada (`indefinite`) | Todo mês a partir do início, sem fim (ex.: salário, aluguel) |
 | Template | Único registro no banco que representa a série lógica |
-| MVVM | Padrão View / ViewModel / Model (organização: TODO §5) |
+| MVVM | Padrão View / ViewModel / Model (ver §5.1) |
 | Drizzle | ORM leve sobre SQLite: schema tipado e migrations |
 | Saldo | Receitas − Despesas no período |
 | Forma de pagamento | Meio usado na despesa: cartão, dinheiro, PIX, transferência, etc. |

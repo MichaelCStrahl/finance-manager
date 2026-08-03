@@ -1,9 +1,8 @@
-import { View, Text } from "react-native";
+import { HomeView } from '@/src/presentation/home/home.view'
+import { useHomeViewModel } from '@/src/presentation/home/useHome.viewModel'
 
-export default function Home() {
-  return (
-    <View>
-      <Text>Home</Text>
-    </View>
-  )
+export default function HomeRoute() {
+  const props = useHomeViewModel()
+
+  return <HomeView {...props} />
 }
