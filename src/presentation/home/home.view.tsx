@@ -1,14 +1,19 @@
-import {
-  View,
-  Text,
-  FlatList,
-  ActivityIndicator,
-} from 'react-native'
 import { FC } from 'react'
+import { FlatList, StatusBar, Text, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
-import { formatCents } from '@/src/shared/utils/format-cents'
+import { colors } from '@/src/shared/theme/colors'
+
+import { AppButton } from '@/src/shared/components/app-button/app-button'
+
+import { homeStyles } from '@/src/presentation/home/home.styles'
 import { useHomeViewModel } from '@/src/presentation/home/useHome.viewModel'
-import { HomeEntryItemView } from '@/src/presentation/home/home-entry-item.view'
+
+import { HomeErrorView } from '@/src/presentation/home/components/home-error.view'
+import { HomeLoadingView } from '@/src/presentation/home/components/home-loading.view'
+import { HomeSummaryView } from '@/src/presentation/home/components/home-summary.view'
+import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item.view'
+
 
 /**
  * View da Home (§6.1) — só UI; estado e ações vêm do ViewModel via props.
@@ -19,40 +24,56 @@ export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = ({
   entries,
   isLoading,
   error,
+  onPressNewTransaction,
 }) => {
   if (isLoading) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator />
-      </View>
-    )
+    return <HomeLoadingView />
   }
 
   if (error) {
-    return (
-      <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
-        <Text>Não foi possível carregar o mês.</Text>
-        <Text>{error.message}</Text>
-      </View>
-    )
+    return <HomeErrorView message={error.message} />
   }
 
   return (
-    <View style={{ flex: 1, padding: 24, gap: 16 }}>
-      <Text style={{ fontSize: 22, fontWeight: '600' }}>{monthLabel}</Text>
-
-      <View style={{ gap: 4 }}>
-        <Text>Entradas: {formatCents(summary?.totalIncomeCents ?? 0)}</Text>
-        <Text>Saídas: {formatCents(summary?.totalExpenseCents ?? 0)}</Text>
-        <Text>Saldo: {formatCents(summary?.balanceCents ?? 0)}</Text>
-      </View>
-
-      <FlatList
-        data={entries}
-        keyExtractor={(item) => `${item.kind}-${item.id}`}
-        ListEmptyComponent={<Text>Nenhum lançamento neste mês.</Text>}
-        renderItem={({ item }) => <HomeEntryItemView entry={item} />}
+    <SafeAreaView
+      style={homeStyles.screen}
+      edges={['top', 'left', 'right', 'bottom']}
+    >
+      <StatusBar
+        translucent={false}
+        barStyle="light-content"
+        backgroundColor={colors.header}
       />
-    </View>
+
+      <HomeSummaryView
+        monthLabel={monthLabel}
+        totalIncomeCents={summary?.totalIncomeCents ?? 0}
+        totalExpenseCents={summary?.totalExpenseCents ?? 0}
+        balanceCents={summary?.balanceCents ?? 0}
+      />
+
+      <View style={homeStyles.body}>
+        <FlatList
+          style={homeStyles.list}
+          contentContainerStyle={homeStyles.listContent}
+          data={entries}
+          keyExtractor={(item) => `${item.kind}-${item.id}`}
+          ListEmptyComponent={
+            <Text style={homeStyles.emptyText}>
+              Nenhum lançamento neste mês.
+            </Text>
+          }
+          renderItem={({ item }) => <HomeEntryItemView entry={item} />}
+        />
+
+        <View style={homeStyles.footer}>
+          <AppButton
+            title="Nova transação"
+            fullWidth
+            onPress={onPressNewTransaction}
+          />
+        </View>
+      </View>
+    </SafeAreaView>
   )
 }

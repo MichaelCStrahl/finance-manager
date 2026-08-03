@@ -1,0 +1,39 @@
+import { StyleSheet } from 'react-native'
+
+import { colors } from '@/src/shared/theme/colors'
+
+export const appInputStyles = StyleSheet.create({
+  wrapper: {
+    width: '100%',
+    gap: 6,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text.secondary,
+  },
+  field: {
+    width: '100%',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: colors.text.primary,
+    backgroundColor: colors.shape,
+    borderColor: colors.border,
+  },
+  fieldFocused: {
+    borderColor: colors.focus,
+  },
+  fieldError: {
+    borderColor: colors.danger,
+  },
+  fieldDisabled: {
+    opacity: 0.6,
+  },
+  error: {
+    fontSize: 12,
+    color: colors.danger,
+  },
+})

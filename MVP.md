@@ -367,7 +367,7 @@ type MonthSummary = {
 
 ### 5.1 MVVM + camada de dados
 
-Fluxo (inspiração: apponteme MVVM):
+Fluxo:
 
 ```
 Route (src/app)
@@ -385,17 +385,23 @@ O **Model** do MVVM não fica em `presentation` — é `application` + `domain` 
 Exemplo de pasta por tela (1 responsabilidade por arquivo):
 
 ```
-src/presentation/home/           # feature/tela (não “view-models”)
-  home.types.ts
-  home.mapper.ts
+src/presentation/home/           # feature/tela
   useHome.viewModel.ts
   home.view.tsx
-  home-entry-item.view.tsx
+  home.styles.ts
+  home.types.ts
+  home.mapper.ts
+  components/                    # pedaços só da Home
+    home-summary.view.tsx
+    home-summary-stat.view.tsx
+    home-entry-item.view.tsx
+    home-loading.view.tsx
+    home-error.view.tsx
 
-src/shared/utils/
-  format-cents.ts
-  current-year-month.ts
-  format-month-label.ts
+src/shared/                      # reuso entre features
+  components/
+  theme/
+  utils/
 
 src/app/index.tsx                # rota fina: hook → spread na View
 ```
@@ -417,9 +423,9 @@ Regras:
 - Use cases dependem só de **contratos** (interfaces), não de Drizzle
 - Composition root: `src/infra/dependencies`
 
-Inspiração Nest clean / DDD + apponteme:
+Inspiração Nest clean / DDD:
 
-| Nest / apponteme | Finance Manager |
+| Nest | Finance Manager |
 |------------------|-----------------|
 | Controllers / `src/app` routes | `src/app` (rotas finas) |
 | `src/view-models/<Feature>/` | `src/presentation/<feature>/` (View + ViewModel co-localizados) |
@@ -455,7 +461,9 @@ Checklist:
 - [x] Expor/compartilhar o `DrizzleDb` do boot (provider / composition root)
 - [x] Documentar MVVM + pastas estabilizadas
 - [x] `HomeViewModel` (`useHomeViewModel`) — resumo + lista do mês
-- [ ] UI completa da Home (§6.1) + Bottom Sheet (§6.2)
+- [x] Fundação UI shared (tema DT Money + AppButton / AppInput / KeyboardContainer)
+- [x] UI Home DT Money (§6.1) + FAB “Nova transação”
+- [ ] Bottom Sheet (§6.2) + formulários
 
 ---
 
@@ -606,16 +614,33 @@ Erros de validação devem aparecer no formulário antes de persistir.
 - Bottom Sheet com formulário limpo, sem cards desnecessários
 - Tipografia legível; valores monetários com hierarquia clara
 
-Paleta base sugerida (ajustar no tema):
+Paleta base (implementada em `src/shared/theme/colors.ts`, inspirada no DT Money):
 
-| Token | Uso |
-|-------|-----|
-| `--bg` | Fundo da lista |
-| `--header` | Header escuro |
-| `--income` | Verde entradas |
-| `--expense` | Vermelho saídas |
-| `--total` | Destaque do saldo |
-| `--shape` | Superfícies / sheet |
+| Token | Uso | Cor |
+|-------|-----|-----|
+| `bg` | Fundo da lista | `#202024` |
+| `header` | Header escuro | `#121214` |
+| `income` | Verde entradas / CTA | `#00875F` |
+| `expense` | Vermelho saídas | `#F75A68` |
+| `total` | Destaque do saldo | `#015F43` |
+| `shape` | Superfícies / sheet | `#29292E` |
+
+Componentes compartilhados de usabilidade:
+
+```
+src/shared/
+  theme/
+  components/
+    app-button/
+    app-input/
+    keyboard-container/
+  utils/
+```
+
+- [x] Tema / tokens §9
+- [x] `AppButton`, `AppInput`, `KeyboardContainer`
+- [x] Home visual DT Money + FAB
+- [ ] Bottom Sheet + formulários
 
 ---
 
@@ -670,11 +695,11 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 3. Helper de recorrência (`isActiveInMonth`) — **feito**
 4. Provider / composition root (`src/infra/dependencies`) — **feito**
 5. MVVM documentado + `HomeViewModel` — **feito** (UI Home ainda esqueleto)
-6. UI Home completa (§6.1) + FAB
-7. Bottom Sheet + formulário de receita (recorrência + comentário)
-8. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
-9. Edição e exclusão
-10. Polimento visual alinhado ao DT Money
+6. Fundação UI shared (tema + AppButton/AppInput/KeyboardContainer) — **feito**
+7. UI Home completa (§6.1) + FAB (DT Money) — **feito**
+8. Bottom Sheet + formulário de receita (recorrência + comentário)
+9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
+10. Edição e exclusão + polimento visual
 
 ---
 

@@ -1,3 +1,4 @@
+import { Alert } from 'react-native'
 import { useEffect, useState } from 'react'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
@@ -71,6 +72,11 @@ export const useHomeViewModel = () => {
     }
   }, [useCases, yearMonth, reloadToken])
 
+  const onPressNewTransaction = () => {
+    // Bottom Sheet (§6.2) na próxima etapa
+    Alert.alert('Nova transação', 'O cadastro via Bottom Sheet vem a seguir.')
+  }
+
   return {
     yearMonth,
     monthLabel,
@@ -79,5 +85,6 @@ export const useHomeViewModel = () => {
     isLoading,
     error,
     reload: () => setReloadToken((token) => token + 1),
+    onPressNewTransaction,
   }
 }
