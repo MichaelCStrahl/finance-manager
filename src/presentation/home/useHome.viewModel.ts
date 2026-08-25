@@ -1,4 +1,3 @@
-import { Alert } from 'react-native'
 import { useEffect, useState } from 'react'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
@@ -13,8 +12,8 @@ import type {
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
 
 /**
- * ViewModel da Home (§6.1):
- * resumo do mês + lista unificada de lançamentos.
+ * Home ViewModel (§6.1):
+ * month summary + unified entries list.
  */
 export const useHomeViewModel = () => {
   const { useCases } = useDependencies()
@@ -26,6 +25,8 @@ export const useHomeViewModel = () => {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
+  const [isNewTransactionSheetOpen, setIsNewTransactionSheetOpen] =
+    useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -73,8 +74,11 @@ export const useHomeViewModel = () => {
   }, [useCases, yearMonth, reloadToken])
 
   const onPressNewTransaction = () => {
-    // Bottom Sheet (§6.2) na próxima etapa
-    Alert.alert('Nova transação', 'O cadastro via Bottom Sheet vem a seguir.')
+    setIsNewTransactionSheetOpen(true)
+  }
+
+  const onCloseNewTransactionSheet = () => {
+    setIsNewTransactionSheetOpen(false)
   }
 
   return {
@@ -84,7 +88,9 @@ export const useHomeViewModel = () => {
     entries,
     isLoading,
     error,
+    isNewTransactionSheetOpen,
     reload: () => setReloadToken((token) => token + 1),
     onPressNewTransaction,
+    onCloseNewTransactionSheet,
   }
 }

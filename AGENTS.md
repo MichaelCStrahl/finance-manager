@@ -1,0 +1,413 @@
+# AGENTS.md — Finance Manager
+
+Instruções obrigatórias para agentes de código neste repositório.
+Em conflito de **padrão de código**, este arquivo prevalece.
+
+Stack: Expo 54 · React Native · Expo Router · SQLite (`expo-sqlite`) · Drizzle · Jest · TypeScript.
+
+---
+
+## 1. Princípios
+
+1. **Uma responsabilidade por arquivo** — não misturar View, styles, mapper, types e ViewModel no mesmo arquivo.
+2. **Criar componente** quando houver UI reutilizável ou bloco visual distinto (loading, erro, item de lista, stat…).
+3. **Não criar** `index.ts` **(barrels)** em `presentation/`, `shared/`, `application/`, `domain/` sem pedido explícito.
+4. **Barrels permitidos apenas** em:
+  - `src/infra/dependencies/index.ts`
+  - `src/infra/database/index.ts`
+  - `src/infra/database/drizzle/schema/index.ts`
+  - `src/infra/database/drizzle/seeds/index.ts`
+5. Imports sempre pelo **arquivo concreto** (exceto barrels listados acima).
+6. Path aliases: `@/src/*` → `src/*`, `@/test/*` → `test/*`. Preferir alias a `../../../`.
+7. Aspas **simples** no TypeScript/TSX.
+8. **Identificadores, arquivos, erros de use case e** `describe` **de testes em inglês.**
+9. **Copy de UI (labels, botões, mensagens de tela) em português (pt-BR).**
+10. Valores monetários sempre em **centavos inteiros** (`amountCents`). Formatação BRL só na UI via `formatCents`.
+11. Ícones: `lucide-react-native` (nunca emoji/Unicode como ícone de UI).
+12. Cores: `@/src/shared/theme/colors` — sem hex solto nas features.
+13. Não inventar arquitetura paralela (pastas `view-models/` na raiz, Controllers HTTP, etc.).
+14. Não editar `tmp/` (projetos de referência).
+15. Não criar commits / PRs / docs extras a menos que o usuário peça.
+16. **Não instalar pacotes** (`npm install`, `npx expo install`, etc.). Apenas **indicar** qual pacote/versão o usuário deve instalar e, se útil, o comando sugerido — a instalação fica a cargo do usuário.
+
+---
+
+
+
+## 2. Arquitetura e direção de dependências
+
+```
+Route (src/app)
+  → ViewModel (presentation)  →  Use Cases (application)
+  → View (props only)              → Repository contracts (application)
+                                         → Drizzle repos (infra)
+```
+
+**Model (MVVM)** = `src/application` + `src/domain` + `src/infra` — **nunca** uma pasta `models/` dentro de `presentation`.
+
+
+| De → Para                                                                                           | Permitido? |
+| --------------------------------------------------------------------------------------------------- | ---------- |
+| `app` → `presentation`, `infra/dependencies`, `infra/database` (boot no layout)                     | Sim        |
+| `presentation` ViewModel → `useDependencies().useCases`, `shared`, types/mapper da feature          | Sim        |
+| `presentation` View → `shared`, `components/` da feature; ViewModel **só como tipo** (`ReturnType`) | Sim        |
+| `presentation` → Drizzle, schema, repos concretos, `createDb`                                       | **Não**    |
+| `application` → contratos de repo + `@types` + `domain`                                             | Sim        |
+| `application` → `infra` / `presentation`                                                            | **Não**    |
+| `domain` → libs puras apenas                                                                        | Sim        |
+| `infra` → implementa contratos `application`                                                        | Sim        |
+| `test/repositories` → contratos `application`                                                       | Sim        |
+
+
+---
+
+
+
+## 3. Estrutura de pastas
+
+```
+src/
+  app/                         # rotas Expo Router (finas)
+  presentation/<feature>/      # tela: VM + View + types/mapper/styles + components/
+  application/
+    repositories/              # interfaces
+    use-cases/                 # classes + *.spec.ts
+  domain/                      # regras puras
+  infra/
+    dependencies/              # composition root + React provider
+    database/drizzle/          # client, schema, migrations, seeds, repos, mappers, bootstrap
+  shared/
+    components/                # AppButton, AppInput, KeyboardContainer…
+    theme/                     # colors.ts (DT Money)
+    utils/                     # um helper por arquivo + *.spec.ts
+  @types/                      # tipos de domínio ambient (sem export)
+test/
+  repositories/                # InMemory* para testes de use case
+```
+
+
+
+### Onde colocar código novo
+
+
+| Situação                                | Destino                                      |
+| --------------------------------------- | -------------------------------------------- |
+| Usado em **uma** feature                | `presentation/<feature>/` ou `…/components/` |
+| Usado em **2+** features (UI/util/tema) | `src/shared/`                                |
+| Regra de negócio / caso de uso          | `src/application/use-cases/`                 |
+| Contrato de persistência                | `src/application/repositories/`              |
+| Implementação SQLite                    | `src/infra/database/drizzle/`                |
+| Regra pura sem I/O                      | `src/domain/`                                |
+| Double de teste                         | `test/repositories/`                         |
+
+
+---
+
+
+
+## 4. Expo Router (`src/app`)
+
+- Rota **fina**: instancia o ViewModel, passa props para a View, configura `Stack.Screen` se necessário.
+- **Não** colocar UI de negócio, load de dados ou use cases na rota.
+- Boot do banco **apenas** em `src/app/_layout.tsx`: `bootstrapDatabase()` → `createDependencies(db)` → `DependenciesProvider`.
+
+```tsx
+// ✅
+export default function HomeRoute() {
+  const props = useHomeViewModel()
+  return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <HomeView {...props} />
+    </>
+  )
+}
+
+// ❌ View chamando o hook; rota com FlatList / useCases
+```
+
+---
+
+
+
+## 5. Presentation (MVVM)
+
+
+
+### 5.1 Feature
+
+```
+src/presentation/<feature>/
+  use<Feature>.viewModel.ts
+  <feature>.view.tsx
+  <feature>.styles.ts          # se a tela tiver estilos próprios
+  <feature>.types.ts           # tipos só da tela
+  <feature>.mapper.ts          # domínio/use-case → modelo de UI
+  components/                  # subviews só desta feature
+    <feature>-*.view.tsx
+    <feature>-*.styles.ts
+```
+
+
+
+### 5.2 Naming
+
+
+| Papel     | Arquivo                 | Export                             |
+| --------- | ----------------------- | ---------------------------------- |
+| ViewModel | `useHome.viewModel.ts`  | `useHomeViewModel`                 |
+| View      | `home.view.tsx`         | `HomeView`                         |
+| Styles    | `home.styles.ts`        | `homeStyles` / `homeSummaryStyles` |
+| Types     | `home.types.ts`         | `HomeEntry`, `HomeSummary`, …      |
+| Mapper UI | `home.mapper.ts`        | `toHomeEntries`, …                 |
+| Subview   | `home-summary.view.tsx` | `HomeSummaryView`                  |
+
+
+- Pastas e arquivos multi-palavra: **kebab-case**.
+- Sufixos obrigatórios: `.view.tsx`, `.viewModel.ts`, `.styles.ts`, `.types.ts`, `.mapper.ts`.
+
+
+
+### 5.3 View
+
+```tsx
+export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = (props) => { … }
+```
+
+- **Não** chama `useXViewModel()`.
+- Pode importar o módulo do ViewModel **somente** para `ReturnType`.
+- Não importa Drizzle, repos, use cases, `createDependencies`.
+- Usa `shared` (theme, utils, AppButton…) e `components/` locais.
+
+
+
+### 5.4 ViewModel
+
+```ts
+export const useHomeViewModel = () => {
+  const { useCases } = useDependencies()
+  // estado + efeitos + handlers
+  return { … }
+}
+```
+
+- Usa **apenas** `useDependencies().useCases` (não `repositories` / `db`).
+- Sem JSX.
+- Sem imports de `drizzle-orm`, schema ou `Drizzle*Repository`.
+
+
+
+### 5.5 Shared vs components da feature
+
+- `presentation/<feature>/components/` → específico da tela.
+- `shared/components/` → genérico (botão, input, keyboard…).
+
+---
+
+
+
+## 6. Shared
+
+
+
+### Components
+
+```
+src/shared/components/<kebab-name>/
+  <kebab-name>.tsx
+  <kebab-name>.styles.ts
+```
+
+- Named export (`export const AppButton`).
+- Styles no arquivo `.styles.ts` irmão — não `StyleSheet` grande inline no componente.
+- **Sem** `shared/components/index.ts`.
+
+
+
+### Theme
+
+- Fonte única: `src/shared/theme/colors.ts`.
+- Tokens principais: `bg`, `header`, `income`, `expense`, `total`, `shape`, `text.*`, `border`, `danger`, `focus` (DT Money).
+
+
+
+### Utils
+
+- **Um helper por arquivo** + spec colocalizado (`format-cents.ts` / `format-cents.spec.ts`).
+- Exemplos: `formatCents`, `formatDisplayDate`, `currentYearMonth`, `formatMonthLabel`.
+
+
+
+### Ícones
+
+```tsx
+import { ArrowUp, ArrowDown } from 'lucide-react-native'
+// ❌ '↑' / '↓' como ícone de UI
+```
+
+Requer `react-native-svg` (já no projeto).
+
+---
+
+
+
+## 7. Application
+
+
+
+### Use cases
+
+- Arquivo: `kebab-case.ts` — `create-expense.ts`, `list-incomes-by-month.ts`.
+- Classe: `CreateExpenseUseCase` com método `async execute(...)`.
+- `CreateXUseCaseRequest` / `CreateXUseCaseResponse` no mesmo arquivo.
+- Construtor recebe **interfaces** de repositório.
+- Mensagens de erro em inglês, com ponto final quando já for o padrão: `'Category not found.'`.
+
+
+
+### Contratos
+
+- `src/application/repositories/<entity>-repository.ts`
+- `export interface ExpensesRepository { … }`
+- Sem detalhe de SQL/Drizzle.
+
+
+
+### Composition root keys
+
+Em `create-dependencies.ts`, chaves camelCase alinhadas ao caso: `createExpense`, `listIncomesByMonth`, `getMonthSummary`.
+
+---
+
+
+
+## 8. Domain e `@types`
+
+- `src/domain/` — funções puras (ex.: `isActiveInMonth`); testáveis sem DB.
+- `src/@types/*.d.ts` — tipos **ambientes** (`type Expense = { … }`) **sem** `export`.
+- Incluir `Create*Data` / `Update*Data` junto da entidade.
+- `RecurrenceType`: `'once' | 'fixed' | 'indefinite'`.
+- Não duplicar o modelo de domínio dentro de use cases ou Views.
+
+---
+
+
+
+## 9. Infra (Drizzle + DI)
+
+
+
+### Boot (§10 MVP)
+
+1. `createDb()` / `openDatabaseSync`
+2. `migrate`
+3. `runSeeds` (idempotente — só se tabela vazia)
+4. `createDependencies(db)`
+5. `DependenciesProvider` → então renderizar rotas
+
+
+
+### Repositórios
+
+- `drizzle-<entities>-repository.ts`
+- `export class DrizzleXRepository implements XRepository`
+- UUID via `expo-crypto` (`randomUUID`)
+- Timestamps ISO string; `createdAt` imutável no update
+- Nullable explícito: preferir `!== undefined` a `??` quando `null` for valor válido
+
+
+
+### Mappers Drizzle
+
+- `src/infra/database/drizzle/mappers/<entity>-mapper.ts`
+- `EntityMapper.toDomain(row)` (e variantes)
+- Usados **só** pelos repos Drizzle — não pela presentation
+- Não é obrigatório `toDrizzle` se o insert/update monta o payload no repo sem repetição
+
+
+
+### Seeds
+
+- Arquivos por tabela; `SYSTEM_*_SEEDS`; `isSystem: true`
+- Não reseedar se a tabela já tiver dados
+
+
+
+### DI
+
+```ts
+const { useCases } = useDependencies()
+await useCases.getMonthSummary.execute({ yearMonth })
+```
+
+ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fluxo normal.
+
+---
+
+
+
+## 10. Testes
+
+- Spec **colocalizado**: `create-expense.spec.ts` ao lado de `create-expense.ts`.
+- Use cases: injetar `InMemory*Repository` de `@/test/repositories/…`.
+- Não usar SQLite/Drizzle em unitário de use case.
+- Padrão: `let sut`, `describe('Create Expense Use Case', …)`, `beforeEach`.
+- Utils/domain: sempre com spec quando houver lógica.
+- Scripts: `npm test`, `npm run test:watch`.
+
+---
+
+
+
+## 11. UI / UX (DT Money)
+
+- Inspiração visual: [DT Money (Figma)](https://www.figma.com/community/file/1138814493269096792/dt-money).
+- Preferir `AppButton`, `AppInput`, `KeyboardContainer` a primitivos crus em formulários.
+- Status bar / safe area superior alinhada à cor do header da tela (`colors.header`) quando o header for escuro.
+- Formulários: `AppBottomSheet` + `KeyboardContainer` (`withSafeArea={false}` dentro do sheet se necessário).
+
+---
+
+
+
+## 12. Estilo de export
+
+
+| Camada                                          | Preferência                                                         |
+| ----------------------------------------------- | ------------------------------------------------------------------- |
+| Views / shared components                       | `export const X: FC<…> = …`                                         |
+| ViewModels                                      | `export const useXViewModel = () => …`                              |
+| Use cases / repos / mappers Drizzle / in-memory | `export class …`                                                    |
+| Utils / domain / bootstrap                      | `export function` **ou** `export const` — **um estilo por arquivo** |
+| Styles                                          | `export const xStyles = StyleSheet.create(…)`                       |
+| Rotas                                           | `export default function XRoute`                                    |
+| Restante                                        | **named exports** (evitar `default` fora de rotas)                  |
+
+
+---
+
+
+
+## 13. Checklist antes de entregar código
+
+- [ ] Arquivo tem uma responsabilidade clara; sufixo de naming correto
+- [ ] Nada de barrel novo em presentation/shared/application
+- [ ] View não chama ViewModel; rota faz o wiring
+- [ ] ViewModel só fala com `useCases` via `useDependencies`
+- [ ] Use case só depende de interfaces de repositório
+- [ ] Cores/ícones/formatadores via `shared`
+- [ ] UI em pt-BR; código/erros de domínio em inglês
+- [ ] Specs atualizados/criados quando houver lógica nova
+- [ ] Alinhado a `MVP.md` (regras de negócio / aceite)
+- [ ] Nenhuma instalação de pacote feita pelo agente — só indicação ao usuário, se necessário
+
+---
+
+
+
+## 14. Referências
+
+- Produto, modelo de dados, UX, validações: `[MVP.md](./MVP.md)`
+- Exemplo de tela: `src/presentation/home/`
+- Composition root: `src/infra/dependencies/`
+

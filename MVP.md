@@ -697,6 +697,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 5. MVVM documentado + `HomeViewModel` — **feito** (UI Home ainda esqueleto)
 6. Fundação UI shared (tema + AppButton/AppInput/KeyboardContainer) — **feito**
 7. UI Home completa (§6.1) + FAB (DT Money) — **feito**
+7.1. Abrir Bottom Sheet a partir do FAB — **feito**
 8. Bottom Sheet + formulário de receita (recorrência + comentário)
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
 10. Edição e exclusão + polimento visual

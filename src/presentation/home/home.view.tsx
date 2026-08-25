@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 
 import { colors } from '@/src/shared/theme/colors'
 
+import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
 import { AppButton } from '@/src/shared/components/app-button/app-button'
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
@@ -14,9 +15,8 @@ import { HomeLoadingView } from '@/src/presentation/home/components/home-loading
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary.view'
 import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item.view'
 
-
 /**
- * View da Home (§6.1) — só UI; estado e ações vêm do ViewModel via props.
+ * Home View (§6.1) — UI only; state and actions come from the ViewModel via props.
  */
 export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = ({
   monthLabel,
@@ -24,7 +24,9 @@ export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = ({
   entries,
   isLoading,
   error,
+  isNewTransactionSheetOpen,
   onPressNewTransaction,
+  onCloseNewTransactionSheet,
 }) => {
   if (isLoading) {
     return <HomeLoadingView />
@@ -74,6 +76,16 @@ export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = ({
           />
         </View>
       </View>
+
+      <AppBottomSheet
+        visible={isNewTransactionSheetOpen}
+        onClose={onCloseNewTransactionSheet}
+        title="Nova transação"
+      >
+        <Text style={homeStyles.emptyText}>
+          Formulário de cadastro em breve.
+        </Text>
+      </AppBottomSheet>
     </SafeAreaView>
   )
 }
