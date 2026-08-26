@@ -26,11 +26,13 @@ export const KeyboardContainer: FC<KeyboardContainerProps> = ({
 }) => {
   const content = (
     <KeyboardAvoidingView
-      style={keyboardContainerStyles.flex}
+      style={withSafeArea ? keyboardContainerStyles.flex : undefined}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <View style={keyboardContainerStyles.flex}>{children}</View>
+        <View style={withSafeArea ? keyboardContainerStyles.flex : undefined}>
+          {children}
+        </View>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
   )
