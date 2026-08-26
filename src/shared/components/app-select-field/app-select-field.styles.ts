@@ -1,0 +1,85 @@
+import { StyleSheet } from 'react-native'
+
+import { colors } from '@/src/shared/theme/colors'
+
+export const appSelectFieldStyles = StyleSheet.create({
+  wrapper: {
+    width: '100%',
+    gap: 6,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.text.secondary,
+  },
+  field: {
+    width: '100%',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    backgroundColor: colors.shape,
+    borderColor: colors.border,
+  },
+  fieldError: {
+    borderColor: colors.danger,
+  },
+  fieldDisabled: {
+    opacity: 0.6,
+  },
+  value: {
+    flex: 1,
+    fontSize: 16,
+    color: colors.text.primary,
+  },
+  placeholder: {
+    color: colors.text.muted,
+  },
+  error: {
+    fontSize: 12,
+    color: colors.danger,
+  },
+  modalBackdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    justifyContent: 'flex-end',
+  },
+  modalCard: {
+    backgroundColor: colors.shape,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    paddingTop: 12,
+    paddingBottom: 24,
+    maxHeight: '70%',
+  },
+  modalTitle: {
+    color: colors.text.primary,
+    fontSize: 16,
+    fontWeight: '700',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  optionRow: {
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+  },
+  optionLabel: {
+    flex: 1,
+    color: colors.text.primary,
+    fontSize: 16,
+  },
+  optionSelected: {
+    color: colors.income,
+    fontWeight: '600',
+  },
+})

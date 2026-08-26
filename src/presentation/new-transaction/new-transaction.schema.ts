@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { isValid, parseISO } from 'date-fns'
 
 /**
  * New-transaction form schema (§6.2).
@@ -19,46 +20,69 @@ export const amountCentsSchema = z
   .int('Informe um valor válido.')
   .positive('Informe um valor maior que zero.')
 
-export const newIncomeFormSchema = z
-  .object({
+export const occurredOnSchema = z
+  .string({ message: 'Informe a data.' })
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data válida.')
+  .refine((value) => isValid(parseISO(value)), 'Informe uma data válida.')
+
+export const recurrenceTypeSchema = z.enum(['once', 'fixed', 'indefinite'], {
+  message: 'Selecione a recorrência.',
+})
+
+const recurrenceMonthsSchema = z.number().int().min(1).nullable()
+
+function withRecurrenceRules<
+  Schema extends z.ZodType<{
+    recurrenceType: RecurrenceType
+    recurrenceMonths: number | null
+  }>,
+>(schema: Schema) {
+  return schema
+    .refine(
+      (data) =>
+        data.recurrenceType !== 'fixed' || data.recurrenceMonths != null,
+      {
+        path: ['recurrenceMonths'],
+        error: 'Informe a quantidade de meses.',
+      },
+    )
+    .refine(
+      (data) =>
+        data.recurrenceType === 'fixed' || data.recurrenceMonths == null,
+      {
+        path: ['recurrenceMonths'],
+        error: 'Quantidade de meses só se aplica à recorrência personalizada.',
+      },
+    )
+}
+
+export const newIncomeFormSchema = withRecurrenceRules(
+  z.object({
     kind: z.literal('income'),
     name: transactionNameSchema,
     amountCents: amountCentsSchema,
-    occurredOn: z
-      .string({ message: 'Informe a data.' })
-      .regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data válida.'),
-    recurrenceType: z.enum(['once', 'fixed', 'indefinite'], {
-      message: 'Selecione a recorrência.',
-    }),
-    recurrenceMonths: z.number().int().min(1).nullable(),
+    occurredOn: occurredOnSchema,
+    recurrenceType: recurrenceTypeSchema,
+    recurrenceMonths: recurrenceMonthsSchema,
     comment: z
       .string()
       .trim()
       .max(500, 'Comentário deve ter no máximo 500 caracteres.')
       .nullable(),
-  })
-  .refine(
-    (data) => data.recurrenceType !== 'fixed' || data.recurrenceMonths != null,
-    {
-      path: ['recurrenceMonths'],
-      error: 'Informe a quantidade de meses.',
-    },
-  )
-  .refine(
-    (data) => data.recurrenceType === 'fixed' || data.recurrenceMonths == null,
-    {
-      path: ['recurrenceMonths'],
-      error: 'Quantidade de meses só se aplica à recorrência fixa.',
-    },
-  )
+  }),
+)
 
 export type NewIncomeFormValues = z.infer<typeof newIncomeFormSchema>
 
-/** Current form slice (kind, name, amount). Extra fields join this schema later. */
-export const newTransactionFormSchema = z.object({
-  kind: transactionKindSchema,
-  name: transactionNameSchema,
-  amountCents: amountCentsSchema,
-})
+export const newTransactionFormSchema = withRecurrenceRules(
+  z.object({
+    kind: transactionKindSchema,
+    name: transactionNameSchema,
+    amountCents: amountCentsSchema,
+    occurredOn: occurredOnSchema,
+    recurrenceType: recurrenceTypeSchema,
+    recurrenceMonths: recurrenceMonthsSchema,
+  }),
+)
 
 export type NewTransactionFormValues = z.infer<typeof newTransactionFormSchema>

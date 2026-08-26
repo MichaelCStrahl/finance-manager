@@ -20,6 +20,9 @@ describe('newTransactionFormSchema', () => {
     kind: 'income' as const,
     name: 'Salário',
     amountCents: 350_000,
+    occurredOn: '2026-08-26',
+    recurrenceType: 'once' as const,
+    recurrenceMonths: null,
   }
 
   it('should accept a valid draft', () => {
@@ -37,6 +40,25 @@ describe('newTransactionFormSchema', () => {
     expect(
       newTransactionFormSchema.safeParse({ ...validDraft, amountCents: 0 })
         .success,
+    ).toBe(false)
+  })
+
+  it('should require a valid occurredOn date', () => {
+    expect(
+      newTransactionFormSchema.safeParse({
+        ...validDraft,
+        occurredOn: '26/08/2026',
+      }).success,
+    ).toBe(false)
+  })
+
+  it('should require recurrenceMonths when recurrence is fixed', () => {
+    expect(
+      newTransactionFormSchema.safeParse({
+        ...validDraft,
+        recurrenceType: 'fixed',
+        recurrenceMonths: null,
+      }).success,
     ).toBe(false)
   })
 })
