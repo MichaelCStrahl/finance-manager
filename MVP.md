@@ -699,6 +699,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 7. UI Home completa (§6.1) + FAB (DT Money) — **feito**
 7.1. Abrir Bottom Sheet a partir do FAB — **feito**
 7.2. Form nova transação (slice 1): schema Zod + toggle Receita/Despesa — **feito**
+7.3. Form nova transação (slice 2): nome + valor com erros Zod — **feito**
 8. Bottom Sheet + formulário de receita (recorrência + comentário)
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
 10. Edição e exclusão + polimento visual

@@ -1,5 +1,7 @@
-import { Text, View } from 'react-native'
+import { View } from 'react-native'
 
+import { AppInput } from '@/src/shared/components/app-input/app-input'
+import { AppMoneyInput } from '@/src/shared/components/app-money-input/app-money-input'
 import { AppSegmentedControl } from '@/src/shared/components/app-segmented-control/app-segmented-control'
 
 import type { HomeEntryKind } from '@/src/presentation/home/home.types'
@@ -12,16 +14,31 @@ const KIND_OPTIONS: { value: HomeEntryKind; label: string }[] = [
 
 type NewTransactionFormViewProps = {
   kind: HomeEntryKind
+  name: string
+  nameError?: string
+  amountCents: number
+  amountError?: string
   onChangeKind: (kind: HomeEntryKind) => void
+  onChangeName: (name: string) => void
+  onBlurName: () => void
+  onChangeAmountCents: (cents: number) => void
+  onBlurAmount: () => void
 }
 
 /**
- * New transaction form (§6.2) — first slice: kind toggle only.
- * Remaining fields (name, amount, recurrence…) come in next steps.
+ * New transaction form (§6.2) — kind, name and amount.
  */
 export function NewTransactionFormView({
   kind,
+  name,
+  nameError,
+  amountCents,
+  amountError,
   onChangeKind,
+  onChangeName,
+  onBlurName,
+  onChangeAmountCents,
+  onBlurAmount,
 }: NewTransactionFormViewProps) {
   return (
     <View style={newTransactionFormStyles.root}>
@@ -32,11 +49,24 @@ export function NewTransactionFormView({
         selectedTone={kind === 'expense' ? 'expense' : 'income'}
       />
 
-      <Text style={newTransactionFormStyles.hint}>
-        {kind === 'income'
-          ? 'Campos de receita serão adicionados a seguir.'
-          : 'Campos de despesa serão adicionados depois da receita.'}
-      </Text>
+      <AppInput
+        label="Nome"
+        placeholder="Ex.: Salário"
+        value={name}
+        error={nameError}
+        onChangeText={onChangeName}
+        onBlur={onBlurName}
+        autoCapitalize="sentences"
+        returnKeyType="next"
+      />
+
+      <AppMoneyInput
+        label="Valor"
+        valueCents={amountCents}
+        error={amountError}
+        onChangeCents={onChangeAmountCents}
+        onBlur={onBlurAmount}
+      />
     </View>
   )
 }

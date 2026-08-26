@@ -1,6 +1,7 @@
 import {
   newIncomeFormSchema,
   transactionKindSchema,
+  newTransactionFormSchema,
 } from '@/src/presentation/new-transaction/new-transaction.schema'
 
 describe('transactionKindSchema', () => {
@@ -11,6 +12,32 @@ describe('transactionKindSchema', () => {
 
   it('should reject invalid kind', () => {
     expect(transactionKindSchema.safeParse('transfer').success).toBe(false)
+  })
+})
+
+describe('newTransactionFormSchema', () => {
+  const validDraft = {
+    kind: 'income' as const,
+    name: 'Salário',
+    amountCents: 350_000,
+  }
+
+  it('should accept a valid draft', () => {
+    expect(newTransactionFormSchema.parse(validDraft)).toEqual(validDraft)
+  })
+
+  it('should require name', () => {
+    expect(
+      newTransactionFormSchema.safeParse({ ...validDraft, name: '   ' })
+        .success,
+    ).toBe(false)
+  })
+
+  it('should require positive amountCents', () => {
+    expect(
+      newTransactionFormSchema.safeParse({ ...validDraft, amountCents: 0 })
+        .success,
+    ).toBe(false)
   })
 })
 

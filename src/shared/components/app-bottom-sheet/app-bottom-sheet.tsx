@@ -1,20 +1,18 @@
+import { FC, type ReactNode } from 'react'
 import {
-  Text,
-  View,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
+  Text,
   TouchableOpacity,
-  KeyboardAvoidingView,
+  View,
 } from 'react-native'
-import { X } from 'lucide-react-native'
-import { FC, type ReactNode } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
-import { colors } from '@/src/shared/theme/colors'
+import { X } from 'lucide-react-native'
 
 import { appBottomSheetStyles } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet.styles'
+import { KeyboardOverlay } from '@/src/shared/components/keyboard-overlay/keyboard-overlay'
+import { colors } from '@/src/shared/theme/colors'
 
 export type AppBottomSheetProps = {
   visible: boolean
@@ -25,8 +23,7 @@ export type AppBottomSheetProps = {
 
 /**
  * Lightweight bottom sheet (Modal).
- * Covers the create/edit MVP flow; can later be swapped for @gorhom/bottom-sheet
- * without changing the feature contract (visible / onClose / title / children).
+ * Keyboard avoidance is handled by KeyboardOverlay.
  */
 export const AppBottomSheet: FC<AppBottomSheetProps> = ({
   visible,
@@ -44,23 +41,20 @@ export const AppBottomSheet: FC<AppBottomSheetProps> = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <View style={appBottomSheetStyles.backdrop}>
-        <Pressable
-          style={StyleSheet.absoluteFill}
-          onPress={onClose}
-          accessibilityRole="button"
-          accessibilityLabel="Fechar"
-        />
+      <KeyboardOverlay>
+        <View style={appBottomSheetStyles.backdrop}>
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar"
+          />
 
-        <View
-          style={[
-            appBottomSheetStyles.sheet,
-            { paddingBottom: Math.max(insets.bottom, 16) },
-          ]}
-        >
-          <KeyboardAvoidingView
-            style={appBottomSheetStyles.keyboard}
-            behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+          <View
+            style={[
+              appBottomSheetStyles.sheet,
+              { paddingBottom: Math.max(insets.bottom, 32) },
+            ]}
           >
             <View style={appBottomSheetStyles.handleArea}>
               <View style={appBottomSheetStyles.handle} />
@@ -82,9 +76,9 @@ export const AppBottomSheet: FC<AppBottomSheetProps> = ({
             </View>
 
             <View style={appBottomSheetStyles.body}>{children}</View>
-          </KeyboardAvoidingView>
+          </View>
         </View>
-      </View>
+      </KeyboardOverlay>
     </Modal>
   )
 }

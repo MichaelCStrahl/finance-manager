@@ -1,27 +1,29 @@
 import { z } from 'zod'
 
 /**
- * First slice of the new-transaction form schema (§6.2).
- * Income fields are validated here; expense-only fields come in a later step.
+ * New-transaction form schema (§6.2).
+ * Shared fields first; expense-only fields come in a later step.
  */
 
 export const transactionKindSchema = z.enum(['income', 'expense'], {
   message: 'Selecione o tipo.',
 })
 
+export const transactionNameSchema = z
+  .string({ message: 'Informe o nome.' })
+  .trim()
+  .min(1, 'Informe o nome.')
+
+export const amountCentsSchema = z
+  .number({ message: 'Informe o valor.' })
+  .int('Informe um valor válido.')
+  .positive('Informe um valor maior que zero.')
+
 export const newIncomeFormSchema = z
   .object({
     kind: z.literal('income'),
-    name: z
-      .string({ message: 'Informe o nome.' })
-      .trim()
-      .min(1, 'Informe o nome.'),
-    amountCents: z
-      .number({
-        message: 'Informe o valor.',
-      })
-      .int('Informe um valor válido.')
-      .positive('Informe um valor maior que zero.'),
+    name: transactionNameSchema,
+    amountCents: amountCentsSchema,
     occurredOn: z
       .string({ message: 'Informe a data.' })
       .regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data válida.'),
@@ -51,3 +53,12 @@ export const newIncomeFormSchema = z
   )
 
 export type NewIncomeFormValues = z.infer<typeof newIncomeFormSchema>
+
+/** Current form slice (kind, name, amount). Extra fields join this schema later. */
+export const newTransactionFormSchema = z.object({
+  kind: transactionKindSchema,
+  name: transactionNameSchema,
+  amountCents: amountCentsSchema,
+})
+
+export type NewTransactionFormValues = z.infer<typeof newTransactionFormSchema>

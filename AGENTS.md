@@ -364,7 +364,7 @@ ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fl
 - Inspiração visual: [DT Money (Figma)](https://www.figma.com/community/file/1138814493269096792/dt-money).
 - Preferir `AppButton`, `AppInput`, `KeyboardContainer` a primitivos crus em formulários.
 - Status bar / safe area superior alinhada à cor do header da tela (`colors.header`) quando o header for escuro.
-- Formulários: `AppBottomSheet` + `KeyboardContainer` (`withSafeArea={false}` dentro do sheet se necessário).
+- Formulários em tela cheia: `KeyboardContainer`. Overlays (Modal / Bottom Sheet): `KeyboardOverlay` envolvendo a raiz da overlay.
 
 ---
 

@@ -6,7 +6,6 @@ import { colors } from '@/src/shared/theme/colors'
 
 import { AppButton } from '@/src/shared/components/app-button/app-button'
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
-import { KeyboardContainer } from '@/src/shared/components/keyboard-container/keyboard-container'
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
 import { useHomeViewModel } from '@/src/presentation/home/useHome.viewModel'
@@ -83,12 +82,12 @@ export const HomeView: FC<HomeViewProps> = ({
         </View>
       </View>
 
-      <AppBottomSheet
+        <AppBottomSheet
         visible={isNewTransactionSheetOpen}
         onClose={onCloseNewTransactionSheet}
         title="Nova transação"
       >
-        <KeyboardContainer withSafeArea={false}>{children}</KeyboardContainer>
+        {children}
       </AppBottomSheet>
     </SafeAreaView>
   )

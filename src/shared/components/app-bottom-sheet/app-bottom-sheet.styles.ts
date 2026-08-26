@@ -14,10 +14,6 @@ export const appBottomSheetStyles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     maxHeight: '92%',
-    minHeight: '48%',
-  },
-  keyboard: {
-    width: '100%',
   },
   handleArea: {
     alignItems: 'center',
@@ -49,6 +45,5 @@ export const appBottomSheetStyles = StyleSheet.create({
   },
   body: {
     paddingHorizontal: 20,
-    flexGrow: 1,
   },
 })
