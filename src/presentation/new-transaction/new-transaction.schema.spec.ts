@@ -23,6 +23,7 @@ describe('newTransactionFormSchema', () => {
     occurredOn: '2026-08-26',
     recurrenceType: 'once' as const,
     recurrenceMonths: null,
+    comment: '',
   }
 
   it('should accept a valid draft', () => {
@@ -58,6 +59,24 @@ describe('newTransactionFormSchema', () => {
         ...validDraft,
         recurrenceType: 'fixed',
         recurrenceMonths: null,
+      }).success,
+    ).toBe(false)
+  })
+
+  it('should accept an optional comment', () => {
+    expect(
+      newTransactionFormSchema.parse({
+        ...validDraft,
+        comment: '  Pagamento extra  ',
+      }).comment,
+    ).toBe('Pagamento extra')
+  })
+
+  it('should reject a comment longer than 500 characters', () => {
+    expect(
+      newTransactionFormSchema.safeParse({
+        ...validDraft,
+        comment: 'a'.repeat(501),
       }).success,
     ).toBe(false)
   })
@@ -121,6 +140,15 @@ describe('newIncomeFormSchema', () => {
       ...validIncome,
       recurrenceType: 'indefinite',
       recurrenceMonths: 3,
+    })
+
+    expect(result.success).toBe(false)
+  })
+
+  it('should reject a comment longer than 500 characters', () => {
+    const result = newIncomeFormSchema.safeParse({
+      ...validIncome,
+      comment: 'a'.repeat(501),
     })
 
     expect(result.success).toBe(false)

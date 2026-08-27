@@ -11,11 +11,24 @@ import type {
 } from '@/src/presentation/home/home.types'
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
 
+export type HomeViewModel = {
+  yearMonth: string
+  monthLabel: string
+  summary: HomeSummary | null
+  entries: HomeEntry[]
+  isLoading: boolean
+  error: Error | null
+  isNewTransactionSheetOpen: boolean
+  reload: () => void
+  onPressNewTransaction: () => void
+  onCloseNewTransactionSheet: () => void
+}
+
 /**
  * Home ViewModel (§6.1):
  * month summary + unified entries list.
  */
-export const useHomeViewModel = () => {
+export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
 
   const [yearMonth] = useState(() => currentYearMonth())

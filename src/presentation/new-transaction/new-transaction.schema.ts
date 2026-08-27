@@ -31,6 +31,13 @@ export const recurrenceTypeSchema = z.enum(['once', 'fixed', 'indefinite'], {
 
 const recurrenceMonthsSchema = z.number().int().min(1).nullable()
 
+export const COMMENT_MAX_LENGTH = 500
+
+export const commentSchema = z
+  .string()
+  .trim()
+  .max(COMMENT_MAX_LENGTH, 'Comentário deve ter no máximo 500 caracteres.')
+
 function withRecurrenceRules<
   Schema extends z.ZodType<{
     recurrenceType: RecurrenceType
@@ -64,11 +71,7 @@ export const newIncomeFormSchema = withRecurrenceRules(
     occurredOn: occurredOnSchema,
     recurrenceType: recurrenceTypeSchema,
     recurrenceMonths: recurrenceMonthsSchema,
-    comment: z
-      .string()
-      .trim()
-      .max(500, 'Comentário deve ter no máximo 500 caracteres.')
-      .nullable(),
+    comment: commentSchema.nullable(),
   }),
 )
 
@@ -82,6 +85,7 @@ export const newTransactionFormSchema = withRecurrenceRules(
     occurredOn: occurredOnSchema,
     recurrenceType: recurrenceTypeSchema,
     recurrenceMonths: recurrenceMonthsSchema,
+    comment: commentSchema,
   }),
 )
 

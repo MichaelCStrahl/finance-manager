@@ -9,7 +9,10 @@ Stack: Expo 54 · React Native · Expo Router · SQLite (`expo-sqlite`) · Drizz
 
 ## 1. Princípios
 
-1. **Uma responsabilidade por arquivo** — não misturar View, styles, mapper, types e ViewModel no mesmo arquivo.
+1. **Uma responsabilidade por arquivo** — não misturar View, styles, mapper, types, schema e ViewModel no mesmo arquivo.
+   - ViewModel: só estado, efeitos e handlers. Sem definir factories, mappers, schemas Zod ou helpers puros no mesmo arquivo.
+   - Mapper da feature: defaults do formulário e conversão UI ↔ request de use case.
+   - Helper genérico (2+ features): `src/shared/utils/<name>.ts` — **um helper por arquivo** + spec.
 2. **Criar componente** quando houver UI reutilizável ou bloco visual distinto (loading, erro, item de lista, stat…).
 3. **Não criar** `index.ts` **(barrels)** em `presentation/`, `shared/`, `application/`, `domain/` sem pedido explícito.
 4. **Barrels permitidos apenas** em:
@@ -50,7 +53,7 @@ Route (src/app)
 | --------------------------------------------------------------------------------------------------- | ---------- |
 | `app` → `presentation`, `infra/dependencies`, `infra/database` (boot no layout)                     | Sim        |
 | `presentation` ViewModel → `useDependencies().useCases`, `shared`, types/mapper da feature          | Sim        |
-| `presentation` View → `shared`, `components/` da feature; ViewModel **só como tipo** (`ReturnType`) | Sim        |
+| `presentation` View → `shared`, `components/` da feature; ViewModel **só como tipo** (`XViewModel`) | Sim        |
 | `presentation` → Drizzle, schema, repos concretos, `createDb`                                       | **Não**    |
 | `application` → contratos de repo + `@types` + `domain`                                             | Sim        |
 | `application` → `infra` / `presentation`                                                            | **Não**    |
@@ -93,6 +96,8 @@ test/
 | Situação                                | Destino                                      |
 | --------------------------------------- | -------------------------------------------- |
 | Usado em **uma** feature                | `presentation/<feature>/` ou `…/components/` |
+| Factory / mapper UI ↔ use case          | `presentation/<feature>/<feature>.mapper.ts` |
+| Helper puro usado em **2+** features    | `src/shared/utils/` (1 helper + spec)        |
 | Usado em **2+** features (UI/util/tema) | `src/shared/`                                |
 | Regra de negócio / caso de uso          | `src/application/use-cases/`                 |
 | Contrato de persistência                | `src/application/repositories/`              |
@@ -142,7 +147,7 @@ src/presentation/<feature>/
   <feature>.view.tsx
   <feature>.styles.ts          # se a tela tiver estilos próprios
   <feature>.types.ts           # tipos só da tela
-  <feature>.mapper.ts          # domínio/use-case → modelo de UI
+  <feature>.mapper.ts          # defaults do form + UI ↔ request de use case
   components/                  # subviews só desta feature
     <feature>-*.view.tsx
     <feature>-*.styles.ts
@@ -153,10 +158,10 @@ src/presentation/<feature>/
 ### 5.2 Naming
 
 
-| Papel     | Arquivo                 | Export                             |
-| --------- | ----------------------- | ---------------------------------- |
-| ViewModel | `useHome.viewModel.ts`  | `useHomeViewModel`                 |
-| View      | `home.view.tsx`         | `HomeView`                         |
+| Papel           | Arquivo                 | Export                             |
+| --------------- | ----------------------- | ---------------------------------- |
+| ViewModel       | `useHome.viewModel.ts`  | `useHomeViewModel`, `HomeViewModel` |
+| View            | `home.view.tsx`         | `HomeView`                         |
 | Styles    | `home.styles.ts`        | `homeStyles` / `homeSummaryStyles` |
 | Types     | `home.types.ts`         | `HomeEntry`, `HomeSummary`, …      |
 | Mapper UI | `home.mapper.ts`        | `toHomeEntries`, …                 |
@@ -171,12 +176,14 @@ src/presentation/<feature>/
 ### 5.3 View
 
 ```tsx
-export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = (props) => { … }
+export const HomeView: FC<HomeViewModel> = (props) => { … }
 ```
 
-- **Não** chama `useXViewModel()`.
-- Pode importar o módulo do ViewModel **somente** para `ReturnType`.
+- Não chama `useXViewModel()` da **feature** (a rota faz esse wiring).
+- Importa do ViewModel **somente** o tipo `XViewModel` (nunca `ReturnType<typeof useXViewModel>`).
+- O arquivo do ViewModel exporta `useXViewModel` e o tipo `XViewModel` (props da View).
 - Não importa Drizzle, repos, use cases, `createDependencies`.
+- Sem `useState` próprio. Estado de interação local de um componente shared fica no ViewModel **desse** componente.
 - Usa `shared` (theme, utils, AppButton…) e `components/` locais.
 
 
@@ -184,7 +191,9 @@ export const HomeView: FC<ReturnType<typeof useHomeViewModel>> = (props) => { �
 ### 5.4 ViewModel
 
 ```ts
-export const useHomeViewModel = () => {
+export type HomeViewModel = { … }
+
+export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
   // estado + efeitos + handlers
   return { … }
@@ -193,7 +202,8 @@ export const useHomeViewModel = () => {
 
 - Usa **apenas** `useDependencies().useCases` (não `repositories` / `db`).
 - Sem JSX.
-- Sem imports de `drizzle-orm`, schema ou `Drizzle*Repository`.
+- Sem definir factories de default, mappers, schemas Zod ou helpers puros — importar do mapper/schema da feature ou de `shared/utils`.
+- Sem imports de `drizzle-orm`, schema Drizzle ou `Drizzle*Repository`.
 
 
 
@@ -214,12 +224,18 @@ export const useHomeViewModel = () => {
 
 ```
 src/shared/components/<kebab-name>/
-  <kebab-name>.tsx
+  <kebab-name>.tsx             # API pública: composition root (VM → View), se houver VM
+  <kebab-name>.view.tsx        # View (props only) — se houver ViewModel
+  use<Name>.viewModel.ts       # estado de interação local — se necessário
   <kebab-name>.styles.ts
 ```
 
 - Named export (`export const AppButton`).
 - Styles no arquivo `.styles.ts` irmão — não `StyleSheet` grande inline no componente.
+- A **View** do componente não chama o ViewModel; o arquivo público (`app-input.tsx`) faz o wiring — é o composition root do widget (análogo à rota na feature).
+- ViewModel de componente shared: só interação local (focus, contagem, teclado, open do select, insets). Sem use cases nem regra de negócio da feature.
+- Sem ViewModel quando o componente é puramente visual (`AppButton`).
+- Estado que a **tela coordena** (sheet visível, submit, valores do formulário) permanece no ViewModel da feature.
 - **Sem** `shared/components/index.ts`.
 
 
@@ -376,7 +392,7 @@ ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fl
 | Camada                                          | Preferência                                                         |
 | ----------------------------------------------- | ------------------------------------------------------------------- |
 | Views / shared components                       | `export const X: FC<…> = …`                                         |
-| ViewModels                                      | `export const useXViewModel = () => …`                              |
+| ViewModels                                      | `export type XViewModel` + `export const useXViewModel = (): XViewModel => …` |
 | Use cases / repos / mappers Drizzle / in-memory | `export class …`                                                    |
 | Utils / domain / bootstrap                      | `export function` **ou** `export const` — **um estilo por arquivo** |
 | Styles                                          | `export const xStyles = StyleSheet.create(…)`                       |
@@ -391,8 +407,10 @@ ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fl
 ## 13. Checklist antes de entregar código
 
 - [ ] Arquivo tem uma responsabilidade clara; sufixo de naming correto
+- [ ] ViewModel sem factory/mapper/helper puro (estão no mapper da feature ou em `shared/utils`)
+- [ ] ViewModel da feature sem estado de widget (focus/contagem ficam no VM do componente shared)
 - [ ] Nada de barrel novo em presentation/shared/application
-- [ ] View não chama ViewModel; rota faz o wiring
+- [ ] View da feature não chama o ViewModel da feature; rota faz o wiring
 - [ ] ViewModel só fala com `useCases` via `useDependencies`
 - [ ] Use case só depende de interfaces de repositório
 - [ ] Cores/ícones/formatadores via `shared`

@@ -23,6 +23,10 @@ export const appInputStyles = StyleSheet.create({
     backgroundColor: colors.shape,
     borderColor: colors.border,
   },
+  fieldMultiline: {
+    minHeight: 96,
+    paddingVertical: 12,
+  },
   fieldFocused: {
     borderColor: colors.focus,
   },
@@ -32,8 +36,22 @@ export const appInputStyles = StyleSheet.create({
   fieldDisabled: {
     opacity: 0.6,
   },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 8,
+  },
   error: {
+    flex: 1,
     fontSize: 12,
+    color: colors.danger,
+  },
+  counter: {
+    marginLeft: 'auto',
+    fontSize: 12,
+    color: colors.text.muted,
+  },
+  counterLimit: {
     color: colors.danger,
   },
 })

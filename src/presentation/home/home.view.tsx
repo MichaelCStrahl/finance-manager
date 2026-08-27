@@ -8,13 +8,13 @@ import { AppButton } from '@/src/shared/components/app-button/app-button'
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
-import { useHomeViewModel } from '@/src/presentation/home/useHome.viewModel'
+import type { HomeViewModel } from '@/src/presentation/home/useHome.viewModel'
 import { HomeErrorView } from '@/src/presentation/home/components/home-error.view'
 import { HomeLoadingView } from '@/src/presentation/home/components/home-loading.view'
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary.view'
 import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item.view'
 
-type HomeViewProps = ReturnType<typeof useHomeViewModel> & {
+type HomeViewProps = HomeViewModel & {
   children?: ReactNode
 }
 
@@ -33,7 +33,7 @@ export const HomeView: FC<HomeViewProps> = ({
   onCloseNewTransactionSheet,
   children,
 }) => {
-  if (isLoading) {
+  if (isLoading && summary == null) {
     return <HomeLoadingView />
   }
 
@@ -82,7 +82,7 @@ export const HomeView: FC<HomeViewProps> = ({
         </View>
       </View>
 
-        <AppBottomSheet
+      <AppBottomSheet
         visible={isNewTransactionSheetOpen}
         onClose={onCloseNewTransactionSheet}
         title="Nova transação"

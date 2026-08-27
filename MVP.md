@@ -417,7 +417,7 @@ src/app/index.tsx                # rota fina: hook → spread na View
 Regras:
 
 - Rota: `const props = useXViewModel(); return <XView {...props} />`
-- View tipada como `FC<ReturnType<typeof useXViewModel>>` — só renderiza
+- View tipada como `FC<XViewModel>` — só renderiza
 - View **não** importa Drizzle nem chama o ViewModel por dentro
 - ViewModel **não** importa Drizzle — só `useDependencies().useCases`
 - Use cases dependem só de **contratos** (interfaces), não de Drizzle
@@ -701,7 +701,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 7.2. Form nova transação (slice 1): schema Zod + toggle Receita/Despesa — **feito**
 7.3. Form nova transação (slice 2): nome + valor com erros Zod — **feito**
 7.4. Form nova transação (slice 3): data + recorrência — **feito**
-8. Bottom Sheet + formulário de receita (recorrência + comentário)
+8. Bottom Sheet + formulário de receita (recorrência + comentário) — **feito**
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
 10. Edição e exclusão + polimento visual
 

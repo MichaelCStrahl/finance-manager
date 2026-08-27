@@ -1,50 +1,83 @@
-import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
+import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 
-import type { HomeEntryKind } from '@/src/presentation/home/home.types'
-import {
-  newTransactionFormSchema,
-  type NewTransactionFormValues,
-} from '@/src/presentation/new-transaction/new-transaction.schema'
-import { currentIsoDate } from '@/src/shared/utils/current-iso-date'
+import { useDependencies } from '@/src/infra/dependencies'
+
 import { displayDateToIso } from '@/src/shared/utils/display-date-to-iso'
 import { formatDisplayDate } from '@/src/shared/utils/format-display-date'
 
-type UseNewTransactionViewModelParams = {
+
+import {
+  toCreateIncomeRequest,
+  toNewTransactionDefaultValues,
+} from '@/src/presentation/new-transaction/new-transaction.mapper'
+import {
+  COMMENT_MAX_LENGTH,
+  newTransactionFormSchema,
+  type NewTransactionFormValues,
+} from '@/src/presentation/new-transaction/new-transaction.schema'
+import type { HomeEntryKind } from '@/src/presentation/home/home.types'
+
+type NewTransactionViewModelParams = {
   isOpen: boolean
+  onCreated: () => void
 }
 
-function createDefaultValues(): NewTransactionFormValues {
-  return {
-    kind: 'income',
-    name: '',
-    amountCents: 0,
-    occurredOn: currentIsoDate(),
-    recurrenceType: 'once',
-    recurrenceMonths: null,
-  }
+export type NewTransactionViewModel = {
+  kind: HomeEntryKind
+  name: string
+  nameError?: string
+  amountCents: number
+  amountError?: string
+  occurredOnDraft: string
+  occurredOnError?: string
+  recurrenceType: RecurrenceType
+  recurrenceTypeError?: string
+  recurrenceMonths: number | null
+  recurrenceMonthsError?: string
+  comment: string
+  commentError?: string
+  commentMaxLength: number
+  isSubmitting: boolean
+  submitError?: string
+  onChangeKind: (kind: HomeEntryKind) => void
+  onChangeName: (name: string) => void
+  onBlurName: () => void
+  onChangeAmountCents: (cents: number) => void
+  onBlurAmount: () => void
+  onChangeOccurredOnDraft: (value: string) => void
+  onBlurOccurredOn: () => void
+  onChangeRecurrenceType: (value: RecurrenceType) => void
+  onChangeRecurrenceMonths: (value: string) => void
+  onBlurRecurrenceMonths: () => void
+  onChangeComment: (value: string) => void
+  onBlurComment: () => void
+  onSubmit: () => void
 }
 
 /**
- * New transaction form ViewModel — date and recurrence slice.
- * Comment and persistence come next.
+ * New transaction form ViewModel — income persist slice.
+ * Expense fields (category, payment method, tags) come next.
  */
 export const useNewTransactionViewModel = ({
   isOpen,
-}: UseNewTransactionViewModelParams) => {
-  const defaultValues = createDefaultValues()
+  onCreated,
+}: NewTransactionViewModelParams): NewTransactionViewModel => {
+  const { useCases } = useDependencies()
+  const defaultValues = toNewTransactionDefaultValues()
   const [dateDraft, setDateDraft] = useState(() =>
     formatDisplayDate(defaultValues.occurredOn),
   )
-  const [isRecurrenceSelectOpen, setIsRecurrenceSelectOpen] = useState(false)
+  const [submitError, setSubmitError] = useState<string | undefined>()
 
   const {
     watch,
     reset,
     trigger,
     setValue,
-    formState: { errors },
+    handleSubmit,
+    formState: { errors, isSubmitting },
   } = useForm<NewTransactionFormValues>({
     resolver: zodResolver(newTransactionFormSchema),
     defaultValues,
@@ -57,16 +90,17 @@ export const useNewTransactionViewModel = ({
   const amountCents = watch('amountCents')
   const recurrenceType = watch('recurrenceType')
   const recurrenceMonths = watch('recurrenceMonths')
+  const comment = watch('comment')
 
   useEffect(() => {
     if (!isOpen) {
       return
     }
 
-    const nextDefaults = createDefaultValues()
+    const nextDefaults = toNewTransactionDefaultValues()
     reset(nextDefaults)
     setDateDraft(formatDisplayDate(nextDefaults.occurredOn))
-    setIsRecurrenceSelectOpen(false)
+    setSubmitError(undefined)
   }, [isOpen, reset])
 
   const onChangeKind = (nextKind: HomeEntryKind) => {
@@ -125,16 +159,6 @@ export const useNewTransactionViewModel = ({
     if (nextType !== 'fixed') {
       setValue('recurrenceMonths', null, { shouldValidate: true })
     }
-
-    setIsRecurrenceSelectOpen(false)
-  }
-
-  const onOpenRecurrenceSelect = () => {
-    setIsRecurrenceSelectOpen(true)
-  }
-
-  const onCloseRecurrenceSelect = () => {
-    setIsRecurrenceSelectOpen(false)
   }
 
   const onChangeRecurrenceMonths = (nextValue: string) => {
@@ -151,6 +175,41 @@ export const useNewTransactionViewModel = ({
     void trigger('recurrenceMonths')
   }
 
+  const onChangeComment = (nextComment: string) => {
+    setValue('comment', nextComment, {
+      shouldDirty: true,
+      shouldValidate: !!errors.comment,
+    })
+  }
+
+  const onBlurComment = () => {
+    void trigger('comment')
+  }
+
+  const persistIncome = async (values: NewTransactionFormValues) => {
+    setSubmitError(undefined)
+
+    try {
+      await useCases.createIncome.execute(toCreateIncomeRequest(values))
+
+      onCreated()
+    } catch {
+      setSubmitError('Não foi possível salvar a transação.')
+    }
+  }
+
+  const onSubmit = () => {
+    onBlurOccurredOn()
+
+    void handleSubmit(async (values) => {
+      if (values.kind !== 'income') {
+        return
+      }
+
+      await persistIncome(values)
+    })()
+  }
+
   return {
     kind,
     name,
@@ -163,7 +222,11 @@ export const useNewTransactionViewModel = ({
     recurrenceTypeError: errors.recurrenceType?.message,
     recurrenceMonths,
     recurrenceMonthsError: errors.recurrenceMonths?.message,
-    isRecurrenceSelectOpen,
+    comment,
+    commentError: errors.comment?.message,
+    commentMaxLength: COMMENT_MAX_LENGTH,
+    isSubmitting,
+    submitError,
     onChangeKind,
     onChangeName,
     onBlurName,
@@ -172,9 +235,10 @@ export const useNewTransactionViewModel = ({
     onChangeOccurredOnDraft,
     onBlurOccurredOn,
     onChangeRecurrenceType,
-    onOpenRecurrenceSelect,
-    onCloseRecurrenceSelect,
     onChangeRecurrenceMonths,
     onBlurRecurrenceMonths,
+    onChangeComment,
+    onBlurComment,
+    onSubmit,
   }
 }

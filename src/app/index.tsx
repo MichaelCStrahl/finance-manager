@@ -9,6 +9,10 @@ export default function HomeRoute() {
   const home = useHomeViewModel()
   const newTransaction = useNewTransactionViewModel({
     isOpen: home.isNewTransactionSheetOpen,
+    onCreated: () => {
+      home.onCloseNewTransactionSheet()
+      home.reload()
+    },
   })
 
   return (

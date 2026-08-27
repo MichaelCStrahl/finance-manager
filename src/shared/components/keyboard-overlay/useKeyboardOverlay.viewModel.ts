@@ -1,8 +1,12 @@
 import { useEffect, useState } from 'react'
 import { Keyboard, Platform } from 'react-native'
 
-/** Current keyboard height in px. 0 when hidden. */
-export function useKeyboardHeight(): number {
+export type KeyboardOverlayViewModel = {
+  keyboardBehavior: 'padding' | undefined
+  androidInset: number
+}
+
+export const useKeyboardOverlayViewModel = (): KeyboardOverlayViewModel => {
   const [keyboardHeight, setKeyboardHeight] = useState(0)
 
   useEffect(() => {
@@ -24,5 +28,9 @@ export function useKeyboardHeight(): number {
     }
   }, [])
 
-  return keyboardHeight
+  return {
+    keyboardBehavior:
+      Platform.OS === 'ios' ? ('padding' as const) : undefined,
+    androidInset: Platform.OS === 'android' ? keyboardHeight : 0,
+  }
 }
