@@ -43,3 +43,6 @@ yarn-error.*
 
 # tmp
 tmp/
+
+# cursor
+.cursor/

@@ -702,7 +702,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 7.3. Form nova transação (slice 2): nome + valor com erros Zod — **feito**
 7.4. Form nova transação (slice 3): data + recorrência — **feito**
 8. Bottom Sheet + formulário de receita (recorrência + comentário) — **feito**
-9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência)
+9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência) — **feito**
 10. Edição e exclusão + polimento visual
 
 ---

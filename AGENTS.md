@@ -9,29 +9,36 @@ Stack: Expo 54 · React Native · Expo Router · SQLite (`expo-sqlite`) · Drizz
 
 ## 1. Princípios
 
-1. **Uma responsabilidade por arquivo** — não misturar View, styles, mapper, types, schema e ViewModel no mesmo arquivo.
+1. **Entendimento do código em primeiro lugar.** A prioridade na escrita é que o código seja fácil de ler e seguir depois — não reduzir o número de linhas.
+   - Prefira nomes explícitos, early return e ramos com `if`/`return` a ternários aninhados, flags opacas e compactação.
+   - Ternário só quando a expressão for óbvia (ex.: default simples).
+   - Se dois modos se misturam (ex.: seleção simples vs múltipla), trate cada modo em um ramo ou função própria.
+2. **Uma responsabilidade por arquivo** — não misturar View, styles, mapper, types, schema e ViewModel no mesmo arquivo.
    - ViewModel: só estado, efeitos e handlers. Sem definir factories, mappers, schemas Zod ou helpers puros no mesmo arquivo.
    - Mapper da feature: defaults do formulário e conversão UI ↔ request de use case.
    - Helper genérico (2+ features): `src/shared/utils/<name>.ts` — **um helper por arquivo** + spec.
-2. **Criar componente** quando houver UI reutilizável ou bloco visual distinto (loading, erro, item de lista, stat…).
-3. **Não criar** `index.ts` **(barrels)** em `presentation/`, `shared/`, `application/`, `domain/` sem pedido explícito.
-4. **Barrels permitidos apenas** em:
+   - Helper local de uma feature: `presentation/<feature>/helpers/<name>.ts` + spec — **um helper por arquivo**.
+   - Helper local de um componente shared: `helpers/<name>.ts` + spec na pasta do componente — **um helper por arquivo**, sem barrel.
+   - Helper local de um hook shared: `src/shared/hooks/<hook>/helpers/<name>.ts` + spec — **um helper por arquivo**.
+3. **Criar componente** quando houver UI reutilizável ou bloco visual distinto (loading, erro, item de lista, stat…).
+4. **Não criar** `index.ts` **(barrels)** em `presentation/`, `shared/`, `application/`, `domain/` sem pedido explícito.
+5. **Barrels permitidos apenas** em:
   - `src/infra/dependencies/index.ts`
   - `src/infra/database/index.ts`
   - `src/infra/database/drizzle/schema/index.ts`
   - `src/infra/database/drizzle/seeds/index.ts`
-5. Imports sempre pelo **arquivo concreto** (exceto barrels listados acima).
-6. Path aliases: `@/src/*` → `src/*`, `@/test/*` → `test/*`. Preferir alias a `../../../`.
-7. Aspas **simples** no TypeScript/TSX.
-8. **Identificadores, arquivos, erros de use case e** `describe` **de testes em inglês.**
-9. **Copy de UI (labels, botões, mensagens de tela) em português (pt-BR).**
-10. Valores monetários sempre em **centavos inteiros** (`amountCents`). Formatação BRL só na UI via `formatCents`.
-11. Ícones: `lucide-react-native` (nunca emoji/Unicode como ícone de UI).
-12. Cores: `@/src/shared/theme/colors` — sem hex solto nas features.
-13. Não inventar arquitetura paralela (pastas `view-models/` na raiz, Controllers HTTP, etc.).
-14. Não editar `tmp/` (projetos de referência).
-15. Não criar commits / PRs / docs extras a menos que o usuário peça.
-16. **Não instalar pacotes** (`npm install`, `npx expo install`, etc.). Apenas **indicar** qual pacote/versão o usuário deve instalar e, se útil, o comando sugerido — a instalação fica a cargo do usuário.
+6. Imports sempre pelo **arquivo concreto** (exceto barrels listados acima).
+7. Path aliases: `@/src/*` → `src/*`, `@/test/*` → `test/*`. Preferir alias a `../../../`.
+8. Aspas **simples** no TypeScript/TSX.
+9. **Identificadores, arquivos, erros de use case e** `describe` **de testes em inglês.**
+10. **Copy de UI (labels, botões, mensagens de tela) em português (pt-BR).**
+11. Valores monetários sempre em **centavos inteiros** (`amountCents`). Formatação BRL só na UI via `formatCents`.
+12. Ícones: `lucide-react-native` (nunca emoji/Unicode como ícone de UI).
+13. Cores: `@/src/shared/theme/colors` — sem hex solto nas features.
+14. Não inventar arquitetura paralela (pastas `view-models/` na raiz, Controllers HTTP, etc.).
+15. Não editar `tmp/` (projetos de referência).
+16. Não criar commits / PRs / docs extras a menos que o usuário peça.
+17. **Não instalar pacotes** (`npm install`, `npx expo install`, etc.). Apenas **indicar** qual pacote/versão o usuário deve instalar e, se útil, o comando sugerido — a instalação fica a cargo do usuário.
 
 ---
 
@@ -83,6 +90,8 @@ src/
     components/                # AppButton, AppInput, KeyboardContainer…
     theme/                     # colors.ts (DT Money)
     utils/                     # um helper por arquivo + *.spec.ts
+    hooks/                     # hooks usados em 2+ features (sem UI)
+    validation/                # schemas Zod de campo usados em 2+ features
   @types/                      # tipos de domínio ambient (sem export)
 test/
   repositories/                # InMemory* para testes de use case
@@ -98,6 +107,8 @@ test/
 | Usado em **uma** feature                | `presentation/<feature>/` ou `…/components/` |
 | Factory / mapper UI ↔ use case          | `presentation/<feature>/<feature>.mapper.ts` |
 | Helper puro usado em **2+** features    | `src/shared/utils/` (1 helper + spec)        |
+| Hook usado em **2+** features (sem UI)  | `src/shared/hooks/` (1 hook + helpers/spec)  |
+| Schema Zod de campo usado em **2+** features | `src/shared/validation/` (1 schema + spec) |
 | Usado em **2+** features (UI/util/tema) | `src/shared/`                                |
 | Regra de negócio / caso de uso          | `src/application/use-cases/`                 |
 | Contrato de persistência                | `src/application/repositories/`              |
@@ -151,6 +162,8 @@ src/presentation/<feature>/
   components/                  # subviews só desta feature
     <feature>-*.view.tsx
     <feature>-*.styles.ts
+  <variant>/                   # se a tela tiver modos distintos (ex.: income/, expense/)
+    use<Variant>.viewModel.ts  # schema + mapper + View próprios
 ```
 
 
@@ -227,6 +240,8 @@ src/shared/components/<kebab-name>/
   <kebab-name>.tsx             # API pública: composition root (VM → View), se houver VM
   <kebab-name>.view.tsx        # View (props only) — se houver ViewModel
   use<Name>.viewModel.ts       # estado de interação local — se necessário
+  <kebab-name>.types.ts        # se o contrato for grande
+  helpers/<name>.ts            # lógica pura local — um helper por arquivo (+ spec)
   <kebab-name>.styles.ts
 ```
 
@@ -234,11 +249,22 @@ src/shared/components/<kebab-name>/
 - Styles no arquivo `.styles.ts` irmão — não `StyleSheet` grande inline no componente.
 - A **View** do componente não chama o ViewModel; o arquivo público (`app-input.tsx`) faz o wiring — é o composition root do widget (análogo à rota na feature).
 - ViewModel de componente shared: só interação local (focus, contagem, teclado, open do select, insets). Sem use cases nem regra de negócio da feature.
+- Lógica pura do widget (normalizar valor, toggle, label): `helpers/` — o ViewModel chama, a View não.
 - Sem ViewModel quando o componente é puramente visual (`AppButton`).
 - Estado que a **tela coordena** (sheet visível, submit, valores do formulário) permanece no ViewModel da feature.
 - **Sem** `shared/components/index.ts`.
 
+### Hooks
 
+```
+src/shared/hooks/<kebab-name>/
+  use<Name>.ts                 # hook (estado + handlers, sem JSX)
+  <kebab-name>.types.ts        # se o contrato for grande
+  helpers/<name>.ts            # lógica pura local — um helper por arquivo (+ spec)
+```
+
+- Usado quando **2+** features compartilham a mesma ligação de formulário/estado, sem ser um widget visual.
+- **Sem** `shared/hooks/index.ts`.
 
 ### Theme
 
@@ -252,7 +278,10 @@ src/shared/components/<kebab-name>/
 - **Um helper por arquivo** + spec colocalizado (`format-cents.ts` / `format-cents.spec.ts`).
 - Exemplos: `formatCents`, `formatDisplayDate`, `currentYearMonth`, `formatMonthLabel`.
 
+### Validation
 
+- Schema Zod de campo compartilhado: `src/shared/validation/<name>.ts` + spec — **um schema por arquivo**.
+- Schema do formulário da variante (receita vs despesa) permanece na pasta da variante.
 
 ### Ícones
 
@@ -406,6 +435,7 @@ ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fl
 
 ## 13. Checklist antes de entregar código
 
+- [ ] Código está fácil de entender (ramos claros; sem ternário aninhado)
 - [ ] Arquivo tem uma responsabilidade clara; sufixo de naming correto
 - [ ] ViewModel sem factory/mapper/helper puro (estão no mapper da feature ou em `shared/utils`)
 - [ ] ViewModel da feature sem estado de widget (focus/contagem ficam no VM do componente shared)

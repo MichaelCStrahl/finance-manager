@@ -3,11 +3,10 @@ import { currentIsoDate } from '@/src/shared/utils/current-iso-date'
 
 import type { CreateIncomeUseCaseRequest } from '@/src/application/use-cases/create-income'
 
-import type { NewTransactionFormValues } from '@/src/presentation/new-transaction/new-transaction.schema'
+import type { NewIncomeFormValues } from '@/src/presentation/new-transaction/income/new-income.schema'
 
-export const toNewTransactionDefaultValues = (): NewTransactionFormValues => {
+export const toNewIncomeDefaultValues = (): NewIncomeFormValues => {
   return {
-    kind: 'income',
     name: '',
     amountCents: 0,
     occurredOn: currentIsoDate(),
@@ -18,7 +17,7 @@ export const toNewTransactionDefaultValues = (): NewTransactionFormValues => {
 }
 
 export const toCreateIncomeRequest = (
-  values: NewTransactionFormValues,
+  values: NewIncomeFormValues,
 ): CreateIncomeUseCaseRequest => {
   return {
     name: values.name,

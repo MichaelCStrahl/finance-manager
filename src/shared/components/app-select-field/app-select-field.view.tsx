@@ -10,6 +10,8 @@ import { Check, ChevronDown } from 'lucide-react-native'
 
 import { colors } from '@/src/shared/theme/colors'
 
+import { AppButton } from '@/src/shared/components/app-button/app-button'
+
 import { appSelectFieldStyles } from '@/src/shared/components/app-select-field/app-select-field.styles'
 import type { AppSelectFieldViewModel } from '@/src/shared/components/app-select-field/useAppSelectField.viewModel'
 
@@ -19,6 +21,7 @@ export function AppSelectFieldView<T extends string>({
   error,
   disabled,
   isOpen,
+  isMultiple,
   selectedLabel,
   modalTitle,
   optionItems,
@@ -94,6 +97,12 @@ export function AppSelectFieldView<T extends string>({
                 </TouchableOpacity>
               )}
             />
+
+            {isMultiple && (
+              <View style={appSelectFieldStyles.modalFooter}>
+                <AppButton title="Concluir" fullWidth onPress={onClose} />
+              </View>
+            )}
           </Pressable>
         </Pressable>
       </Modal>

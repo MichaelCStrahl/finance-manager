@@ -1,51 +1,39 @@
 import { useState } from 'react'
 
-export type AppSelectOption<T extends string = string> = {
-  value: T
-  label: string
-}
+import { getModalTitle } from '@/src/shared/components/app-select-field/helpers/get-modal-title'
+import { getSelectedLabel } from '@/src/shared/components/app-select-field/helpers/get-selected-label'
+import { getSelectedValues } from '@/src/shared/components/app-select-field/helpers/get-selected-values'
+import { toggleSelectedValue } from '@/src/shared/components/app-select-field/helpers/toggle-selected-value'
 
-export type AppSelectFieldViewModelParams<T extends string = string> = {
-  label?: string
-  placeholder?: string
-  options: AppSelectOption<T>[]
-  value?: T | null
-  onChange: (value: T) => void
-  error?: string
-  disabled?: boolean
-  title?: string
-}
+import type {
+  AppSelectFieldViewModel,
+  AppSelectFieldViewModelParams,
+} from '@/src/shared/components/app-select-field/app-select-field.types'
 
-export type AppSelectOptionItem<T extends string = string> = AppSelectOption<T> & {
-  isSelected: boolean
-}
+export type {
+  AppSelectFieldViewModel,
+  AppSelectFieldViewModelParams,
+  AppSelectOption,
+  AppSelectOptionItem,
+} from '@/src/shared/components/app-select-field/app-select-field.types'
 
-export type AppSelectFieldViewModel<T extends string = string> = {
-  label?: string
-  placeholder: string
-  error?: string
-  disabled: boolean
-  isOpen: boolean
-  selectedLabel?: string
-  modalTitle: string
-  optionItems: AppSelectOptionItem<T>[]
-  onOpen: () => void
-  onClose: () => void
-  onSelect: (value: T) => void
-}
-
-export const useAppSelectFieldViewModel = <T extends string = string>({
-  label,
-  placeholder = 'Selecionar',
-  options,
-  value,
-  onChange,
-  error,
-  disabled = false,
-  title,
-}: AppSelectFieldViewModelParams<T>): AppSelectFieldViewModel<T> => {
+export const useAppSelectFieldViewModel = <T extends string = string>(
+  params: AppSelectFieldViewModelParams<T>,
+): AppSelectFieldViewModel<T> => {
+  const {
+    label,
+    placeholder = 'Selecionar',
+    options,
+    error,
+    disabled = false,
+    title,
+  } = params
   const [isOpen, setIsOpen] = useState(false)
-  const selected = options.find((option) => option.value === value)
+  const isMultiple = params.multiple === true
+  const selectedValues = getSelectedValues(params)
+  const selectedLabels = options
+    .filter((option) => selectedValues.includes(option.value))
+    .map((option) => option.label)
 
   const onOpen = () => {
     if (disabled) {
@@ -60,8 +48,14 @@ export const useAppSelectFieldViewModel = <T extends string = string>({
   }
 
   const onSelect = (nextValue: T) => {
+    if (params.multiple === true) {
+      const nextValues = toggleSelectedValue(params.value, nextValue)
+      params.onChange(nextValues)
+      return
+    }
+
+    params.onChange(nextValue)
     setIsOpen(false)
-    onChange(nextValue)
   }
 
   return {
@@ -70,11 +64,12 @@ export const useAppSelectFieldViewModel = <T extends string = string>({
     error,
     disabled,
     isOpen,
-    selectedLabel: selected?.label,
-    modalTitle: title ?? label ?? 'Selecionar',
+    isMultiple,
+    selectedLabel: getSelectedLabel(selectedLabels),
+    modalTitle: getModalTitle(title, label),
     optionItems: options.map((option) => ({
       ...option,
-      isSelected: option.value === value,
+      isSelected: selectedValues.includes(option.value),
     })),
     onOpen,
     onClose,

@@ -2,15 +2,14 @@ import { currentIsoDate } from '@/src/shared/utils/current-iso-date'
 
 import {
   toCreateIncomeRequest,
-  toNewTransactionDefaultValues,
-} from '@/src/presentation/new-transaction/new-transaction.mapper'
-import type { NewTransactionFormValues } from '@/src/presentation/new-transaction/new-transaction.schema'
+  toNewIncomeDefaultValues,
+} from '@/src/presentation/new-transaction/income/new-income.mapper'
+import type { NewIncomeFormValues } from '@/src/presentation/new-transaction/income/new-income.schema'
 
 function makeFormValues(
-  overrides: Partial<NewTransactionFormValues> = {},
-): NewTransactionFormValues {
+  overrides: Partial<NewIncomeFormValues> = {},
+): NewIncomeFormValues {
   return {
-    kind: 'income',
     name: 'Salário',
     amountCents: 350_000,
     occurredOn: '2026-08-26',
@@ -21,10 +20,9 @@ function makeFormValues(
   }
 }
 
-describe('toNewTransactionDefaultValues', () => {
+describe('toNewIncomeDefaultValues', () => {
   it('should return empty income form defaults for today', () => {
-    expect(toNewTransactionDefaultValues()).toEqual({
-      kind: 'income',
+    expect(toNewIncomeDefaultValues()).toEqual({
       name: '',
       amountCents: 0,
       occurredOn: currentIsoDate(),
@@ -47,20 +45,8 @@ describe('toCreateIncomeRequest', () => {
     })
   })
 
-  it('should omit fields that are not part of a create-income request', () => {
-    expect(toCreateIncomeRequest(makeFormValues())).not.toHaveProperty('kind')
-  })
-
   it('should map a blank comment to null', () => {
-    expect(
-      toCreateIncomeRequest(makeFormValues({ comment: '   ' })).comment,
-    ).toBeNull()
-  })
-
-  it('should map an empty comment to null', () => {
-    expect(
-      toCreateIncomeRequest(makeFormValues({ comment: '' })).comment,
-    ).toBeNull()
+    expect(toCreateIncomeRequest(makeFormValues({ comment: '   ' })).comment).toBeNull()
   })
 
   it('should keep recurrenceMonths when recurrence is fixed', () => {

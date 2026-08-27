@@ -82,4 +82,8 @@ export const appSelectFieldStyles = StyleSheet.create({
     color: colors.income,
     fontWeight: '600',
   },
+  modalFooter: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+  },
 })
