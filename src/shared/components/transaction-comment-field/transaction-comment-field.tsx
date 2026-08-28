@@ -1,32 +1,17 @@
 import { FC } from 'react'
 
-import { AppInput } from '@/src/shared/components/app-input/app-input'
-import { COMMENT_MAX_LENGTH } from '@/src/shared/validation/comment-schema'
+import {
+  useTransactionCommentFieldViewModel,
+  type TransactionCommentFieldViewModelParams,
+} from '@/src/shared/components/transaction-comment-field/useTransactionCommentField.viewModel'
+import { TransactionCommentFieldView } from '@/src/shared/components/transaction-comment-field/transaction-comment-field.view'
 
-export type TransactionCommentFieldProps = {
-  comment: string
-  commentError?: string
-  onChangeComment: (value: string) => void
-  onBlurComment: () => void
-}
+export type TransactionCommentFieldProps = TransactionCommentFieldViewModelParams
 
-export const TransactionCommentField: FC<TransactionCommentFieldProps> = ({
-  comment,
-  commentError,
-  onChangeComment,
-  onBlurComment,
-}) => {
-  return (
-    <AppInput
-      label="Comentário"
-      placeholder="Opcional"
-      value={comment}
-      error={commentError}
-      onChangeText={onChangeComment}
-      onBlur={onBlurComment}
-      multiline
-      maxLength={COMMENT_MAX_LENGTH}
-      autoCapitalize="sentences"
-    />
-  )
+export const TransactionCommentField: FC<TransactionCommentFieldProps> = (
+  props,
+) => {
+  const viewModel = useTransactionCommentFieldViewModel(props)
+
+  return <TransactionCommentFieldView {...viewModel} />
 }
