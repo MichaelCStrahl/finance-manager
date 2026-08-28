@@ -84,6 +84,6 @@ describe('Update Income Use Case', () => {
         recurrenceMonths: null,
         comment: 'Novo comentário',
       }),
-    ).rejects.toThrow('Income not found')
+    ).rejects.toThrow('Income not found.')
   })
 })

@@ -38,7 +38,7 @@ Permitir que o usuário registre, visualize, edite e exclua receitas e despesas 
 | Camada | Tecnologia | Motivo |
 |--------|------------|--------|
 | Framework | Expo + Expo Router | Projeto já iniciado com essa base |
-| UI | React Native + Bottom Sheet (`@gorhom/bottom-sheet`) | Fluxo de cadastro pedido no MVP |
+| UI | React Native + Bottom Sheet próprio (`AppBottomSheet`) | Fluxo de cadastro/edição pedido no MVP |
 | Banco local | SQLite via `expo-sqlite` | Relacional, estável, adequado a somatórios e filtros por mês |
 | ORM / schema | **Drizzle ORM** (`drizzle-orm` + driver `expo-sqlite`) | Schema tipado em TypeScript, queries type-safe, migrations versionadas |
 | Validação | Zod (opcional) | Schemas claros para formulários |
@@ -391,12 +391,21 @@ src/presentation/home/           # feature/tela
   home.styles.ts
   home.types.ts
   home.mapper.ts
-  components/                    # pedaços só da Home
-    home-summary.view.tsx
-    home-summary-stat.view.tsx
-    home-entry-item.view.tsx
-    home-loading.view.tsx
-    home-error.view.tsx
+  helpers/
+  components/                    # pedaços só da Home (pasta por componente)
+    home-summary/
+    home-summary-stat/
+    home-entry-item/
+    home-loading/
+    home-error/
+
+src/presentation/transaction/    # sheet criar/editar/excluir
+  useTransaction.viewModel.ts
+  transaction.view.tsx
+  income/
+  expense/
+  components/
+  helpers/
 
 src/shared/                      # reuso entre features
   components/
@@ -463,7 +472,7 @@ Checklist:
 - [x] `HomeViewModel` (`useHomeViewModel`) — resumo + lista do mês
 - [x] Fundação UI shared (tema DT Money + AppButton / AppInput / KeyboardContainer)
 - [x] UI Home DT Money (§6.1) + FAB “Nova transação”
-- [ ] Bottom Sheet (§6.2) + formulários
+- [x] Bottom Sheet (§6.2) + formulários
 
 ---
 
@@ -640,7 +649,7 @@ src/shared/
 - [x] Tema / tokens §9
 - [x] `AppButton`, `AppInput`, `KeyboardContainer`
 - [x] Home visual DT Money + FAB
-- [ ] Bottom Sheet + formulários
+- [x] Bottom Sheet + formulários
 
 ---
 
@@ -667,24 +676,24 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 
 ## 11. Critérios de aceite do MVP
 
-- [ ] Usuário cria receita pontual, por N meses ou indeterminada, com comentário opcional
-- [ ] Usuário cria despesa pontual, por N meses ou indeterminada, com categoria, forma de pagamento, tags e comentário opcional
-- [ ] Parcela `fixed` de 3 meses aparece só nos 3 meses a partir do início
-- [ ] Lançamento `indefinite` aparece em todo mês ≥ início
-- [ ] Home mostra mês atual com totais de receitas, despesas e saldo
-- [ ] Lista do mês reflete apenas lançamentos ativos naquele mês
-- [ ] Edição altera nome/valor/data/recorrência (e campos de despesa) e atualiza `updatedAt`
-- [ ] `createdAt` permanece inalterado após edição
-- [ ] Exclusão remove receita ou despesa (some de todos os meses cobertos)
+- [x] Usuário cria receita pontual, por N meses ou indeterminada, com comentário opcional
+- [x] Usuário cria despesa pontual, por N meses ou indeterminada, com categoria, forma de pagamento, tags e comentário opcional
+- [x] Parcela `fixed` de 3 meses aparece só nos 3 meses a partir do início
+- [x] Lançamento `indefinite` aparece em todo mês ≥ início
+- [x] Home mostra mês atual com totais de receitas, despesas e saldo
+- [x] Lista do mês reflete apenas lançamentos ativos naquele mês
+- [x] Edição altera nome/valor/data/recorrência (e campos de despesa) e atualiza `updatedAt`
+- [x] `createdAt` permanece inalterado após edição
+- [x] Exclusão remove receita ou despesa (some de todos os meses cobertos)
 - [ ] Categorias seed de agrupamento disponíveis (ex.: Custos pessoais); usuário pode cadastrar nova categoria
 - [ ] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
-- [ ] Formas de pagamento seed disponíveis (Cartão, Dinheiro, PIX, Transferência, Outros)
+- [x] Formas de pagamento seed disponíveis (Cartão, Dinheiro, PIX, Transferência, Outros)
 - [ ] Exclusão de forma de pagamento é bloqueada se estiver vinculada a alguma despesa
 - [ ] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação); usuário pode cadastrar nova tag
 - [ ] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
-- [ ] App funciona offline (sem rede)
-- [ ] Cadastro feito via Bottom Sheet com escolha Receita/Despesa
-- [ ] Persistência via SQLite + Drizzle (schema tipado + migrations)
+- [x] App funciona offline (sem rede)
+- [x] Cadastro feito via Bottom Sheet com escolha Receita/Despesa
+- [x] Persistência via SQLite + Drizzle (schema tipado + migrations)
 
 ---
 
@@ -694,7 +703,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 2. Contratos + implementação dos repositórios (CRUD + list/sum por mês) — **feito** (in-memory + Drizzle)
 3. Helper de recorrência (`isActiveInMonth`) — **feito**
 4. Provider / composition root (`src/infra/dependencies`) — **feito**
-5. MVVM documentado + `HomeViewModel` — **feito** (UI Home ainda esqueleto)
+5. MVVM documentado + `HomeViewModel` — **feito**
 6. Fundação UI shared (tema + AppButton/AppInput/KeyboardContainer) — **feito**
 7. UI Home completa (§6.1) + FAB (DT Money) — **feito**
 7.1. Abrir Bottom Sheet a partir do FAB — **feito**
@@ -703,7 +712,8 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 7.4. Form nova transação (slice 3): data + recorrência — **feito**
 8. Bottom Sheet + formulário de receita (recorrência + comentário) — **feito**
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência) — **feito**
-10. Edição e exclusão + polimento visual
+10. Edição e exclusão + polimento visual — **feito** (edição/exclusão; criar categoria/tag inline é §6.5–6.7)
+11. Categorias/tags inline no formulário de despesa (§6.5–6.7) — **pendente**
 
 ---
 

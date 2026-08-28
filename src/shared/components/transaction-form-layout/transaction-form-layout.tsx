@@ -13,9 +13,7 @@ export type TransactionFormLayoutProps = TransactionFormFooterProps & {
 
 export const TransactionFormLayout: FC<TransactionFormLayoutProps> = ({
   children,
-  isSubmitting,
-  submitError,
-  onSubmit,
+  ...footerProps
 }) => {
   return (
     <>
@@ -29,11 +27,7 @@ export const TransactionFormLayout: FC<TransactionFormLayoutProps> = ({
         {children}
       </ScrollView>
 
-      <TransactionFormFooter
-        isSubmitting={isSubmitting}
-        submitError={submitError}
-        onSubmit={onSubmit}
-      />
+      <TransactionFormFooter {...footerProps} />
     </>
   )
 }

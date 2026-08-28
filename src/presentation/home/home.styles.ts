@@ -15,24 +15,6 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: colors.header,
-    padding: 24,
-  },
-  errorText: {
-    color: colors.text.primary,
-    fontSize: 16,
-    textAlign: 'center',
-  },
-  errorDetail: {
-    marginTop: 8,
-    color: colors.text.muted,
-    fontSize: 14,
-    textAlign: 'center',
-  },
   list: {
     flex: 1,
   },

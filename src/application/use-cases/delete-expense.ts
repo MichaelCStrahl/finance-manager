@@ -11,7 +11,7 @@ export class DeleteExpenseUseCase {
     const existingExpense = await this.expensesRepository.findById(id)
 
     if (!existingExpense) {
-      throw new Error('Expense not found')
+      throw new Error('Expense not found.')
     }
 
     await this.expensesRepository.delete(id)

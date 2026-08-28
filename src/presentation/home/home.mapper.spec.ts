@@ -50,6 +50,7 @@ describe('toHomeEntries', () => {
         occurredOn: '2026-08-01',
         recurrenceType: 'once',
         recurrenceMonths: null,
+        comment: 'Mensal',
       },
     ])
   })
@@ -66,21 +67,22 @@ describe('toHomeEntries', () => {
         occurredOn: '2026-08-05',
         recurrenceType: 'indefinite',
         recurrenceMonths: null,
+        comment: 'Apartamento',
+        categoryId: 'category-1',
+        paymentMethodId: 'payment-method-1',
+        tagIds: ['tag-1'],
       },
     ])
   })
 
-  it('should omit fields that are not part of a home entry', () => {
+  it('should omit timestamps that are not part of a home entry', () => {
     const [incomeEntry] = toHomeEntries([makeIncome()], [])
     const [expenseEntry] = toHomeEntries([], [makeExpense()])
 
-    expect(incomeEntry).not.toHaveProperty('comment')
     expect(incomeEntry).not.toHaveProperty('createdAt')
     expect(incomeEntry).not.toHaveProperty('updatedAt')
-    expect(expenseEntry).not.toHaveProperty('categoryId')
-    expect(expenseEntry).not.toHaveProperty('paymentMethodId')
-    expect(expenseEntry).not.toHaveProperty('tagIds')
-    expect(expenseEntry).not.toHaveProperty('comment')
+    expect(expenseEntry).not.toHaveProperty('createdAt')
+    expect(expenseEntry).not.toHaveProperty('updatedAt')
   })
 
   it('should sort entries by occurredOn descending', () => {

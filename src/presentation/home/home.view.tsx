@@ -1,4 +1,4 @@
-import { FC, type ReactNode } from 'react'
+import { FC } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { FlatList, StatusBar, Text, View } from 'react-native'
 
@@ -9,29 +9,27 @@ import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bot
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
 import type { HomeViewModel } from '@/src/presentation/home/useHome.viewModel'
-import { HomeErrorView } from '@/src/presentation/home/components/home-error.view'
-import { HomeLoadingView } from '@/src/presentation/home/components/home-loading.view'
-import { HomeSummaryView } from '@/src/presentation/home/components/home-summary.view'
-import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item.view'
-
-type HomeViewProps = HomeViewModel & {
-  children?: ReactNode
-}
+import { TransactionView } from '@/src/presentation/transaction/transaction.view'
+import { HomeErrorView } from '@/src/presentation/home/components/home-error/home-error.view'
+import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
+import { HomeSummaryView } from '@/src/presentation/home/components/home-summary/home-summary.view'
+import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item/home-entry-item.view'
 
 /**
  * Home View (§6.1) — UI only; state and actions come from the ViewModel via props.
- * Sheet content is injected by the route (new-transaction form).
  */
-export const HomeView: FC<HomeViewProps> = ({
+export const HomeView: FC<HomeViewModel> = ({
   monthLabel,
   summary,
   entries,
   isLoading,
   error,
-  isNewTransactionSheetOpen,
+  isTransactionSheetOpen,
+  sheetTitle,
+  transaction,
   onPressNewTransaction,
-  onCloseNewTransactionSheet,
-  children,
+  onPressEntry,
+  onCloseTransactionSheet,
 }) => {
   if (isLoading && summary == null) {
     return <HomeLoadingView />
@@ -70,7 +68,9 @@ export const HomeView: FC<HomeViewProps> = ({
               Nenhum lançamento neste mês.
             </Text>
           }
-          renderItem={({ item }) => <HomeEntryItemView entry={item} />}
+          renderItem={({ item }) => (
+            <HomeEntryItemView entry={item} onPress={onPressEntry} />
+          )}
         />
 
         <View style={homeStyles.footer}>
@@ -83,11 +83,11 @@ export const HomeView: FC<HomeViewProps> = ({
       </View>
 
       <AppBottomSheet
-        visible={isNewTransactionSheetOpen}
-        onClose={onCloseNewTransactionSheet}
-        title="Nova transação"
+        visible={isTransactionSheetOpen}
+        onClose={onCloseTransactionSheet}
+        title={sheetTitle}
       >
-        {children}
+        <TransactionView {...transaction} />
       </AppBottomSheet>
     </SafeAreaView>
   )

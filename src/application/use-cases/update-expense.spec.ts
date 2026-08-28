@@ -180,7 +180,7 @@ describe('Update Expense Use Case', () => {
         comment: 'Reajuste',
         tagIds: ['tag-1'],
       }),
-    ).rejects.toThrow('Expense not found')
+    ).rejects.toThrow('Expense not found.')
   })
 
   it('should not be able to update a expense with unknown category', async () => {

@@ -5,28 +5,32 @@ import { formatMonthLabel } from '@/src/shared/utils/format-month-label'
 
 import { useDependencies } from '@/src/infra/dependencies'
 
-import type {
-  HomeEntry,
-  HomeSummary,
-} from '@/src/presentation/home/home.types'
+import {
+  useTransactionViewModel,
+  type TransactionViewModel,
+} from '@/src/presentation/transaction/useTransaction.viewModel'
+
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
+import type { HomeEntry, HomeSummary } from '@/src/presentation/home/home.types'
+import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
 
 export type HomeViewModel = {
-  yearMonth: string
   monthLabel: string
   summary: HomeSummary | null
   entries: HomeEntry[]
   isLoading: boolean
   error: Error | null
-  isNewTransactionSheetOpen: boolean
-  reload: () => void
+  isTransactionSheetOpen: boolean
+  sheetTitle: string
+  transaction: TransactionViewModel
   onPressNewTransaction: () => void
-  onCloseNewTransactionSheet: () => void
+  onPressEntry: (entry: HomeEntry) => void
+  onCloseTransactionSheet: () => void
 }
 
 /**
  * Home ViewModel (§6.1):
- * month summary + unified entries list.
+ * month summary + unified entries list + transaction sheet.
  */
 export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
@@ -38,8 +42,8 @@ export const useHomeViewModel = (): HomeViewModel => {
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
-  const [isNewTransactionSheetOpen, setIsNewTransactionSheetOpen] =
-    useState(false)
+  const [isTransactionSheetOpen, setIsTransactionSheetOpen] = useState(false)
+  const [editingEntry, setEditingEntry] = useState<HomeEntry | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -87,23 +91,48 @@ export const useHomeViewModel = (): HomeViewModel => {
   }, [useCases, yearMonth, reloadToken])
 
   const onPressNewTransaction = () => {
-    setIsNewTransactionSheetOpen(true)
+    setEditingEntry(null)
+    setIsTransactionSheetOpen(true)
   }
 
-  const onCloseNewTransactionSheet = () => {
-    setIsNewTransactionSheetOpen(false)
+  const onPressEntry = (entry: HomeEntry) => {
+    setEditingEntry(entry)
+    setIsTransactionSheetOpen(true)
   }
+
+  const onCloseTransactionSheet = () => {
+    setIsTransactionSheetOpen(false)
+    setEditingEntry(null)
+  }
+
+  const onTransactionPersisted = () => {
+    onCloseTransactionSheet()
+    setReloadToken((token) => token + 1)
+  }
+
+  const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
+
+  const transaction = useTransactionViewModel({
+    isOpen: isTransactionSheetOpen,
+    incomeEntry,
+    expenseEntry,
+    onSaved: onTransactionPersisted,
+    onDeleted: onTransactionPersisted,
+  })
+
+  const sheetTitle = editingEntry ? 'Editar transação' : 'Nova transação'
 
   return {
-    yearMonth,
     monthLabel,
     summary,
     entries,
     isLoading,
     error,
-    isNewTransactionSheetOpen,
-    reload: () => setReloadToken((token) => token + 1),
+    isTransactionSheetOpen,
+    sheetTitle,
+    transaction,
     onPressNewTransaction,
-    onCloseNewTransactionSheet,
+    onPressEntry,
+    onCloseTransactionSheet,
   }
 }

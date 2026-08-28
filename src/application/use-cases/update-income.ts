@@ -29,7 +29,7 @@ export class UpdateIncomeUseCase {
     const existingIncome = await this.incomesRepository.findById(id)
 
     if (!existingIncome) {
-      throw new Error('Income not found')
+      throw new Error('Income not found.')
     }
 
     const income = await this.incomesRepository.update(id, {

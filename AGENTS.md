@@ -160,8 +160,9 @@ src/presentation/<feature>/
   <feature>.types.ts           # tipos só da tela
   <feature>.mapper.ts          # defaults do form + UI ↔ request de use case
   components/                  # subviews só desta feature
-    <feature>-*.view.tsx
-    <feature>-*.styles.ts
+    <name>/                    # pasta por componente (como em shared/components)
+      <name>.view.tsx
+      <name>.styles.ts         # se o componente tiver estilos próprios
   <variant>/                   # se a tela tiver modos distintos (ex.: income/, expense/)
     use<Variant>.viewModel.ts  # schema + mapper + View próprios
 ```
@@ -178,7 +179,7 @@ src/presentation/<feature>/
 | Styles    | `home.styles.ts`        | `homeStyles` / `homeSummaryStyles` |
 | Types     | `home.types.ts`         | `HomeEntry`, `HomeSummary`, …      |
 | Mapper UI | `home.mapper.ts`        | `toHomeEntries`, …                 |
-| Subview   | `home-summary.view.tsx` | `HomeSummaryView`                  |
+| Subview   | `home-summary/home-summary.view.tsx` | `HomeSummaryView`           |
 
 
 - Pastas e arquivos multi-palavra: **kebab-case**.

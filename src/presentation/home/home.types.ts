@@ -2,14 +2,27 @@ import type { GetMonthSummaryUseCaseResponse } from '@/src/application/use-cases
 
 export type HomeEntryKind = 'income' | 'expense'
 
-export type HomeEntry = {
+type HomeEntryBase = {
   id: string
-  kind: HomeEntryKind
   name: string
   amountCents: number
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
+  comment: string | null
 }
+
+export type HomeIncomeEntry = HomeEntryBase & {
+  kind: 'income'
+}
+
+export type HomeExpenseEntry = HomeEntryBase & {
+  kind: 'expense'
+  categoryId: string
+  paymentMethodId: string
+  tagIds: string[]
+}
+
+export type HomeEntry = HomeIncomeEntry | HomeExpenseEntry
 
 export type HomeSummary = GetMonthSummaryUseCaseResponse

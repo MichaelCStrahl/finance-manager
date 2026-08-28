@@ -26,6 +26,6 @@ describe('Delete Income Use Case', () => {
   it('should not be able to delete a income that does not exist', async () => {
     await expect(
       sut.execute({ id: 'non-existing-id' }),
-    ).rejects.toThrow('Income not found')
+    ).rejects.toThrow('Income not found.')
   })
 })

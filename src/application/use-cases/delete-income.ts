@@ -11,7 +11,7 @@ export class DeleteIncomeUseCase {
     const existingIncome = await this.incomesRepository.findById(id)
 
     if (!existingIncome) {
-      throw new Error('Income not found')
+      throw new Error('Income not found.')
     }
 
     await this.incomesRepository.delete(id)

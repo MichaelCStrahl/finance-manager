@@ -40,6 +40,6 @@ describe('Delete Expense Use Case', () => {
   it('should not be able to delete a expense that does not exist', async () => {
     await expect(
       sut.execute({ id: 'non-existing-id' }),
-    ).rejects.toThrow('Expense not found')
+    ).rejects.toThrow('Expense not found.')
   })
 })
