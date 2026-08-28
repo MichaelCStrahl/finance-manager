@@ -51,7 +51,6 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
   onCreateCategory,
   onCreateTag,
   onDeleteCategory,
-  onDeletePaymentMethod,
   onDeleteTag,
   onSubmit,
   onDelete,
@@ -107,7 +106,6 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
         onCreateCategory={onCreateCategory}
         onCreateTag={onCreateTag}
         onDeleteCategory={onDeleteCategory}
-        onDeletePaymentMethod={onDeletePaymentMethod}
         onDeleteTag={onDeleteTag}
       />
 

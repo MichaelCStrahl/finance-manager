@@ -21,7 +21,6 @@ type ExpenseFieldsViewProps = {
   onCreateCategory: (name: string) => Promise<string>
   onCreateTag: (name: string) => Promise<string>
   onDeleteCategory: (id: string) => Promise<void>
-  onDeletePaymentMethod: (id: string) => Promise<void>
   onDeleteTag: (id: string) => Promise<void>
 }
 
@@ -40,7 +39,6 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
   onCreateCategory,
   onCreateTag,
   onDeleteCategory,
-  onDeletePaymentMethod,
   onDeleteTag,
 }) => {
   return (
@@ -64,7 +62,6 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
         value={emptyIdToNull(paymentMethodId)}
         error={paymentMethodError}
         onChange={onChangePaymentMethodId}
-        onDeleteOption={onDeletePaymentMethod}
       />
 
       <AppSelectField

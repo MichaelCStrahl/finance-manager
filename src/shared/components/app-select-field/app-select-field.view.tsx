@@ -85,7 +85,7 @@ export function AppSelectFieldView<T extends string>({
           >
             <Text style={appSelectFieldStyles.modalTitle}>{modalTitle}</Text>
 
-            {isCreating ? (
+            {isCreating && (
               <View style={appSelectFieldStyles.createForm}>
                 <AppInput
                   label="Nome"
@@ -113,7 +113,9 @@ export function AppSelectFieldView<T extends string>({
                   />
                 </View>
               </View>
-            ) : (
+            )}
+
+            {!isCreating && (
               <>
                 <FlatList
                   data={optionItems}

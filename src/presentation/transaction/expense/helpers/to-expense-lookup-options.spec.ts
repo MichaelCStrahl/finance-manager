@@ -16,7 +16,7 @@ describe('toExpenseLookupOptions', () => {
       { value: 'c2', label: 'Custom', canDelete: true },
     ])
     expect(options.paymentMethodOptions).toEqual([
-      { value: 'pm1', label: 'PIX', canDelete: true },
+      { value: 'pm1', label: 'PIX', canDelete: false },
     ])
     expect(options.tagOptions).toEqual([
       { value: 't1', label: 'Moradia', canDelete: false },

@@ -21,9 +21,7 @@ export function toExpenseLookupOptions({
 }: ExpenseLookupLists): ExpenseLookupOptions {
   return {
     categoryOptions: toSelectOptions(categories),
-    paymentMethodOptions: toSelectOptions(paymentMethods, {
-      deleteSystemItems: true,
-    }),
+    paymentMethodOptions: toSelectOptions(paymentMethods),
     tagOptions: toSelectOptions(tags),
   }
 }

@@ -171,18 +171,6 @@ export const useExpenseViewModel = ({
     }
   }
 
-  const onDeletePaymentMethod = async (id: string) => {
-    await runLookupAction(
-      () => useCases.deletePaymentMethod.execute({ id }),
-      'Não foi possível excluir a forma de pagamento.',
-    )
-    reloadLookups()
-
-    if (form.getValues('paymentMethodId') === id) {
-      form.setValue('paymentMethodId', '', { shouldValidate: true })
-    }
-  }
-
   const onDeleteTag = async (id: string) => {
     await runLookupAction(
       () => useCases.deleteTag.execute({ id }),
@@ -268,7 +256,6 @@ export const useExpenseViewModel = ({
     onCreateCategory,
     onCreateTag,
     onDeleteCategory,
-    onDeletePaymentMethod,
     onDeleteTag,
     onSubmit,
     onDelete: entry ? onDelete : undefined,

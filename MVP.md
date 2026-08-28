@@ -86,7 +86,7 @@ Não trocar para WatermelonDB “por precaução” — só faria sentido numa r
 | Campos obrigatórios | Nome, valor, data (ou mês), categoria, forma de pagamento |
 | Recorrência | Pontual, por N meses (ex.: parcela no cartão) ou indeterminada (ex.: aluguel) |
 | Categorias | Agrupamento do gasto (ex.: Custos pessoais, Custos profissionais, Custos fixos). Toda despesa pertence a **uma** categoria; exclusão só se **não** estiver vinculada a nenhuma despesa (`expenses.categoryId`) |
-| Forma de pagamento | Toda despesa tem **um** meio (cartão, dinheiro, PIX, etc.); exclusão só se **não** estiver vinculada a nenhuma despesa (`expenses.paymentMethodId`) |
+| Forma de pagamento | Toda despesa tem **um** meio (cartão, dinheiro, PIX, etc.); no MVP só seeds (sem create/delete na UI). Exclusão na UI é pós-MVP, com a mesma regra de bloqueio se estiver em uso (`expenses.paymentMethodId`) — ver §6.6 |
 | Tags | Tipo / natureza do gasto (ex.: Moradia, Alimentação, Transporte). Seeds + tags cadastráveis; 0..N por despesa; exclusão só se **não** estiver vinculada a nenhuma despesa (`expense_tags`) |
 | Comentários | Texto opcional para contextualizar o gasto |
 | Somatório | Deve existir total de despesas (no mês exibido) |
@@ -237,7 +237,7 @@ incomes (independente)
 
 **Seeds sugeridos:** Cartão (`card`), Dinheiro (`cash`), PIX (`pix`), Transferência (`transfer`), Outros (`other`).
 
-> Relacionamento **1:N** com `expenses` via `paymentMethodId`. No MVP, meios de pagamento vêm só de seed (cadastro pelo usuário é pós-MVP). A exclusão é bloqueada na aplicação se ainda existir despesa usando aquele `paymentMethodId` (ver §3.2 e §6.6).
+> Relacionamento **1:N** com `expenses` via `paymentMethodId`. No MVP, meios de pagamento vêm só de seed (cadastro e exclusão pelo usuário são pós-MVP; ver §6.6). O use case de exclusão com bloqueio “em uso” já existe na aplicação para quando a UI for ligada.
 
 #### `tags`
 
@@ -526,8 +526,8 @@ Fluxo:
 
 - Seletor **obrigatório** no formulário de despesa (seeds: Cartão, Dinheiro, PIX, Transferência, Outros).
 - No MVP, apenas seeds — sem UI para criar novo meio de pagamento.
-- Exclusão de forma de pagamento: só permitida se **nenhuma despesa** estiver usando o meio (`expenses.paymentMethodId`). Caso contrário, bloquear com feedback claro (ex.: “Forma de pagamento em uso”).
 - Pós-MVP: cadastrar novos meios de pagamento pelo usuário, se necessário.
+- Pós-MVP: exclusão de forma de pagamento na UI — só permitida se **nenhuma despesa** estiver usando o meio (`expenses.paymentMethodId`); caso contrário, bloquear com feedback claro (ex.: “Forma de pagamento em uso”). O use case com essa regra já existe; falta só a UI.
 
 ### 6.7 Tags (MVP mínimo)
 
@@ -567,7 +567,7 @@ Contratos da camada de dados (independentes de pasta/arquivo). A implementação
 - `delete(id)` —
   - tags: só se a tag **não** estiver em uso (sem vínculos em `expense_tags`); caso contrário, rejeitar
   - categorias: só se a categoria **não** estiver em uso (nenhuma despesa com aquele `categoryId`); caso contrário, rejeitar
-  - formas de pagamento: só se o meio **não** estiver em uso (nenhuma despesa com aquele `paymentMethodId`); caso contrário, rejeitar
+  - formas de pagamento: só se o meio **não** estiver em uso (nenhuma despesa com aquele `paymentMethodId`); caso contrário, rejeitar — regra pronta no use case; **UI de exclusão é pós-MVP** (§6.6)
 
 ### Consulta de resumo
 
@@ -689,7 +689,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 - [x] Usuário pode cadastrar nova categoria
 - [x] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
 - [x] Formas de pagamento seed disponíveis (Cartão, Dinheiro, PIX, Transferência, Outros)
-- [x] Exclusão de forma de pagamento é bloqueada se estiver vinculada a alguma despesa
+- [ ] Exclusão de forma de pagamento na UI (pós-MVP; use case com bloqueio “em uso” já existe)
 - [x] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação)
 - [x] Usuário pode cadastrar nova tag
 - [x] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
@@ -716,6 +716,7 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência) — **feito**
 10. Edição e exclusão + polimento visual — **feito**
 11. Categorias/tags inline no formulário de despesa (§6.5–6.7) — **feito**
+12. Exclusão de forma de pagamento na UI (§6.6 pós-MVP) — **pendente**
 
 ---
 
