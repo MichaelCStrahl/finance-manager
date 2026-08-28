@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native'
 
 import { remainingCharacterCount } from '@/src/shared/utils/remaining-character-count'
@@ -7,6 +7,7 @@ export type AppInputViewModelParams = TextInputProps & {
   label?: string
   error?: string
   containerStyle?: StyleProp<ViewStyle>
+  rightAccessory?: ReactNode
 }
 
 export type AppInputViewModel = AppInputViewModelParams & {
@@ -18,6 +19,7 @@ export const useAppInputViewModel = ({
   value,
   maxLength,
   multiline,
+  rightAccessory,
   onFocus,
   onBlur,
   ...rest
@@ -44,6 +46,7 @@ export const useAppInputViewModel = ({
     value,
     maxLength,
     multiline,
+    rightAccessory,
     isFocused,
     remainingCount,
     onFocus: handleFocus,

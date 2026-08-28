@@ -1,6 +1,7 @@
 import { FC } from 'react'
 
 import { AppInput } from '@/src/shared/components/app-input/app-input'
+import { AppDateInput } from '@/src/shared/components/app-date-input/app-date-input'
 import { AppMoneyInput } from '@/src/shared/components/app-money-input/app-money-input'
 
 export type TransactionCommonFieldsProps = {
@@ -55,15 +56,12 @@ export const TransactionCommonFields: FC<TransactionCommonFieldsProps> = ({
         onBlur={onBlurAmount}
       />
 
-      <AppInput
+      <AppDateInput
         label="Data"
-        placeholder="dd/mm/aaaa"
         value={occurredOnDraft}
         error={occurredOnError}
         onChangeText={onChangeOccurredOnDraft}
         onBlur={onBlurOccurredOn}
-        keyboardType="number-pad"
-        returnKeyType="done"
       />
     </>
   )

@@ -15,31 +15,49 @@ export const AppInputView: FC<AppInputViewModel> = ({
   editable = true,
   multiline,
   style,
+  rightAccessory,
   placeholderTextColor = colors.text.muted,
   ...rest
 }) => {
   const isDisabled = editable === false
   const showCounter = remainingCount != null
+  const hasRightAccessory = rightAccessory != null
+
+  const fieldStateStyle = [
+    isFocused && appInputStyles.fieldFocused,
+    !!error && appInputStyles.fieldError,
+    isDisabled && appInputStyles.fieldDisabled,
+  ]
+
+  const textInput = (
+    <TextInput
+      {...rest}
+      multiline={multiline}
+      editable={editable}
+      placeholderTextColor={placeholderTextColor}
+      textAlignVertical={multiline ? 'top' : undefined}
+      style={[
+        appInputStyles.field,
+        hasRightAccessory && appInputStyles.fieldWithAccessory,
+        multiline && appInputStyles.fieldMultiline,
+        !hasRightAccessory && fieldStateStyle,
+        style,
+      ]}
+    />
+  )
 
   return (
     <View style={[appInputStyles.wrapper, containerStyle]}>
       {!!label && <Text style={appInputStyles.label}>{label}</Text>}
 
-      <TextInput
-        {...rest}
-        multiline={multiline}
-        editable={editable}
-        placeholderTextColor={placeholderTextColor}
-        textAlignVertical={multiline ? 'top' : undefined}
-        style={[
-          appInputStyles.field,
-          multiline && appInputStyles.fieldMultiline,
-          isFocused && appInputStyles.fieldFocused,
-          !!error && appInputStyles.fieldError,
-          isDisabled && appInputStyles.fieldDisabled,
-          style,
-        ]}
-      />
+      {!hasRightAccessory && textInput}
+
+      {hasRightAccessory && (
+        <View style={[appInputStyles.fieldShell, fieldStateStyle]}>
+          {textInput}
+          <View style={appInputStyles.rightAccessory}>{rightAccessory}</View>
+        </View>
+      )}
 
       {(!!error || showCounter) && (
         <View style={appInputStyles.footer}>

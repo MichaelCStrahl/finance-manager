@@ -12,6 +12,18 @@ export const appInputStyles = StyleSheet.create({
     fontWeight: '500',
     color: colors.text.secondary,
   },
+  fieldShell: {
+    width: '100%',
+    minHeight: 48,
+    borderWidth: 1,
+    borderRadius: 6,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: colors.shape,
+    borderColor: colors.border,
+  },
   field: {
     width: '100%',
     minHeight: 48,
@@ -22,6 +34,14 @@ export const appInputStyles = StyleSheet.create({
     color: colors.text.primary,
     backgroundColor: colors.shape,
     borderColor: colors.border,
+  },
+  fieldWithAccessory: {
+    flex: 1,
+    width: undefined,
+    minHeight: 46,
+    borderWidth: 0,
+    paddingHorizontal: 0,
+    backgroundColor: colors.transparent,
   },
   fieldMultiline: {
     minHeight: 96,
@@ -35,6 +55,9 @@ export const appInputStyles = StyleSheet.create({
   },
   fieldDisabled: {
     opacity: 0.6,
+  },
+  rightAccessory: {
+    flexShrink: 0,
   },
   footer: {
     flexDirection: 'row',
