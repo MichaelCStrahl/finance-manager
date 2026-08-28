@@ -4,6 +4,7 @@ import {
   AppSelectField,
   type AppSelectOption,
 } from '@/src/shared/components/app-select-field/app-select-field'
+import { emptyIdToNull } from '@/src/shared/utils/empty-id-to-null'
 
 type ExpenseFieldsViewProps = {
   categoryId: string
@@ -17,6 +18,11 @@ type ExpenseFieldsViewProps = {
   onChangeCategoryId: (value: string) => void
   onChangePaymentMethodId: (value: string) => void
   onChangeTagIds: (value: string[]) => void
+  onCreateCategory: (name: string) => Promise<string>
+  onCreateTag: (name: string) => Promise<string>
+  onDeleteCategory: (id: string) => Promise<void>
+  onDeletePaymentMethod: (id: string) => Promise<void>
+  onDeleteTag: (id: string) => Promise<void>
 }
 
 export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
@@ -31,29 +37,34 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
   onChangeCategoryId,
   onChangePaymentMethodId,
   onChangeTagIds,
+  onCreateCategory,
+  onCreateTag,
+  onDeleteCategory,
+  onDeletePaymentMethod,
+  onDeleteTag,
 }) => {
-  const selectedCategoryId = categoryId === '' ? null : categoryId
-  const selectedPaymentMethodId =
-    paymentMethodId === '' ? null : paymentMethodId
-
   return (
     <>
       <AppSelectField
         label="Categoria"
         title="Categoria"
         options={categoryOptions}
-        value={selectedCategoryId}
+        value={emptyIdToNull(categoryId)}
         error={categoryError}
         onChange={onChangeCategoryId}
+        createLabel="Criar categoria"
+        onCreateOption={onCreateCategory}
+        onDeleteOption={onDeleteCategory}
       />
 
       <AppSelectField
         label="Forma de pagamento"
         title="Forma de pagamento"
         options={paymentMethodOptions}
-        value={selectedPaymentMethodId}
+        value={emptyIdToNull(paymentMethodId)}
         error={paymentMethodError}
         onChange={onChangePaymentMethodId}
+        onDeleteOption={onDeletePaymentMethod}
       />
 
       <AppSelectField
@@ -64,6 +75,9 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
         value={tagIds}
         multiple
         onChange={onChangeTagIds}
+        createLabel="Criar tag"
+        onCreateOption={onCreateTag}
+        onDeleteOption={onDeleteTag}
       />
     </>
   )

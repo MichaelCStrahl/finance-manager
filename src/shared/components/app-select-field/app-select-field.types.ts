@@ -1,6 +1,7 @@
 export type AppSelectOption<T extends string = string> = {
   value: T
   label: string
+  canDelete?: boolean
 }
 
 type AppSelectFieldBaseParams<T extends string> = {
@@ -10,6 +11,9 @@ type AppSelectFieldBaseParams<T extends string> = {
   error?: string
   disabled?: boolean
   title?: string
+  createLabel?: string
+  onCreateOption?: (name: string) => Promise<T | void>
+  onDeleteOption?: (value: T) => Promise<void>
 }
 
 export type AppSelectFieldViewModelParams<T extends string = string> =
@@ -38,10 +42,20 @@ export type AppSelectFieldViewModel<T extends string = string> = {
   disabled: boolean
   isOpen: boolean
   isMultiple: boolean
+  isCreating: boolean
+  createLabel?: string
+  createDraft: string
+  createError?: string
+  isCreateSubmitting: boolean
   selectedLabel?: string
   modalTitle: string
   optionItems: AppSelectOptionItem<T>[]
   onOpen: () => void
   onClose: () => void
   onSelect: (value: T) => void
+  onStartCreate: () => void
+  onCancelCreate: () => void
+  onChangeCreateDraft: (value: string) => void
+  onSubmitCreate: () => void
+  onDeleteOption?: (value: T) => void
 }

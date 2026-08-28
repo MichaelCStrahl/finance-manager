@@ -685,12 +685,14 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 - [x] Edição altera nome/valor/data/recorrência (e campos de despesa) e atualiza `updatedAt`
 - [x] `createdAt` permanece inalterado após edição
 - [x] Exclusão remove receita ou despesa (some de todos os meses cobertos)
-- [ ] Categorias seed de agrupamento disponíveis (ex.: Custos pessoais); usuário pode cadastrar nova categoria
-- [ ] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
+- [x] Categorias seed de agrupamento disponíveis (ex.: Custos pessoais)
+- [x] Usuário pode cadastrar nova categoria
+- [x] Usuário pode excluir categoria não utilizada; exclusão é bloqueada se a categoria estiver vinculada a alguma despesa
 - [x] Formas de pagamento seed disponíveis (Cartão, Dinheiro, PIX, Transferência, Outros)
-- [ ] Exclusão de forma de pagamento é bloqueada se estiver vinculada a alguma despesa
-- [ ] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação); usuário pode cadastrar nova tag
-- [ ] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
+- [x] Exclusão de forma de pagamento é bloqueada se estiver vinculada a alguma despesa
+- [x] Tags seed de tipo de gasto disponíveis (ex.: Moradia, Alimentação)
+- [x] Usuário pode cadastrar nova tag
+- [x] Usuário pode excluir tag não utilizada; exclusão é bloqueada se a tag estiver vinculada a alguma despesa
 - [x] App funciona offline (sem rede)
 - [x] Cadastro feito via Bottom Sheet com escolha Receita/Despesa
 - [x] Persistência via SQLite + Drizzle (schema tipado + migrations)
@@ -712,8 +714,8 @@ ViewModels / Views consomem via `useDependencies()` — **não** importam Drizzl
 7.4. Form nova transação (slice 3): data + recorrência — **feito**
 8. Bottom Sheet + formulário de receita (recorrência + comentário) — **feito**
 9. Formulário de despesa (categoria, forma de pagamento, tags, comentário + recorrência) — **feito**
-10. Edição e exclusão + polimento visual — **feito** (edição/exclusão; criar categoria/tag inline é §6.5–6.7)
-11. Categorias/tags inline no formulário de despesa (§6.5–6.7) — **pendente**
+10. Edição e exclusão + polimento visual — **feito**
+11. Categorias/tags inline no formulário de despesa (§6.5–6.7) — **feito**
 
 ---
 

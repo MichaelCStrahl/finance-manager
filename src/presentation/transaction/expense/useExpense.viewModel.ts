@@ -18,9 +18,11 @@ import {
   expenseFormSchema,
   type ExpenseFormValues,
 } from '@/src/presentation/transaction/expense/expense.schema'
+import { runLookupAction } from '@/src/presentation/transaction/expense/helpers/run-lookup-action'
 import { confirmDeleteTransaction } from '@/src/presentation/transaction/helpers/confirm-delete-transaction'
-import { useExpenseLookupsViewModel } from '@/src/presentation/transaction/expense/useExpenseLookups.viewModel'
+import { toExpenseLookupOptions } from '@/src/presentation/transaction/expense/helpers/to-expense-lookup-options'
 
+import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
 import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
 
@@ -33,10 +35,16 @@ export const useExpenseViewModel = ({
   onDeleted,
 }: ExpenseViewModelParams): ExpenseViewModel => {
   const { useCases } = useDependencies()
-  const lookups = useExpenseLookupsViewModel(isActive)
   const defaultValues = toExpenseDefaultValues()
   const [submitError, setSubmitError] = useState<string | undefined>()
   const [isDeleting, setIsDeleting] = useState(false)
+  const [categoryOptions, setCategoryOptions] = useState<AppSelectOption[]>([])
+  const [paymentMethodOptions, setPaymentMethodOptions] = useState<
+    AppSelectOption[]
+  >([])
+  const [tagOptions, setTagOptions] = useState<AppSelectOption[]>([])
+  const [lookupError, setLookupError] = useState<string | undefined>()
+  const [lookupsReloadToken, setLookupsReloadToken] = useState(0)
 
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
@@ -55,6 +63,10 @@ export const useExpenseViewModel = ({
   const paymentMethodId = form.watch('paymentMethodId')
   const tagIds = form.watch('tagIds')
 
+  const reloadLookups = () => {
+    setLookupsReloadToken((token) => token + 1)
+  }
+
   useEffect(() => {
     if (!isActive) {
       return
@@ -70,6 +82,51 @@ export const useExpenseViewModel = ({
     setIsDeleting(false)
   }, [isActive, entry, form])
 
+  useEffect(() => {
+    if (!isActive) {
+      return
+    }
+
+    let cancelled = false
+
+    async function loadLookups() {
+      setLookupError(undefined)
+
+      try {
+        const [categoriesResult, paymentMethodsResult, tagsResult] =
+          await Promise.all([
+            useCases.listCategories.execute(),
+            useCases.listPaymentMethods.execute(),
+            useCases.listTags.execute(),
+          ])
+
+        if (cancelled) {
+          return
+        }
+
+        const options = toExpenseLookupOptions({
+          categories: categoriesResult.categories,
+          paymentMethods: paymentMethodsResult.paymentMethods,
+          tags: tagsResult.tags,
+        })
+
+        setCategoryOptions(options.categoryOptions)
+        setPaymentMethodOptions(options.paymentMethodOptions)
+        setTagOptions(options.tagOptions)
+      } catch {
+        if (!cancelled) {
+          setLookupError('Não foi possível carregar os dados da despesa.')
+        }
+      }
+    }
+
+    void loadLookups()
+
+    return () => {
+      cancelled = true
+    }
+  }, [isActive, useCases, lookupsReloadToken])
+
   const onChangeCategoryId = (nextCategoryId: string) => {
     form.setValue('categoryId', nextCategoryId, { shouldValidate: true })
   }
@@ -82,6 +139,63 @@ export const useExpenseViewModel = ({
 
   const onChangeTagIds = (nextTagIds: string[]) => {
     form.setValue('tagIds', nextTagIds, { shouldDirty: true })
+  }
+
+  const onCreateCategory = async (name: string) => {
+    const { category } = await runLookupAction(
+      () => useCases.createCategory.execute({ name }),
+      'Não foi possível criar a categoria.',
+    )
+    reloadLookups()
+    return category.id
+  }
+
+  const onCreateTag = async (name: string) => {
+    const { tag } = await runLookupAction(
+      () => useCases.createTag.execute({ name }),
+      'Não foi possível criar a tag.',
+    )
+    reloadLookups()
+    return tag.id
+  }
+
+  const onDeleteCategory = async (id: string) => {
+    await runLookupAction(
+      () => useCases.deleteCategory.execute({ id }),
+      'Não foi possível excluir a categoria.',
+    )
+    reloadLookups()
+
+    if (form.getValues('categoryId') === id) {
+      form.setValue('categoryId', '', { shouldValidate: true })
+    }
+  }
+
+  const onDeletePaymentMethod = async (id: string) => {
+    await runLookupAction(
+      () => useCases.deletePaymentMethod.execute({ id }),
+      'Não foi possível excluir a forma de pagamento.',
+    )
+    reloadLookups()
+
+    if (form.getValues('paymentMethodId') === id) {
+      form.setValue('paymentMethodId', '', { shouldValidate: true })
+    }
+  }
+
+  const onDeleteTag = async (id: string) => {
+    await runLookupAction(
+      () => useCases.deleteTag.execute({ id }),
+      'Não foi possível excluir a tag.',
+    )
+    reloadLookups()
+
+    const currentTagIds = form.getValues('tagIds')
+    form.setValue(
+      'tagIds',
+      currentTagIds.filter((tagId) => tagId !== id),
+      { shouldDirty: true },
+    )
   }
 
   const persist = async (values: ExpenseFormValues) => {
@@ -138,19 +252,24 @@ export const useExpenseViewModel = ({
     ...fields,
     categoryId,
     categoryError: form.formState.errors.categoryId?.message,
-    categoryOptions: lookups.categoryOptions,
+    categoryOptions,
     paymentMethodId,
     paymentMethodError: form.formState.errors.paymentMethodId?.message,
-    paymentMethodOptions: lookups.paymentMethodOptions,
+    paymentMethodOptions,
     tagIds,
-    tagOptions: lookups.tagOptions,
+    tagOptions,
     isSubmitting: form.formState.isSubmitting,
     isDeleting,
     submitTitle: entry ? 'Salvar' : 'Cadastrar',
-    submitError: submitError ?? lookups.lookupError,
+    submitError: submitError ?? lookupError,
     onChangeCategoryId,
     onChangePaymentMethodId,
     onChangeTagIds,
+    onCreateCategory,
+    onCreateTag,
+    onDeleteCategory,
+    onDeletePaymentMethod,
+    onDeleteTag,
     onSubmit,
     onDelete: entry ? onDelete : undefined,
   }

@@ -6,11 +6,12 @@ import {
   Pressable,
   TouchableOpacity,
 } from 'react-native'
-import { Check, ChevronDown } from 'lucide-react-native'
+import { Check, ChevronDown, Trash2 } from 'lucide-react-native'
 
 import { colors } from '@/src/shared/theme/colors'
 
 import { AppButton } from '@/src/shared/components/app-button/app-button'
+import { AppInput } from '@/src/shared/components/app-input/app-input'
 
 import { appSelectFieldStyles } from '@/src/shared/components/app-select-field/app-select-field.styles'
 import type { AppSelectFieldViewModel } from '@/src/shared/components/app-select-field/useAppSelectField.viewModel'
@@ -22,12 +23,22 @@ export function AppSelectFieldView<T extends string>({
   disabled,
   isOpen,
   isMultiple,
+  isCreating,
+  createLabel,
+  createDraft,
+  createError,
+  isCreateSubmitting,
   selectedLabel,
   modalTitle,
   optionItems,
   onOpen,
   onClose,
   onSelect,
+  onStartCreate,
+  onCancelCreate,
+  onChangeCreateDraft,
+  onSubmitCreate,
+  onDeleteOption,
 }: AppSelectFieldViewModel<T>) {
   return (
     <View style={appSelectFieldStyles.wrapper}>
@@ -74,34 +85,94 @@ export function AppSelectFieldView<T extends string>({
           >
             <Text style={appSelectFieldStyles.modalTitle}>{modalTitle}</Text>
 
-            <FlatList
-              data={optionItems}
-              keyExtractor={(item) => item.value}
-              renderItem={({ item }) => (
-                <TouchableOpacity
-                  style={appSelectFieldStyles.optionRow}
-                  activeOpacity={0.85}
-                  onPress={() => onSelect(item.value)}
-                >
-                  <Text
-                    style={[
-                      appSelectFieldStyles.optionLabel,
-                      item.isSelected && appSelectFieldStyles.optionSelected,
-                    ]}
-                  >
-                    {item.label}
-                  </Text>
-                  {item.isSelected && (
-                    <Check size={18} color={colors.income} strokeWidth={2.5} />
-                  )}
-                </TouchableOpacity>
-              )}
-            />
+            {isCreating ? (
+              <View style={appSelectFieldStyles.createForm}>
+                <AppInput
+                  label="Nome"
+                  placeholder="Digite o nome"
+                  value={createDraft}
+                  error={createError}
+                  onChangeText={onChangeCreateDraft}
+                  autoCapitalize="sentences"
+                  returnKeyType="done"
+                />
 
-            {isMultiple && (
-              <View style={appSelectFieldStyles.modalFooter}>
-                <AppButton title="Concluir" fullWidth onPress={onClose} />
+                <View style={appSelectFieldStyles.createActions}>
+                  <AppButton
+                    title="Cancelar"
+                    variant="secondary"
+                    style={appSelectFieldStyles.createActionButton}
+                    onPress={onCancelCreate}
+                    disabled={isCreateSubmitting}
+                  />
+                  <AppButton
+                    title="Salvar"
+                    style={appSelectFieldStyles.createActionButton}
+                    onPress={onSubmitCreate}
+                    isLoading={isCreateSubmitting}
+                  />
+                </View>
               </View>
+            ) : (
+              <>
+                <FlatList
+                  data={optionItems}
+                  keyExtractor={(item) => item.value}
+                  renderItem={({ item }) => (
+                    <View style={appSelectFieldStyles.optionRow}>
+                      <TouchableOpacity
+                        style={appSelectFieldStyles.optionMain}
+                        activeOpacity={0.85}
+                        onPress={() => onSelect(item.value)}
+                      >
+                        <Text
+                          style={[
+                            appSelectFieldStyles.optionLabel,
+                            item.isSelected &&
+                              appSelectFieldStyles.optionSelected,
+                          ]}
+                        >
+                          {item.label}
+                        </Text>
+                        {item.isSelected && (
+                          <Check
+                            size={18}
+                            color={colors.income}
+                            strokeWidth={2.5}
+                          />
+                        )}
+                      </TouchableOpacity>
+
+                      {item.canDelete === true && onDeleteOption && (
+                        <TouchableOpacity
+                          accessibilityRole="button"
+                          accessibilityLabel={`Excluir ${item.label}`}
+                          hitSlop={8}
+                          style={appSelectFieldStyles.deleteButton}
+                          onPress={() => onDeleteOption(item.value)}
+                        >
+                          <Trash2 size={18} color={colors.danger} />
+                        </TouchableOpacity>
+                      )}
+                    </View>
+                  )}
+                />
+
+                <View style={appSelectFieldStyles.modalFooter}>
+                  {createLabel && (
+                    <AppButton
+                      title={createLabel}
+                      variant="secondary"
+                      fullWidth
+                      onPress={onStartCreate}
+                    />
+                  )}
+
+                  {isMultiple && (
+                    <AppButton title="Concluir" fullWidth onPress={onClose} />
+                  )}
+                </View>
+              </>
             )}
           </Pressable>
         </Pressable>

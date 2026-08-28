@@ -38,6 +38,11 @@ export type ExpenseViewModel = TransactionFormFieldsViewModel & {
   onChangeCategoryId: (value: string) => void
   onChangePaymentMethodId: (value: string) => void
   onChangeTagIds: (value: string[]) => void
+  onCreateCategory: (name: string) => Promise<string>
+  onCreateTag: (name: string) => Promise<string>
+  onDeleteCategory: (id: string) => Promise<void>
+  onDeletePaymentMethod: (id: string) => Promise<void>
+  onDeleteTag: (id: string) => Promise<void>
   onSubmit: () => void
   onDelete?: () => void
 }

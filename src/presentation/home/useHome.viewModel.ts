@@ -9,9 +9,9 @@ import {
   useTransactionViewModel,
   type TransactionViewModel,
 } from '@/src/presentation/transaction/useTransaction.viewModel'
-
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
 import type { HomeEntry, HomeSummary } from '@/src/presentation/home/home.types'
+import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-transaction-sheet-title'
 import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
 
 export type HomeViewModel = {
@@ -30,7 +30,7 @@ export type HomeViewModel = {
 
 /**
  * Home ViewModel (§6.1):
- * month summary + unified entries list + transaction sheet.
+ * month summary + entries list + transaction sheet.
  */
 export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
@@ -90,14 +90,8 @@ export const useHomeViewModel = (): HomeViewModel => {
     }
   }, [useCases, yearMonth, reloadToken])
 
-  const onPressNewTransaction = () => {
-    setEditingEntry(null)
-    setIsTransactionSheetOpen(true)
-  }
-
-  const onPressEntry = (entry: HomeEntry) => {
-    setEditingEntry(entry)
-    setIsTransactionSheetOpen(true)
+  const reload = () => {
+    setReloadToken((token) => token + 1)
   }
 
   const onCloseTransactionSheet = () => {
@@ -107,7 +101,17 @@ export const useHomeViewModel = (): HomeViewModel => {
 
   const onTransactionPersisted = () => {
     onCloseTransactionSheet()
-    setReloadToken((token) => token + 1)
+    reload()
+  }
+
+  const onPressNewTransaction = () => {
+    setEditingEntry(null)
+    setIsTransactionSheetOpen(true)
+  }
+
+  const onPressEntry = (entry: HomeEntry) => {
+    setEditingEntry(entry)
+    setIsTransactionSheetOpen(true)
   }
 
   const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
@@ -120,8 +124,6 @@ export const useHomeViewModel = (): HomeViewModel => {
     onDeleted: onTransactionPersisted,
   })
 
-  const sheetTitle = editingEntry ? 'Editar transação' : 'Nova transação'
-
   return {
     monthLabel,
     summary,
@@ -129,7 +131,7 @@ export const useHomeViewModel = (): HomeViewModel => {
     isLoading,
     error,
     isTransactionSheetOpen,
-    sheetTitle,
+    sheetTitle: getTransactionSheetTitle(editingEntry),
     transaction,
     onPressNewTransaction,
     onPressEntry,

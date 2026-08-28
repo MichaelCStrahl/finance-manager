@@ -48,6 +48,11 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
   onChangeCategoryId,
   onChangePaymentMethodId,
   onChangeTagIds,
+  onCreateCategory,
+  onCreateTag,
+  onDeleteCategory,
+  onDeletePaymentMethod,
+  onDeleteTag,
   onSubmit,
   onDelete,
 }) => {
@@ -99,6 +104,11 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
         onChangeCategoryId={onChangeCategoryId}
         onChangePaymentMethodId={onChangePaymentMethodId}
         onChangeTagIds={onChangeTagIds}
+        onCreateCategory={onCreateCategory}
+        onCreateTag={onCreateTag}
+        onDeleteCategory={onDeleteCategory}
+        onDeletePaymentMethod={onDeletePaymentMethod}
+        onDeleteTag={onDeleteTag}
       />
 
       <TransactionCommentField

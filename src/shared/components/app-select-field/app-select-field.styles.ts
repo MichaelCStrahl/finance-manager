@@ -70,6 +70,12 @@ export const appSelectFieldStyles = StyleSheet.create({
     borderTopColor: colors.border,
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 8,
+  },
+  optionMain: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
   },
@@ -82,8 +88,24 @@ export const appSelectFieldStyles = StyleSheet.create({
     color: colors.income,
     fontWeight: '600',
   },
+  deleteButton: {
+    padding: 4,
+  },
   modalFooter: {
     paddingHorizontal: 20,
     paddingTop: 16,
+    gap: 8,
+  },
+  createForm: {
+    paddingHorizontal: 20,
+    paddingBottom: 8,
+    gap: 16,
+  },
+  createActions: {
+    flexDirection: 'row',
+    gap: 8,
+  },
+  createActionButton: {
+    flex: 1,
   },
 })
