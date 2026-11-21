@@ -5,27 +5,35 @@ import { formatCents } from '@/src/shared/utils/format-cents'
 
 import { homeSummaryStyles } from '@/src/presentation/home/components/home-summary/home-summary.styles'
 import { HomeSummaryStatView } from '@/src/presentation/home/components/home-summary-stat/home-summary-stat.view'
+import { HomeMonthNavigatorView } from '@/src/presentation/home/components/home-month-navigator/home-month-navigator.view'
 
 type HomeSummaryViewProps = {
   monthLabel: string
   totalIncomeCents: number
   totalExpenseCents: number
   balanceCents: number
+  onPreviousMonth: () => void
+  onNextMonth: () => void
 }
 
 /**
- * Resumo do mês: mês como contexto → total em destaque → entradas/saídas.
- * Mês no topo do bloco (melhor UX e pronto para seletor futuro).
+ * Resumo do mês: navegação de mês → total em destaque → entradas/saídas.
  */
 export const HomeSummaryView: FC<HomeSummaryViewProps> = ({
   monthLabel,
   totalIncomeCents,
   totalExpenseCents,
   balanceCents,
+  onPreviousMonth,
+  onNextMonth,
 }) => {
   return (
     <View style={homeSummaryStyles.container}>
-      <Text style={homeSummaryStyles.monthLabel}>{monthLabel}</Text>
+      <HomeMonthNavigatorView
+        monthLabel={monthLabel}
+        onPreviousMonth={onPreviousMonth}
+        onNextMonth={onNextMonth}
+      />
 
       <View style={homeSummaryStyles.totalBlock}>
         <Text style={homeSummaryStyles.totalLabel}>Total disponível</Text>

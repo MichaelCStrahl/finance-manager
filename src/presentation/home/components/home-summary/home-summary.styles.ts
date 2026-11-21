@@ -10,11 +10,6 @@ export const homeSummaryStyles = StyleSheet.create({
     paddingBottom: 28,
     gap: 20,
   },
-  monthLabel: {
-    color: colors.text.primary,
-    fontSize: 20,
-    fontWeight: '700',
-  },
   totalBlock: {
     gap: 6,
   },

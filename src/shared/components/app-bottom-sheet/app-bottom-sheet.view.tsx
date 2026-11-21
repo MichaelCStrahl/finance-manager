@@ -1,15 +1,5 @@
-import {
-  Text,
-  View,
-  Modal,
-  Pressable,
-  StyleSheet,
-  TouchableOpacity,
-} from 'react-native'
+import { Text, View, Modal, Pressable, StyleSheet, Animated } from 'react-native'
 import { FC } from 'react'
-import { X } from 'lucide-react-native'
-
-import { colors } from '@/src/shared/theme/colors'
 
 import { KeyboardOverlay } from '@/src/shared/components/keyboard-overlay/keyboard-overlay'
 
@@ -21,18 +11,31 @@ export const AppBottomSheetView: FC<AppBottomSheetViewModel> = ({
   onClose,
   title,
   sheetPaddingBottom,
+  sheetTranslateY,
+  backdropOpacity,
+  dragPanHandlers,
+  modalAnimationType,
   children,
 }) => {
   return (
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType={modalAnimationType}
       statusBarTranslucent
       onRequestClose={onClose}
     >
       <KeyboardOverlay>
-        <View style={appBottomSheetStyles.backdrop}>
+        <View style={appBottomSheetStyles.backdropRoot}>
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFill,
+              appBottomSheetStyles.backdropDim,
+              { opacity: backdropOpacity },
+            ]}
+          />
+
           <Pressable
             style={StyleSheet.absoluteFill}
             onPress={onClose}
@@ -40,31 +43,32 @@ export const AppBottomSheetView: FC<AppBottomSheetViewModel> = ({
             accessibilityLabel="Fechar"
           />
 
-          <View
+          <Animated.View
             style={[
               appBottomSheetStyles.sheet,
-              { paddingBottom: sheetPaddingBottom },
+              {
+                paddingBottom: sheetPaddingBottom,
+                transform: [{ translateY: sheetTranslateY }],
+              },
             ]}
           >
-            <View style={appBottomSheetStyles.handleArea}>
-              <View style={appBottomSheetStyles.handle} />
-            </View>
+            <View
+              {...dragPanHandlers}
+              style={appBottomSheetStyles.dragArea}
+              accessibilityRole="adjustable"
+              accessibilityLabel="Arraste para baixo para fechar"
+            >
+              <View style={appBottomSheetStyles.handleArea}>
+                <View style={appBottomSheetStyles.handle} />
+              </View>
 
-            <View style={appBottomSheetStyles.header}>
-              <Text style={appBottomSheetStyles.title}>{title}</Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel="Fechar"
-                style={appBottomSheetStyles.closeButton}
-                onPress={onClose}
-                hitSlop={8}
-              >
-                <X size={22} color={colors.text.secondary} />
-              </TouchableOpacity>
+              <View style={appBottomSheetStyles.header}>
+                <Text style={appBottomSheetStyles.title}>{title}</Text>
+              </View>
             </View>
 
             <View style={appBottomSheetStyles.body}>{children}</View>
-          </View>
+          </Animated.View>
         </View>
       </KeyboardOverlay>
     </Modal>

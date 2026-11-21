@@ -7,7 +7,7 @@ import { homeLoadingStyles } from '@/src/presentation/home/components/home-loadi
 export const HomeLoadingView = () => {
   return (
     <View style={homeLoadingStyles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.header} />
+      <StatusBar barStyle="light-content" />
       <ActivityIndicator color={colors.income} />
     </View>
   )

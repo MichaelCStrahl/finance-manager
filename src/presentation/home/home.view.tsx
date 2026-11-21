@@ -2,8 +2,6 @@ import { FC } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { FlatList, StatusBar, Text, View } from 'react-native'
 
-import { colors } from '@/src/shared/theme/colors'
-
 import { AppButton } from '@/src/shared/components/app-button/app-button'
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
 
@@ -19,6 +17,7 @@ import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry
  * Home View (§6.1) — UI only; state and actions come from the ViewModel via props.
  */
 export const HomeView: FC<HomeViewModel> = ({
+  yearMonth,
   monthLabel,
   summary,
   entries,
@@ -30,6 +29,8 @@ export const HomeView: FC<HomeViewModel> = ({
   onPressNewTransaction,
   onPressEntry,
   onCloseTransactionSheet,
+  onPreviousMonth,
+  onNextMonth,
 }) => {
   if (isLoading && summary == null) {
     return <HomeLoadingView />
@@ -44,17 +45,15 @@ export const HomeView: FC<HomeViewModel> = ({
       style={homeStyles.screen}
       edges={['top', 'left', 'right', 'bottom']}
     >
-      <StatusBar
-        translucent={false}
-        barStyle="light-content"
-        backgroundColor={colors.header}
-      />
+      <StatusBar barStyle="light-content" />
 
       <HomeSummaryView
         monthLabel={monthLabel}
         totalIncomeCents={summary?.totalIncomeCents ?? 0}
         totalExpenseCents={summary?.totalExpenseCents ?? 0}
         balanceCents={summary?.balanceCents ?? 0}
+        onPreviousMonth={onPreviousMonth}
+        onNextMonth={onNextMonth}
       />
 
       <View style={homeStyles.body}>
@@ -69,7 +68,11 @@ export const HomeView: FC<HomeViewModel> = ({
             </Text>
           }
           renderItem={({ item }) => (
-            <HomeEntryItemView entry={item} onPress={onPressEntry} />
+            <HomeEntryItemView
+              entry={item}
+              yearMonth={yearMonth}
+              onPress={onPressEntry}
+            />
           )}
         />
 

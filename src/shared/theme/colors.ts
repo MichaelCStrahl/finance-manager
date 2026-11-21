@@ -21,6 +21,7 @@ export const colors = {
   /** Surfaces / cards / sheet (`--shape`) */
   shape: '#29292E',
   shapeSecondary: '#323238',
+  shapeTertiary: '#323238',
 
   text: {
     primary: '#E1E1E6',

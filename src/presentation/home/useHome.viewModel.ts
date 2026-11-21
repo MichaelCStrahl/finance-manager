@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
-import { formatMonthLabel } from '@/src/shared/utils/format-month-label'
+import { formatYearMonthLabel } from '@/src/shared/utils/format-year-month-label'
+import { shiftYearMonth } from '@/src/shared/utils/shift-year-month'
 
 import { useDependencies } from '@/src/infra/dependencies'
 
@@ -15,6 +16,7 @@ import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-tr
 import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
 
 export type HomeViewModel = {
+  yearMonth: string
   monthLabel: string
   summary: HomeSummary | null
   entries: HomeEntry[]
@@ -26,6 +28,8 @@ export type HomeViewModel = {
   onPressNewTransaction: () => void
   onPressEntry: (entry: HomeEntry) => void
   onCloseTransactionSheet: () => void
+  onPreviousMonth: () => void
+  onNextMonth: () => void
 }
 
 /**
@@ -35,8 +39,7 @@ export type HomeViewModel = {
 export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
 
-  const [yearMonth] = useState(() => currentYearMonth())
-  const [monthLabel] = useState(() => formatMonthLabel())
+  const [yearMonth, setYearMonth] = useState(() => currentYearMonth())
   const [summary, setSummary] = useState<HomeSummary | null>(null)
   const [entries, setEntries] = useState<HomeEntry[]>([])
   const [isLoading, setIsLoading] = useState(true)
@@ -114,6 +117,14 @@ export const useHomeViewModel = (): HomeViewModel => {
     setIsTransactionSheetOpen(true)
   }
 
+  const onPreviousMonth = () => {
+    setYearMonth((current) => shiftYearMonth(current, -1))
+  }
+
+  const onNextMonth = () => {
+    setYearMonth((current) => shiftYearMonth(current, 1))
+  }
+
   const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
 
   const transaction = useTransactionViewModel({
@@ -125,7 +136,8 @@ export const useHomeViewModel = (): HomeViewModel => {
   })
 
   return {
-    monthLabel,
+    yearMonth,
+    monthLabel: formatYearMonthLabel(yearMonth),
     summary,
     entries,
     isLoading,
@@ -136,5 +148,7 @@ export const useHomeViewModel = (): HomeViewModel => {
     onPressNewTransaction,
     onPressEntry,
     onCloseTransactionSheet,
+    onPreviousMonth,
+    onNextMonth,
   }
 }
