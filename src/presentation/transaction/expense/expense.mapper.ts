@@ -7,11 +7,13 @@ import type { UpdateExpenseUseCaseRequest } from '@/src/application/use-cases/up
 import type { ExpenseFormEntry } from '@/src/presentation/transaction/expense/expense.types'
 import type { ExpenseFormValues } from '@/src/presentation/transaction/expense/expense.schema'
 
-export const toExpenseDefaultValues = (): ExpenseFormValues => {
+export const toExpenseDefaultValues = (
+  occurredOn = currentIsoDate(),
+): ExpenseFormValues => {
   return {
     name: '',
     amountCents: 0,
-    occurredOn: currentIsoDate(),
+    occurredOn,
     recurrenceType: 'once',
     recurrenceMonths: null,
     comment: '',

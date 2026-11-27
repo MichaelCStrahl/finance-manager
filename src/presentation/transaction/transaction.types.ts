@@ -12,6 +12,7 @@ export type TransactionKind = 'income' | 'expense'
 
 export type TransactionViewModelParams = {
   isOpen: boolean
+  yearMonth: string
   incomeEntry: IncomeFormEntry | null
   expenseEntry: ExpenseFormEntry | null
   onSaved: () => void

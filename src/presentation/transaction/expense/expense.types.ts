@@ -17,6 +17,7 @@ export type ExpenseFormEntry = {
 
 export type ExpenseViewModelParams = {
   isActive: boolean
+  yearMonth: string
   entry: ExpenseFormEntry | null
   onSaved: () => void
   onDeleted: () => void

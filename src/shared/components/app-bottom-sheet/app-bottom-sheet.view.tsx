@@ -25,24 +25,27 @@ export const AppBottomSheetView: FC<AppBottomSheetViewModel> = ({
       statusBarTranslucent
       onRequestClose={onClose}
     >
-      <KeyboardOverlay>
-        <View style={appBottomSheetStyles.backdropRoot}>
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFill,
-              appBottomSheetStyles.backdropDim,
-              { opacity: backdropOpacity },
-            ]}
-          />
+      <View style={appBottomSheetStyles.backdropRoot}>
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            appBottomSheetStyles.backdropDim,
+            { opacity: backdropOpacity },
+          ]}
+        />
 
-          <Pressable
-            style={StyleSheet.absoluteFill}
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel="Fechar"
-          />
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel="Fechar"
+        />
 
+        <KeyboardOverlay
+          pointerEvents="box-none"
+          style={appBottomSheetStyles.sheetContainer}
+        >
           <Animated.View
             style={[
               appBottomSheetStyles.sheet,
@@ -69,8 +72,8 @@ export const AppBottomSheetView: FC<AppBottomSheetViewModel> = ({
 
             <View style={appBottomSheetStyles.body}>{children}</View>
           </Animated.View>
-        </View>
-      </KeyboardOverlay>
+        </KeyboardOverlay>
+      </View>
     </Modal>
   )
 }

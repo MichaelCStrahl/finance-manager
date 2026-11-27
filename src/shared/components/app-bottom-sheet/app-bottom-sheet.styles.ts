@@ -5,6 +5,8 @@ import { colors } from '@/src/shared/theme/colors'
 export const appBottomSheetStyles = StyleSheet.create({
   backdropRoot: {
     flex: 1,
+  },
+  sheetContainer: {
     justifyContent: 'flex-end',
   },
   backdropDim: {
@@ -41,6 +43,7 @@ export const appBottomSheetStyles = StyleSheet.create({
     fontWeight: '700',
   },
   body: {
+    flexShrink: 1,
     paddingHorizontal: 20,
   },
 })

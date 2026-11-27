@@ -11,6 +11,9 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.header,
   },
+  content: {
+    flex: 1,
+  },
   body: {
     flex: 1,
     backgroundColor: colors.bg,

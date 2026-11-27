@@ -17,6 +17,7 @@ export type {
 
 export const useTransactionViewModel = ({
   isOpen,
+  yearMonth,
   incomeEntry,
   expenseEntry,
   onSaved,
@@ -56,6 +57,7 @@ export const useTransactionViewModel = ({
 
   const income = useIncomeViewModel({
     isActive: isOpen && kind === 'income',
+    yearMonth,
     entry: incomeEntry,
     onSaved,
     onDeleted,
@@ -63,6 +65,7 @@ export const useTransactionViewModel = ({
 
   const expense = useExpenseViewModel({
     isActive: isOpen && kind === 'expense',
+    yearMonth,
     entry: expenseEntry,
     onSaved,
     onDeleted,

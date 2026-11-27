@@ -12,6 +12,7 @@ export type IncomeFormEntry = {
 
 export type IncomeViewModelParams = {
   isActive: boolean
+  yearMonth: string
   entry: IncomeFormEntry | null
   onSaved: () => void
   onDeleted: () => void

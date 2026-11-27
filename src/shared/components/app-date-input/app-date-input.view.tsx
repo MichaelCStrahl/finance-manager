@@ -22,9 +22,10 @@ export const AppDateInputView: FC<AppDateInputViewModel> = ({
   editable,
   isPickerOpen,
   pickerDate,
+  modalPaddingBottom,
   onOpenPicker,
   onClosePicker,
-  onPickerChange,
+  onPickerValueChange,
 }) => {
   return (
     <>
@@ -59,6 +60,7 @@ export const AppDateInputView: FC<AppDateInputViewModel> = ({
           visible={isPickerOpen}
           transparent
           animationType="fade"
+          statusBarTranslucent
           onRequestClose={onClosePicker}
         >
           <Pressable
@@ -66,7 +68,10 @@ export const AppDateInputView: FC<AppDateInputViewModel> = ({
             onPress={onClosePicker}
           >
             <Pressable
-              style={appDateInputStyles.modalCard}
+              style={[
+                appDateInputStyles.modalCard,
+                { paddingBottom: modalPaddingBottom },
+              ]}
               onPress={(event) => event.stopPropagation()}
             >
               <Text style={appDateInputStyles.modalTitle}>Selecionar data</Text>
@@ -79,7 +84,8 @@ export const AppDateInputView: FC<AppDateInputViewModel> = ({
                 themeVariant="dark"
                 accentColor={colors.income}
                 style={appDateInputStyles.picker}
-                onChange={onPickerChange}
+                onValueChange={onPickerValueChange}
+                onDismiss={onClosePicker}
               />
 
               <View>

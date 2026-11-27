@@ -7,11 +7,13 @@ import type { UpdateIncomeUseCaseRequest } from '@/src/application/use-cases/upd
 import type { IncomeFormEntry } from '@/src/presentation/transaction/income/income.types'
 import type { IncomeFormValues } from '@/src/presentation/transaction/income/income.schema'
 
-export const toIncomeDefaultValues = (): IncomeFormValues => {
+export const toIncomeDefaultValues = (
+  occurredOn = currentIsoDate(),
+): IncomeFormValues => {
   return {
     name: '',
     amountCents: 0,
-    occurredOn: currentIsoDate(),
+    occurredOn,
     recurrenceType: 'once',
     recurrenceMonths: null,
     comment: '',

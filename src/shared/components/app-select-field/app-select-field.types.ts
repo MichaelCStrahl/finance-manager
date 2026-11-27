@@ -18,18 +18,18 @@ type AppSelectFieldBaseParams<T extends string> = {
 
 export type AppSelectFieldViewModelParams<T extends string = string> =
   AppSelectFieldBaseParams<T> &
-    (
-      | {
-          multiple?: false
-          value?: T | null
-          onChange: (value: T) => void
-        }
-      | {
-          multiple: true
-          value: T[]
-          onChange: (value: T[]) => void
-        }
-    )
+  (
+    | {
+      multiple?: false
+      value?: T | null
+      onChange: (value: T) => void
+    }
+    | {
+      multiple: true
+      value: T[]
+      onChange: (value: T[]) => void
+    }
+  )
 
 export type AppSelectOptionItem<T extends string = string> = AppSelectOption<T> & {
   isSelected: boolean
@@ -49,6 +49,7 @@ export type AppSelectFieldViewModel<T extends string = string> = {
   isCreateSubmitting: boolean
   selectedLabel?: string
   modalTitle: string
+  modalPaddingBottom: number
   optionItems: AppSelectOptionItem<T>[]
   onOpen: () => void
   onClose: () => void

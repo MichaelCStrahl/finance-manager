@@ -1,16 +1,21 @@
 import { FC, type ReactNode } from 'react'
 
+import {
+  useKeyboardOverlayViewModel,
+  type KeyboardOverlayViewModelParams,
+} from '@/src/shared/components/keyboard-overlay/useKeyboardOverlay.viewModel'
 import { KeyboardOverlayView } from '@/src/shared/components/keyboard-overlay/keyboard-overlay.view'
-import { useKeyboardOverlayViewModel } from '@/src/shared/components/keyboard-overlay/useKeyboardOverlay.viewModel'
 
-export type KeyboardOverlayProps = {
+export type KeyboardOverlayProps = KeyboardOverlayViewModelParams & {
   children: ReactNode
 }
 
-export const KeyboardOverlay: FC<KeyboardOverlayProps> = ({ children }) => {
-  const viewModel = useKeyboardOverlayViewModel()
+export const KeyboardOverlay: FC<KeyboardOverlayProps> = ({
+  children,
+  pointerEvents,
+  style,
+}) => {
+  const viewModel = useKeyboardOverlayViewModel({ pointerEvents, style })
 
-  return (
-    <KeyboardOverlayView {...viewModel}>{children}</KeyboardOverlayView>
-  )
+  return <KeyboardOverlayView {...viewModel}>{children}</KeyboardOverlayView>
 }

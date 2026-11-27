@@ -46,6 +46,8 @@ export const appSelectFieldStyles = StyleSheet.create({
   modalBackdrop: {
     flex: 1,
     backgroundColor: 'rgba(0, 0, 0, 0.55)',
+  },
+  modalOverlay: {
     justifyContent: 'flex-end',
   },
   modalCard: {
@@ -53,7 +55,6 @@ export const appSelectFieldStyles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingTop: 12,
-    paddingBottom: 24,
     maxHeight: '70%',
   },
   modalTitle: {

@@ -1,8 +1,11 @@
+import { Keyboard } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { useDependencies } from '@/src/infra/dependencies'
+
+import { defaultOccurredOnForMonth } from '@/src/shared/utils/default-occurred-on-for-month'
 
 import type {
   IncomeViewModel,
@@ -27,18 +30,19 @@ export type { IncomeViewModel } from '@/src/presentation/transaction/income/inco
 
 export const useIncomeViewModel = ({
   isActive,
+  yearMonth,
   entry,
   onSaved,
   onDeleted,
 }: IncomeViewModelParams): IncomeViewModel => {
   const { useCases } = useDependencies()
-  const defaultValues = toIncomeDefaultValues()
+  const initialOccurredOn = defaultOccurredOnForMonth(yearMonth)
   const [submitError, setSubmitError] = useState<string | undefined>()
   const [isDeleting, setIsDeleting] = useState(false)
 
   const form = useForm<IncomeFormValues>({
     resolver: zodResolver(incomeFormSchema),
-    defaultValues,
+    defaultValues: toIncomeDefaultValues(initialOccurredOn),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   })
@@ -46,7 +50,7 @@ export const useIncomeViewModel = ({
   const fields = useTransactionFormFields({
     form: toSharedForm(form),
     isActive,
-    defaultOccurredOn: entry?.occurredOn ?? defaultValues.occurredOn,
+    defaultOccurredOn: entry?.occurredOn ?? initialOccurredOn,
   })
 
   useEffect(() => {
@@ -57,12 +61,12 @@ export const useIncomeViewModel = ({
     if (entry) {
       form.reset(toIncomeFormValues(entry))
     } else {
-      form.reset(toIncomeDefaultValues())
+      form.reset(toIncomeDefaultValues(initialOccurredOn))
     }
 
     setSubmitError(undefined)
     setIsDeleting(false)
-  }, [isActive, entry, form])
+  }, [isActive, entry, initialOccurredOn, form])
 
   const persist = async (values: IncomeFormValues) => {
     setSubmitError(undefined)
@@ -83,11 +87,18 @@ export const useIncomeViewModel = ({
   }
 
   const onSubmit = () => {
+    Keyboard.dismiss()
     fields.onBlurOccurredOn()
+    setSubmitError(undefined)
 
-    void form.handleSubmit(async (values) => {
-      await persist(values)
-    })()
+    void form.handleSubmit(
+      async (values) => {
+        await persist(values)
+      },
+      () => {
+        setSubmitError('Verifique os campos destacados.')
+      },
+    )()
   }
 
   const remove = async () => {

@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { Platform } from 'react-native'
+import { Keyboard, Platform } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import {
   DateTimePickerAndroid,
-  type DateTimePickerEvent,
+  type DateTimePickerChangeEvent,
 } from '@react-native-community/datetimepicker'
 import type { StyleProp, ViewStyle } from 'react-native'
 
@@ -33,9 +34,13 @@ export type AppDateInputViewModel = {
   editable: boolean
   isPickerOpen: boolean
   pickerDate: Date
+  modalPaddingBottom: number
   onOpenPicker: () => void
   onClosePicker: () => void
-  onPickerChange: (event: DateTimePickerEvent, selectedDate?: Date) => void
+  onPickerValueChange: (
+    event: DateTimePickerChangeEvent,
+    selectedDate: Date,
+  ) => void
 }
 
 export const useAppDateInputViewModel = ({
@@ -48,6 +53,7 @@ export const useAppDateInputViewModel = ({
   placeholder = 'dd/mm/aaaa',
   editable = true,
 }: AppDateInputViewModelParams): AppDateInputViewModel => {
+  const insets = useSafeAreaInsets()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const pickerDate = displayDateToPickerDate(value)
 
@@ -59,23 +65,10 @@ export const useAppDateInputViewModel = ({
     onChangeText(pickerDateToDisplayDate(selectedDate))
   }
 
-  const handlePickerChange = (
-    event: DateTimePickerEvent,
-    selectedDate?: Date,
+  const onPickerValueChange = (
+    _event: DateTimePickerChangeEvent,
+    selectedDate: Date,
   ) => {
-    if (Platform.OS === 'android') {
-      setIsPickerOpen(false)
-    }
-
-    if (event.type === 'dismissed') {
-      setIsPickerOpen(false)
-      return
-    }
-
-    if (selectedDate == null) {
-      return
-    }
-
     applyPickerDate(selectedDate)
   }
 
@@ -84,12 +77,14 @@ export const useAppDateInputViewModel = ({
       return
     }
 
+    Keyboard.dismiss()
+
     if (Platform.OS === 'android') {
       DateTimePickerAndroid.open({
         value: pickerDate,
         mode: 'date',
         display: 'calendar',
-        onChange: handlePickerChange,
+        onValueChange: onPickerValueChange,
       })
       return
     }
@@ -112,8 +107,9 @@ export const useAppDateInputViewModel = ({
     editable,
     isPickerOpen,
     pickerDate,
+    modalPaddingBottom: Math.max(insets.bottom, 24),
     onOpenPicker,
     onClosePicker,
-    onPickerChange: handlePickerChange,
+    onPickerValueChange,
   }
 }

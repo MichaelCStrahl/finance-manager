@@ -1,36 +1,37 @@
-import { useEffect, useState } from 'react'
-import { Keyboard, Platform } from 'react-native'
+import { useAnimatedStyle, type AnimatedStyle } from 'react-native-reanimated'
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller'
+import type { StyleProp, ViewProps, ViewStyle } from 'react-native'
 
-export type KeyboardOverlayViewModel = {
-  keyboardBehavior: 'padding' | undefined
-  androidInset: number
+export type KeyboardOverlayViewModelParams = {
+  pointerEvents?: ViewProps['pointerEvents']
+  style?: StyleProp<ViewStyle>
 }
 
-export const useKeyboardOverlayViewModel = (): KeyboardOverlayViewModel => {
-  const [keyboardHeight, setKeyboardHeight] = useState(0)
+export type KeyboardOverlayViewModel = {
+  animatedStyle: AnimatedStyle<ViewStyle>
+  pointerEvents?: ViewProps['pointerEvents']
+  style?: StyleProp<ViewStyle>
+}
 
-  useEffect(() => {
-    const showEvent =
-      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
-    const hideEvent =
-      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+export const useKeyboardOverlayViewModel = ({
+  pointerEvents,
+  style,
+}: KeyboardOverlayViewModelParams = {}): KeyboardOverlayViewModel => {
+  const { height } = useReanimatedKeyboardAnimation()
 
-    const showSubscription = Keyboard.addListener(showEvent, (event) => {
-      setKeyboardHeight(event.endCoordinates.height)
-    })
-    const hideSubscription = Keyboard.addListener(hideEvent, () => {
-      setKeyboardHeight(0)
-    })
+  const animatedStyle = useAnimatedStyle(() => {
+    const keyboardInset = -height.value
 
-    return () => {
-      showSubscription.remove()
-      hideSubscription.remove()
+    if (keyboardInset <= 0) {
+      return { paddingBottom: 0 }
     }
-  }, [])
+
+    return { paddingBottom: keyboardInset }
+  })
 
   return {
-    keyboardBehavior:
-      Platform.OS === 'ios' ? ('padding' as const) : undefined,
-    androidInset: Platform.OS === 'android' ? keyboardHeight : 0,
+    animatedStyle,
+    pointerEvents,
+    style,
   }
 }

@@ -1,10 +1,7 @@
-import {
-  View,
-  KeyboardAvoidingView,
-  TouchableWithoutFeedback,
-} from 'react-native'
+import { View, TouchableWithoutFeedback } from 'react-native'
 import { FC, type ReactNode } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 
 import { keyboardContainerStyles } from '@/src/shared/components/keyboard-container/keyboard-container.styles'
 import type { KeyboardContainerViewModel } from '@/src/shared/components/keyboard-container/useKeyboardContainer.viewModel'

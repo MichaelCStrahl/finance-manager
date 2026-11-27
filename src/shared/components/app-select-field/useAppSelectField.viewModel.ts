@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Alert } from 'react-native'
+import { Alert, Keyboard } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { getModalTitle } from '@/src/shared/components/app-select-field/helpers/get-modal-title'
 import { getSelectedLabel } from '@/src/shared/components/app-select-field/helpers/get-selected-label'
@@ -32,6 +33,7 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
     onCreateOption,
     onDeleteOption,
   } = params
+  const insets = useSafeAreaInsets()
   const [isOpen, setIsOpen] = useState(false)
   const [isCreating, setIsCreating] = useState(false)
   const [createDraft, setCreateDraft] = useState('')
@@ -56,10 +58,12 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
       return
     }
 
+    Keyboard.dismiss()
     setIsOpen(true)
   }
 
   const onClose = () => {
+    Keyboard.dismiss()
     setIsOpen(false)
     resetCreateState()
   }
@@ -176,6 +180,7 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
     isCreateSubmitting,
     selectedLabel: getSelectedLabel(selectedLabels),
     modalTitle: getModalTitle(title, label),
+    modalPaddingBottom: Math.max(insets.bottom, 24),
     optionItems: options.map((option) => ({
       ...option,
       isSelected: selectedValues.includes(option.value),

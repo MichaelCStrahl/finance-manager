@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
-import { FlatList, StatusBar, Text, View } from 'react-native'
+import { GestureDetector } from 'react-native-gesture-handler'
+import { FlatList, Text, View } from 'react-native'
 
 import { AppButton } from '@/src/shared/components/app-button/app-button'
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
@@ -31,6 +32,7 @@ export const HomeView: FC<HomeViewModel> = ({
   onCloseTransactionSheet,
   onPreviousMonth,
   onNextMonth,
+  monthSwipeGesture,
 }) => {
   if (isLoading && summary == null) {
     return <HomeLoadingView />
@@ -43,47 +45,49 @@ export const HomeView: FC<HomeViewModel> = ({
   return (
     <SafeAreaView
       style={homeStyles.screen}
-      edges={['top', 'left', 'right', 'bottom']}
+      edges={['top', 'left', 'right']}
     >
-      <StatusBar barStyle="light-content" />
-
-      <HomeSummaryView
-        monthLabel={monthLabel}
-        totalIncomeCents={summary?.totalIncomeCents ?? 0}
-        totalExpenseCents={summary?.totalExpenseCents ?? 0}
-        balanceCents={summary?.balanceCents ?? 0}
-        onPreviousMonth={onPreviousMonth}
-        onNextMonth={onNextMonth}
-      />
-
-      <View style={homeStyles.body}>
-        <FlatList
-          style={homeStyles.list}
-          contentContainerStyle={homeStyles.listContent}
-          data={entries}
-          keyExtractor={(item) => `${item.kind}-${item.id}`}
-          ListEmptyComponent={
-            <Text style={homeStyles.emptyText}>
-              Nenhum lançamento neste mês.
-            </Text>
-          }
-          renderItem={({ item }) => (
-            <HomeEntryItemView
-              entry={item}
-              yearMonth={yearMonth}
-              onPress={onPressEntry}
-            />
-          )}
-        />
-
-        <View style={homeStyles.footer}>
-          <AppButton
-            title="Nova transação"
-            fullWidth
-            onPress={onPressNewTransaction}
+      <GestureDetector gesture={monthSwipeGesture}>
+        <View style={homeStyles.content}>
+          <HomeSummaryView
+            monthLabel={monthLabel}
+            totalIncomeCents={summary?.totalIncomeCents ?? 0}
+            totalExpenseCents={summary?.totalExpenseCents ?? 0}
+            balanceCents={summary?.balanceCents ?? 0}
+            onPreviousMonth={onPreviousMonth}
+            onNextMonth={onNextMonth}
           />
+
+          <View style={homeStyles.body}>
+            <FlatList
+              style={homeStyles.list}
+              contentContainerStyle={homeStyles.listContent}
+              data={entries}
+              keyExtractor={(item) => `${item.kind}-${item.id}`}
+              ListEmptyComponent={
+                <Text style={homeStyles.emptyText}>
+                  Nenhum lançamento neste mês.
+                </Text>
+              }
+              renderItem={({ item }) => (
+                <HomeEntryItemView
+                  entry={item}
+                  yearMonth={yearMonth}
+                  onPress={onPressEntry}
+                />
+              )}
+            />
+
+            <SafeAreaView edges={['bottom']} style={homeStyles.footer}>
+              <AppButton
+                title="Nova transação"
+                fullWidth
+                onPress={onPressNewTransaction}
+              />
+            </SafeAreaView>
+          </View>
         </View>
-      </View>
+      </GestureDetector>
 
       <AppBottomSheet
         visible={isTransactionSheetOpen}

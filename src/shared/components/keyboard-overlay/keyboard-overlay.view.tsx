@@ -1,5 +1,5 @@
 import { FC, type ReactNode } from 'react'
-import { KeyboardAvoidingView, View } from 'react-native'
+import Reanimated from 'react-native-reanimated'
 
 import { keyboardOverlayStyles } from '@/src/shared/components/keyboard-overlay/keyboard-overlay.styles'
 import type { KeyboardOverlayViewModel } from '@/src/shared/components/keyboard-overlay/useKeyboardOverlay.viewModel'
@@ -10,19 +10,16 @@ type KeyboardOverlayViewProps = KeyboardOverlayViewModel & {
 
 export const KeyboardOverlayView: FC<KeyboardOverlayViewProps> = ({
   children,
-  keyboardBehavior,
-  androidInset,
+  animatedStyle,
+  pointerEvents,
+  style,
 }) => {
   return (
-    <KeyboardAvoidingView
-      style={keyboardOverlayStyles.flex}
-      behavior={keyboardBehavior}
+    <Reanimated.View
+      pointerEvents={pointerEvents}
+      style={[keyboardOverlayStyles.flex, style, animatedStyle]}
     >
-      <View
-        style={[keyboardOverlayStyles.flex, { paddingBottom: androidInset }]}
-      >
-        {children}
-      </View>
-    </KeyboardAvoidingView>
+      {children}
+    </Reanimated.View>
   )
 }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePanGesture, type PanGesture } from 'react-native-gesture-handler'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
 import { formatYearMonthLabel } from '@/src/shared/utils/format-year-month-label'
@@ -14,6 +15,11 @@ import { toHomeEntries } from '@/src/presentation/home/home.mapper'
 import type { HomeEntry, HomeSummary } from '@/src/presentation/home/home.types'
 import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-transaction-sheet-title'
 import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
+import { getMonthSwipeDirection } from '@/src/presentation/home/helpers/get-month-swipe-direction'
+
+// Horizontal drags are recognized only while they stay inside this X range; vertical drags beyond it cancel the swipe.
+const MONTH_SWIPE_ACTIVE_RANGE_X_PX: [number, number] = [-16, 16]
+const MONTH_SWIPE_FAIL_RANGE_Y_PX: [number, number] = [-16, 16]
 
 export type HomeViewModel = {
   yearMonth: string
@@ -30,6 +36,7 @@ export type HomeViewModel = {
   onCloseTransactionSheet: () => void
   onPreviousMonth: () => void
   onNextMonth: () => void
+  monthSwipeGesture: PanGesture
 }
 
 /**
@@ -125,10 +132,33 @@ export const useHomeViewModel = (): HomeViewModel => {
     setYearMonth((current) => shiftYearMonth(current, 1))
   }
 
+  const monthSwipeGesture = usePanGesture({
+    activeOffsetX: MONTH_SWIPE_ACTIVE_RANGE_X_PX,
+    failOffsetY: MONTH_SWIPE_FAIL_RANGE_Y_PX,
+    runOnJS: true,
+    onDeactivate: (event) => {
+      if (event.canceled) {
+        return
+      }
+
+      const direction = getMonthSwipeDirection(event.translationX)
+
+      if (direction === 'next') {
+        setYearMonth((current) => shiftYearMonth(current, 1))
+        return
+      }
+
+      if (direction === 'previous') {
+        setYearMonth((current) => shiftYearMonth(current, -1))
+      }
+    },
+  })
+
   const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
 
   const transaction = useTransactionViewModel({
     isOpen: isTransactionSheetOpen,
+    yearMonth,
     incomeEntry,
     expenseEntry,
     onSaved: onTransactionPersisted,
@@ -150,5 +180,6 @@ export const useHomeViewModel = (): HomeViewModel => {
     onCloseTransactionSheet,
     onPreviousMonth,
     onNextMonth,
+    monthSwipeGesture,
   }
 }

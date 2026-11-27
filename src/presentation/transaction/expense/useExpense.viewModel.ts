@@ -1,8 +1,11 @@
+import { Keyboard } from 'react-native'
 import { useForm } from 'react-hook-form'
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { useDependencies } from '@/src/infra/dependencies'
+
+import { defaultOccurredOnForMonth } from '@/src/shared/utils/default-occurred-on-for-month'
 
 import type {
   ExpenseViewModel,
@@ -21,6 +24,7 @@ import {
 import { runLookupAction } from '@/src/presentation/transaction/expense/helpers/run-lookup-action'
 import { confirmDeleteTransaction } from '@/src/presentation/transaction/helpers/confirm-delete-transaction'
 import { toExpenseLookupOptions } from '@/src/presentation/transaction/expense/helpers/to-expense-lookup-options'
+import { toExpenseSubmitErrorMessage } from '@/src/presentation/transaction/expense/helpers/to-expense-submit-error-message'
 
 import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
@@ -30,12 +34,13 @@ export type { ExpenseViewModel } from '@/src/presentation/transaction/expense/ex
 
 export const useExpenseViewModel = ({
   isActive,
+  yearMonth,
   entry,
   onSaved,
   onDeleted,
 }: ExpenseViewModelParams): ExpenseViewModel => {
   const { useCases } = useDependencies()
-  const defaultValues = toExpenseDefaultValues()
+  const initialOccurredOn = defaultOccurredOnForMonth(yearMonth)
   const [submitError, setSubmitError] = useState<string | undefined>()
   const [isDeleting, setIsDeleting] = useState(false)
   const [categoryOptions, setCategoryOptions] = useState<AppSelectOption[]>([])
@@ -48,7 +53,7 @@ export const useExpenseViewModel = ({
 
   const form = useForm<ExpenseFormValues>({
     resolver: zodResolver(expenseFormSchema),
-    defaultValues,
+    defaultValues: toExpenseDefaultValues(initialOccurredOn),
     mode: 'onBlur',
     reValidateMode: 'onChange',
   })
@@ -56,7 +61,7 @@ export const useExpenseViewModel = ({
   const fields = useTransactionFormFields({
     form: toSharedForm(form),
     isActive,
-    defaultOccurredOn: entry?.occurredOn ?? defaultValues.occurredOn,
+    defaultOccurredOn: entry?.occurredOn ?? initialOccurredOn,
   })
 
   const categoryId = form.watch('categoryId')
@@ -75,12 +80,12 @@ export const useExpenseViewModel = ({
     if (entry) {
       form.reset(toExpenseFormValues(entry))
     } else {
-      form.reset(toExpenseDefaultValues())
+      form.reset(toExpenseDefaultValues(initialOccurredOn))
     }
 
     setSubmitError(undefined)
     setIsDeleting(false)
-  }, [isActive, entry, form])
+  }, [isActive, entry, initialOccurredOn, form])
 
   useEffect(() => {
     if (!isActive) {
@@ -199,17 +204,24 @@ export const useExpenseViewModel = ({
       }
 
       onSaved()
-    } catch {
-      setSubmitError('Não foi possível salvar a despesa.')
+    } catch (persistError) {
+      setSubmitError(toExpenseSubmitErrorMessage(persistError))
     }
   }
 
   const onSubmit = () => {
+    Keyboard.dismiss()
     fields.onBlurOccurredOn()
+    setSubmitError(undefined)
 
-    void form.handleSubmit(async (values) => {
-      await persist(values)
-    })()
+    void form.handleSubmit(
+      async (values) => {
+        await persist(values)
+      },
+      () => {
+        setSubmitError('Verifique os campos destacados.')
+      },
+    )()
   }
 
   const remove = async () => {

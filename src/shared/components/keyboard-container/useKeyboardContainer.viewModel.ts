@@ -1,4 +1,4 @@
-import { Keyboard, Platform } from 'react-native'
+import { Keyboard } from 'react-native'
 
 export type KeyboardContainerViewModelParams = {
   withSafeArea?: boolean
@@ -6,7 +6,7 @@ export type KeyboardContainerViewModelParams = {
 
 export type KeyboardContainerViewModel = {
   withSafeArea: boolean
-  keyboardBehavior: 'padding' | 'height'
+  keyboardBehavior: 'padding'
   onDismissKeyboard: () => void
 }
 
@@ -15,8 +15,7 @@ export const useKeyboardContainerViewModel = ({
 }: KeyboardContainerViewModelParams = {}): KeyboardContainerViewModel => {
   return {
     withSafeArea,
-    keyboardBehavior:
-      Platform.OS === 'ios' ? ('padding' as const) : ('height' as const),
+    keyboardBehavior: 'padding',
     onDismissKeyboard: () => {
       Keyboard.dismiss()
     },

@@ -16,7 +16,6 @@ export const appDateInputStyles = StyleSheet.create({
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingTop: 12,
-    paddingBottom: 24,
     paddingHorizontal: 16,
     gap: 12,
   },
