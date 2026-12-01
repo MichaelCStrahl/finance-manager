@@ -11,7 +11,6 @@ import type { AppSegmentedOption } from '@/src/shared/components/app-segmented-c
 export type TransactionKind = 'income' | 'expense'
 
 export type TransactionViewModelParams = {
-  isOpen: boolean
   yearMonth: string
   incomeEntry: IncomeFormEntry | null
   expenseEntry: ExpenseFormEntry | null

@@ -19,11 +19,15 @@ type UseTransactionFormFieldsParams = {
 
 export type { TransactionFormFieldsViewModel }
 
+export type UseTransactionFormFieldsResult = TransactionFormFieldsViewModel & {
+  syncOccurredOn: () => void
+}
+
 export const useTransactionFormFields = ({
   form,
   isActive,
   defaultOccurredOn,
-}: UseTransactionFormFieldsParams): TransactionFormFieldsViewModel => {
+}: UseTransactionFormFieldsParams): UseTransactionFormFieldsResult => {
   const {
     watch,
     trigger,
@@ -80,6 +84,18 @@ export const useTransactionFormFields = ({
         shouldValidate: !!errors.occurredOn,
       })
     }
+  }
+
+  const syncOccurredOn = () => {
+    const iso = displayDateToIso(dateDraft)
+
+    if (iso) {
+      setValue('occurredOn', iso, { shouldValidate: false })
+      setDateDraft(formatDisplayDate(iso))
+      return
+    }
+
+    setValue('occurredOn', dateDraft, { shouldValidate: false })
   }
 
   const onBlurOccurredOn = () => {
@@ -151,5 +167,6 @@ export const useTransactionFormFields = ({
     onBlurRecurrenceMonths,
     onChangeComment,
     onBlurComment,
+    syncOccurredOn,
   }
 }

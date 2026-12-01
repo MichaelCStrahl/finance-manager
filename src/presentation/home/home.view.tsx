@@ -8,7 +8,7 @@ import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bot
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
 import type { HomeViewModel } from '@/src/presentation/home/useHome.viewModel'
-import { TransactionView } from '@/src/presentation/transaction/transaction.view'
+import { Transaction } from '@/src/presentation/transaction/transaction'
 import { HomeErrorView } from '@/src/presentation/home/components/home-error/home-error.view'
 import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary/home-summary.view'
@@ -26,7 +26,7 @@ export const HomeView: FC<HomeViewModel> = ({
   error,
   isTransactionSheetOpen,
   sheetTitle,
-  transaction,
+  transactionSheet,
   onPressNewTransaction,
   onPressEntry,
   onCloseTransactionSheet,
@@ -94,7 +94,7 @@ export const HomeView: FC<HomeViewModel> = ({
         onClose={onCloseTransactionSheet}
         title={sheetTitle}
       >
-        <TransactionView {...transaction} />
+        <Transaction {...transactionSheet} />
       </AppBottomSheet>
     </SafeAreaView>
   )

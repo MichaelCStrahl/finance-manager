@@ -13,4 +13,8 @@ describe('digitsToCents', () => {
     expect(digitsToCents('')).toBe(0)
     expect(digitsToCents('abc')).toBe(0)
   })
+
+  it('should cap the number of digits to stay within safe integer bounds', () => {
+    expect(digitsToCents('999999999999999999')).toBe(999999999999)
+  })
 })

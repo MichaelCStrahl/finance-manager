@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 
 import type {
   TransactionKind,
@@ -16,7 +16,6 @@ export type {
 } from '@/src/presentation/transaction/transaction.types'
 
 export const useTransactionViewModel = ({
-  isOpen,
   yearMonth,
   incomeEntry,
   expenseEntry,
@@ -24,14 +23,6 @@ export const useTransactionViewModel = ({
   onDeleted,
 }: TransactionViewModelParams): TransactionViewModel => {
   const [createKind, setCreateKind] = useState<TransactionKind>('income')
-
-  useEffect(() => {
-    if (isOpen) {
-      return
-    }
-
-    setCreateKind('income')
-  }, [isOpen])
 
   const isEditingIncome = incomeEntry != null
   const isEditingExpense = expenseEntry != null
@@ -56,7 +47,7 @@ export const useTransactionViewModel = ({
   }
 
   const income = useIncomeViewModel({
-    isActive: isOpen && kind === 'income',
+    isActive: kind === 'income',
     yearMonth,
     entry: incomeEntry,
     onSaved,
@@ -64,7 +55,7 @@ export const useTransactionViewModel = ({
   })
 
   const expense = useExpenseViewModel({
-    isActive: isOpen && kind === 'expense',
+    isActive: kind === 'expense',
     yearMonth,
     entry: expenseEntry,
     onSaved,

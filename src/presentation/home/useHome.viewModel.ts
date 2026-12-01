@@ -7,10 +7,7 @@ import { shiftYearMonth } from '@/src/shared/utils/shift-year-month'
 
 import { useDependencies } from '@/src/infra/dependencies'
 
-import {
-  useTransactionViewModel,
-  type TransactionViewModel,
-} from '@/src/presentation/transaction/useTransaction.viewModel'
+import type { TransactionViewModelParams } from '@/src/presentation/transaction/transaction.types'
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
 import type { HomeEntry, HomeSummary } from '@/src/presentation/home/home.types'
 import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-transaction-sheet-title'
@@ -30,7 +27,7 @@ export type HomeViewModel = {
   error: Error | null
   isTransactionSheetOpen: boolean
   sheetTitle: string
-  transaction: TransactionViewModel
+  transactionSheet: TransactionViewModelParams
   onPressNewTransaction: () => void
   onPressEntry: (entry: HomeEntry) => void
   onCloseTransactionSheet: () => void
@@ -156,14 +153,13 @@ export const useHomeViewModel = (): HomeViewModel => {
 
   const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
 
-  const transaction = useTransactionViewModel({
-    isOpen: isTransactionSheetOpen,
+  const transactionSheet: TransactionViewModelParams = {
     yearMonth,
     incomeEntry,
     expenseEntry,
     onSaved: onTransactionPersisted,
     onDeleted: onTransactionPersisted,
-  })
+  }
 
   return {
     yearMonth,
@@ -174,7 +170,7 @@ export const useHomeViewModel = (): HomeViewModel => {
     error,
     isTransactionSheetOpen,
     sheetTitle: getTransactionSheetTitle(editingEntry),
-    transaction,
+    transactionSheet,
     onPressNewTransaction,
     onPressEntry,
     onCloseTransactionSheet,

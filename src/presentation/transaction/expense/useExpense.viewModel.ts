@@ -42,6 +42,7 @@ export const useExpenseViewModel = ({
   const { useCases } = useDependencies()
   const initialOccurredOn = defaultOccurredOnForMonth(yearMonth)
   const [submitError, setSubmitError] = useState<string | undefined>()
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isDeleting, setIsDeleting] = useState(false)
   const [categoryOptions, setCategoryOptions] = useState<AppSelectOption[]>([])
   const [paymentMethodOptions, setPaymentMethodOptions] = useState<
@@ -58,7 +59,7 @@ export const useExpenseViewModel = ({
     reValidateMode: 'onChange',
   })
 
-  const fields = useTransactionFormFields({
+  const { syncOccurredOn, ...fields } = useTransactionFormFields({
     form: toSharedForm(form),
     isActive,
     defaultOccurredOn: entry?.occurredOn ?? initialOccurredOn,
@@ -84,6 +85,7 @@ export const useExpenseViewModel = ({
     }
 
     setSubmitError(undefined)
+    setIsSubmitting(false)
     setIsDeleting(false)
   }, [isActive, entry, initialOccurredOn, form])
 
@@ -210,18 +212,33 @@ export const useExpenseViewModel = ({
   }
 
   const onSubmit = () => {
-    Keyboard.dismiss()
-    fields.onBlurOccurredOn()
-    setSubmitError(undefined)
+    if (isSubmitting || isDeleting) {
+      return
+    }
 
-    void form.handleSubmit(
-      async (values) => {
-        await persist(values)
-      },
-      () => {
-        setSubmitError('Verifique os campos destacados.')
-      },
-    )()
+    Keyboard.dismiss()
+    syncOccurredOn()
+    setSubmitError(undefined)
+    setIsSubmitting(true)
+
+    void form
+      .handleSubmit(
+        async (values) => {
+          await persist(values)
+        },
+        () => {
+          setSubmitError('Verifique os campos destacados.')
+        },
+      )()
+      .catch((unexpectedError) => {
+        if (__DEV__) {
+          console.error('[useExpenseViewModel] submit failed:', unexpectedError)
+        }
+        setSubmitError('Não foi possível salvar a despesa.')
+      })
+      .finally(() => {
+        setIsSubmitting(false)
+      })
   }
 
   const remove = async () => {
@@ -243,6 +260,11 @@ export const useExpenseViewModel = ({
   }
 
   const onDelete = () => {
+    if (isSubmitting || isDeleting) {
+      return
+    }
+
+    Keyboard.dismiss()
     confirmDeleteTransaction(() => {
       void remove()
     })
@@ -258,7 +280,7 @@ export const useExpenseViewModel = ({
     paymentMethodOptions,
     tagIds,
     tagOptions,
-    isSubmitting: form.formState.isSubmitting,
+    isSubmitting,
     isDeleting,
     submitTitle: entry ? 'Salvar' : 'Cadastrar',
     submitError: submitError ?? lookupError,
