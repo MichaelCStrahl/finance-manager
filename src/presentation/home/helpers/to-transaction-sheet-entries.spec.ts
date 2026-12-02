@@ -27,6 +27,7 @@ function makeExpenseEntry(): HomeExpenseEntry {
     categoryId: 'category-1',
     paymentMethodId: 'payment-method-1',
     tagIds: [],
+    tagNames: [],
   }
 }
 

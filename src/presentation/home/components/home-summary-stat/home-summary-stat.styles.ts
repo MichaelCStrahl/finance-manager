@@ -6,6 +6,18 @@ export const homeSummaryStatStyles = StyleSheet.create({
   stat: {
     flex: 1,
     gap: 6,
+    borderRadius: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+  },
+  statSelectedIncome: {
+    backgroundColor: colors.incomeSoft,
+  },
+  statSelectedExpense: {
+    backgroundColor: colors.expenseSoft,
+  },
+  pressed: {
+    opacity: 0.75,
   },
   statAlignEnd: {
     alignItems: 'flex-end',

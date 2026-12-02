@@ -30,6 +30,7 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
     disabled = false,
     title,
     createLabel,
+    appearance = 'default',
     onCreateOption,
     onDeleteOption,
   } = params
@@ -41,9 +42,10 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
   const [isCreateSubmitting, setIsCreateSubmitting] = useState(false)
   const isMultiple = params.multiple === true
   const selectedValues = getSelectedValues(params)
-  const selectedLabels = options
-    .filter((option) => selectedValues.includes(option.value))
-    .map((option) => option.label)
+  const selectedOptions = options.filter((option) =>
+    selectedValues.includes(option.value),
+  )
+  const selectedLabels = selectedOptions.map((option) => option.label)
   const canCreate = createLabel != null && onCreateOption != null
 
   const resetCreateState = () => {
@@ -174,11 +176,13 @@ export const useAppSelectFieldViewModel = <T extends string = string>(
     isOpen,
     isMultiple,
     isCreating,
+    appearance,
     createLabel: canCreate ? createLabel : undefined,
     createDraft,
     createError,
     isCreateSubmitting,
     selectedLabel: getSelectedLabel(selectedLabels),
+    selectedOptions,
     modalTitle: getModalTitle(title, label),
     modalPaddingBottom: Math.max(insets.bottom, 24),
     optionItems: options.map((option) => ({

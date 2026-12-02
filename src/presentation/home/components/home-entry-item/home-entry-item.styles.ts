@@ -29,6 +29,32 @@ export const homeEntryItemStyles = StyleSheet.create({
     color: colors.text.secondary,
     fontSize: 13,
   },
+  tagsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    marginTop: 2,
+  },
+  tagChip: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  tagChipText: {
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  tagChipOverflow: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    backgroundColor: colors.shapeSecondary,
+  },
+  tagChipOverflowText: {
+    color: colors.text.muted,
+    fontSize: 11,
+    fontWeight: '600',
+  },
   comment: {
     color: colors.text.muted,
     fontSize: 13,

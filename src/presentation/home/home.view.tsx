@@ -13,6 +13,8 @@ import { HomeErrorView } from '@/src/presentation/home/components/home-error/hom
 import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary/home-summary.view'
 import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry-item/home-entry-item.view'
+import { HomeMonthFade } from '@/src/presentation/home/components/home-month-fade/home-month-fade'
+import { HomeEntryKindFilterView } from '@/src/presentation/home/components/home-entry-kind-filter/home-entry-kind-filter.view'
 
 /**
  * Home View (§6.1) — UI only; state and actions come from the ViewModel via props.
@@ -20,6 +22,8 @@ import { HomeEntryItemView } from '@/src/presentation/home/components/home-entry
 export const HomeView: FC<HomeViewModel> = ({
   yearMonth,
   monthLabel,
+  isCurrentMonth,
+  kindFilter,
   summary,
   entries,
   isLoading,
@@ -27,11 +31,16 @@ export const HomeView: FC<HomeViewModel> = ({
   isTransactionSheetOpen,
   sheetTitle,
   transactionSheet,
+  emptyListMessage,
   onPressNewTransaction,
   onPressEntry,
   onCloseTransactionSheet,
   onPreviousMonth,
   onNextMonth,
+  onGoToCurrentMonth,
+  onFilterIncome,
+  onFilterExpense,
+  onClearKindFilter,
   monthSwipeGesture,
 }) => {
   if (isLoading && summary == null) {
@@ -49,43 +58,55 @@ export const HomeView: FC<HomeViewModel> = ({
     >
       <GestureDetector gesture={monthSwipeGesture}>
         <View style={homeStyles.content}>
-          <HomeSummaryView
-            monthLabel={monthLabel}
-            totalIncomeCents={summary?.totalIncomeCents ?? 0}
-            totalExpenseCents={summary?.totalExpenseCents ?? 0}
-            balanceCents={summary?.balanceCents ?? 0}
-            onPreviousMonth={onPreviousMonth}
-            onNextMonth={onNextMonth}
-          />
-
-          <View style={homeStyles.body}>
-            <FlatList
-              style={homeStyles.list}
-              contentContainerStyle={homeStyles.listContent}
-              data={entries}
-              keyExtractor={(item) => `${item.kind}-${item.id}`}
-              ListEmptyComponent={
-                <Text style={homeStyles.emptyText}>
-                  Nenhum lançamento neste mês.
-                </Text>
-              }
-              renderItem={({ item }) => (
-                <HomeEntryItemView
-                  entry={item}
-                  yearMonth={yearMonth}
-                  onPress={onPressEntry}
-                />
-              )}
+          <HomeMonthFade yearMonth={yearMonth}>
+            <HomeSummaryView
+              monthLabel={monthLabel}
+              isCurrentMonth={isCurrentMonth}
+              kindFilter={kindFilter}
+              totalIncomeCents={summary?.totalIncomeCents ?? 0}
+              totalExpenseCents={summary?.totalExpenseCents ?? 0}
+              balanceCents={summary?.balanceCents ?? 0}
+              onPreviousMonth={onPreviousMonth}
+              onNextMonth={onNextMonth}
+              onGoToCurrentMonth={onGoToCurrentMonth}
+              onFilterIncome={onFilterIncome}
+              onFilterExpense={onFilterExpense}
             />
 
-            <SafeAreaView edges={['bottom']} style={homeStyles.footer}>
-              <AppButton
-                title="Nova transação"
-                fullWidth
-                onPress={onPressNewTransaction}
+            <View style={homeStyles.body}>
+              <View style={homeStyles.filterBar}>
+                <HomeEntryKindFilterView
+                  kindFilter={kindFilter}
+                  onClearKindFilter={onClearKindFilter}
+                />
+              </View>
+
+              <FlatList
+                style={homeStyles.list}
+                contentContainerStyle={homeStyles.listContent}
+                data={entries}
+                keyExtractor={(item) => `${item.kind}-${item.id}`}
+                ListEmptyComponent={
+                  <Text style={homeStyles.emptyText}>{emptyListMessage}</Text>
+                }
+                renderItem={({ item }) => (
+                  <HomeEntryItemView
+                    entry={item}
+                    yearMonth={yearMonth}
+                    onPress={onPressEntry}
+                  />
+                )}
               />
-            </SafeAreaView>
-          </View>
+
+              <SafeAreaView edges={['bottom']} style={homeStyles.footer}>
+                <AppButton
+                  title="Nova transação"
+                  fullWidth
+                  onPress={onPressNewTransaction}
+                />
+              </SafeAreaView>
+            </View>
+          </HomeMonthFade>
         </View>
       </GestureDetector>
 

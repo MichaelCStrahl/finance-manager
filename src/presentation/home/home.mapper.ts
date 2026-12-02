@@ -3,11 +3,15 @@ import type {
   HomeExpenseEntry,
   HomeIncomeEntry,
 } from '@/src/presentation/home/home.types'
+import { resolveHomeExpenseTagNames } from '@/src/presentation/home/helpers/resolve-home-expense-tag-names'
 
 export const toHomeEntries = (
   incomes: Income[],
   expenses: Expense[],
+  tags: Tag[] = [],
 ): HomeEntry[] => {
+  const tagsById = new Map(tags.map((tag) => [tag.id, tag.name]))
+
   const incomeEntries: HomeIncomeEntry[] = incomes.map((income) => ({
     id: income.id,
     kind: 'income',
@@ -31,6 +35,7 @@ export const toHomeEntries = (
     categoryId: expense.categoryId,
     paymentMethodId: expense.paymentMethodId,
     tagIds: expense.tagIds,
+    tagNames: resolveHomeExpenseTagNames(expense.tagIds, tagsById),
   }))
 
   return [...incomeEntries, ...expenseEntries].sort((left, right) =>

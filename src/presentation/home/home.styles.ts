@@ -18,12 +18,17 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
+  filterBar: {
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    minHeight: 12,
+  },
   list: {
     flex: 1,
   },
   listContent: {
     paddingHorizontal: 24,
-    paddingTop: 20,
+    paddingTop: 12,
     paddingBottom: 24,
     gap: 12,
   },

@@ -68,6 +68,7 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
         label="Tags"
         title="Tags"
         placeholder="Opcional"
+        appearance="tag"
         options={tagOptions}
         value={tagIds}
         multiple

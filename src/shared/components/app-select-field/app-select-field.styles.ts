@@ -18,12 +18,40 @@ export const appSelectFieldStyles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 6,
     paddingHorizontal: 14,
+    paddingVertical: 10,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 12,
     backgroundColor: colors.shape,
     borderColor: colors.border,
+  },
+  selectedChips: {
+    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  tagChip: {
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  tagChipText: {
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  optionTagChip: {
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  createPreview: {
+    gap: 8,
+  },
+  createPreviewLabel: {
+    fontSize: 12,
+    color: colors.text.muted,
   },
   fieldError: {
     borderColor: colors.danger,

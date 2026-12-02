@@ -55,10 +55,19 @@ describe('toHomeEntries', () => {
     ])
   })
 
-  it('should map an expense to a home entry', () => {
+  it('should map an expense to a home entry with resolved tag names', () => {
     const expense = makeExpense()
+    const tags: Tag[] = [
+      {
+        id: 'tag-1',
+        name: 'Moradia',
+        isSystem: true,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+    ]
 
-    expect(toHomeEntries([], [expense])).toEqual([
+    expect(toHomeEntries([], [expense], tags)).toEqual([
       {
         id: 'expense-1',
         kind: 'expense',
@@ -71,8 +80,18 @@ describe('toHomeEntries', () => {
         categoryId: 'category-1',
         paymentMethodId: 'payment-method-1',
         tagIds: ['tag-1'],
+        tagNames: ['Moradia'],
       },
     ])
+  })
+
+  it('should map an expense with empty tag names when tags are not provided', () => {
+    const expense = makeExpense()
+
+    expect(toHomeEntries([], [expense])[0]).toMatchObject({
+      tagIds: ['tag-1'],
+      tagNames: [],
+    })
   })
 
   it('should omit timestamps that are not part of a home entry', () => {

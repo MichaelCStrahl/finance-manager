@@ -14,8 +14,10 @@ export const colors = {
   /** Green income / CTA (`--income`) */
   income: '#00875F',
   incomeDark: '#015F43',
+  incomeSoft: 'rgba(0, 135, 95, 0.16)',
   /** Red expenses (`--expense`) */
   expense: '#F75A68',
+  expenseSoft: 'rgba(247, 90, 104, 0.14)',
   /** Total highlight (`--total`) */
   total: '#015F43',
   /** Surfaces / cards / sheet (`--shape`) */
@@ -33,6 +35,22 @@ export const colors = {
   border: '#323238',
   danger: '#F75A68',
   focus: '#00875F',
+
+  /**
+   * Soft tag chip pairs for dark UI — readable without competing with amounts.
+   */
+  tag: {
+    moradia: { background: '#2A3142', text: '#A8B4D4' },
+    alimentacao: { background: '#3A3228', text: '#D4C09A' },
+    transporte: { background: '#24363A', text: '#8FC4C4' },
+    saude: { background: '#3A2830', text: '#D4A0AE' },
+    lazer: { background: '#322840', text: '#B8A0D4' },
+    educacao: { background: '#243840', text: '#8FB8D4' },
+    outros: { background: '#323238', text: '#C4C4CC' },
+    fallbackA: { background: '#2E3340', text: '#A8B0C4' },
+    fallbackB: { background: '#2E3A34', text: '#A0C4B0' },
+    fallbackC: { background: '#3A3034', text: '#C4A8B0' },
+  },
 } as const
 
 export type ThemeColors = typeof colors

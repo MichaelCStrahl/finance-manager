@@ -13,6 +13,7 @@ const fixedExpense: HomeEntry = {
   categoryId: 'c1',
   paymentMethodId: 'p1',
   tagIds: [],
+  tagNames: [],
 }
 
 const onceIncome: HomeEntry = {

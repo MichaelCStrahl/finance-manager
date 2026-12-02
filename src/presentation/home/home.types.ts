@@ -21,6 +21,7 @@ export type HomeExpenseEntry = HomeEntryBase & {
   categoryId: string
   paymentMethodId: string
   tagIds: string[]
+  tagNames: string[]
 }
 
 export type HomeEntry = HomeIncomeEntry | HomeExpenseEntry
