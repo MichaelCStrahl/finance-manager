@@ -9,6 +9,7 @@ import { ExpenseMapper } from '@/src/infra/database/drizzle/mappers/expense-mapp
 import type { ExpenseRow } from '@/src/infra/database/drizzle/mappers/expense-mapper'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
+import { syncExpenseTags } from '@/src/application/repositories/sync-expense-tags'
 import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
 
 export class DrizzleExpensesRepository implements ExpensesRepository {
@@ -25,25 +26,6 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
       row,
       expenseTags.map((expenseTag) => expenseTag.tagId),
     )
-  }
-
-  private async syncTags(expenseId: string, tagIds: string[]): Promise<void> {
-    const uniqueTagIds = [...new Set(tagIds)]
-    const current =
-      await this.expensesTagsRepository.findManyByExpenseId(expenseId)
-
-    const currentTagIds = current.map((expenseTag) => expenseTag.tagId)
-
-    const newItems = uniqueTagIds
-      .filter((tagId) => !currentTagIds.includes(tagId))
-      .map((tagId) => ({ expenseId, tagId }))
-
-    const removedItems = current.filter(
-      (expenseTag) => !uniqueTagIds.includes(expenseTag.tagId),
-    )
-
-    await this.expensesTagsRepository.createMany(newItems)
-    await this.expensesTagsRepository.deleteMany(removedItems)
   }
 
   async create(expense: CreateExpenseData): Promise<Expense> {
@@ -70,7 +52,7 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
       })
       .returning()
 
-    await this.syncTags(row.id, tagIds)
+    await syncExpenseTags(this.expensesTagsRepository, row.id, tagIds)
 
     return this.hydrate(row)
   }
@@ -110,7 +92,11 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
       .where(eq(expenses.id, id))
       .returning()
 
-    await this.syncTags(id, expense.tagIds ?? current.tagIds)
+    await syncExpenseTags(
+      this.expensesTagsRepository,
+      id,
+      expense.tagIds ?? current.tagIds,
+    )
 
     return this.hydrate(row)
   }

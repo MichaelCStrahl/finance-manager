@@ -2,6 +2,7 @@ import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
+import { syncExpenseTags } from '@/src/application/repositories/sync-expense-tags'
 
 export class InMemoryExpensesRepository implements ExpensesRepository {
   public items: Expense[] = []
@@ -16,25 +17,6 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
       ...expense,
       tagIds: expenseTags.map((expenseTag) => expenseTag.tagId),
     }
-  }
-
-  private async syncTags(expenseId: string, tagIds: string[]): Promise<void> {
-    const uniqueTagIds = [...new Set(tagIds)]
-    const current =
-      await this.expensesTagsRepository.findManyByExpenseId(expenseId)
-
-    const currentTagIds = current.map((expenseTag) => expenseTag.tagId)
-
-    const newItems = uniqueTagIds
-      .filter((tagId) => !currentTagIds.includes(tagId))
-      .map((tagId) => ({ expenseId, tagId }))
-
-    const removedItems = current.filter(
-      (expenseTag) => !uniqueTagIds.includes(expenseTag.tagId),
-    )
-
-    await this.expensesTagsRepository.createMany(newItems)
-    await this.expensesTagsRepository.deleteMany(removedItems)
   }
 
   async create(expense: CreateExpenseData): Promise<Expense> {
@@ -54,7 +36,7 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
 
     this.items.push(newExpense)
 
-    await this.syncTags(newExpense.id, tagIds)
+    await syncExpenseTags(this.expensesTagsRepository, newExpense.id, tagIds)
 
     return this.hydrate(newExpense)
   }
@@ -94,7 +76,11 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
 
     this.items[index] = updated
 
-    await this.syncTags(id, expense.tagIds ?? current.tagIds)
+    await syncExpenseTags(
+      this.expensesTagsRepository,
+      id,
+      expense.tagIds ?? current.tagIds,
+    )
 
     return this.hydrate(updated)
   }

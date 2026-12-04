@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 
 import { amountForMonth } from '@/src/domain/amount-for-month'
 import { buildInstallmentSchedule } from '@/src/domain/build-installment-schedule'
-import { getFixedInstallment } from '@/src/domain/get-fixed-installment'
 import { toOccurrenceAmountOverrides } from '@/src/domain/to-occurrence-amount-overrides'
 import { upsertOccurrenceAmountOverride } from '@/src/domain/upsert-occurrence-amount-override'
 import { formatInstallmentPreview } from '@/src/shared/utils/format-installment-preview'
+import { resolveFixedInstallmentUiState } from '@/src/shared/hooks/use-fixed-installment-fields/helpers/resolve-fixed-installment-ui-state'
 
 import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/use-fixed-installment-fields.types'
 
@@ -43,22 +43,14 @@ export const useFixedInstallmentFields = ({
   const [isCustomizingInstallments, setIsCustomizingInstallments] =
     useState(false)
 
-  const isFixed = recurrenceType === 'fixed'
-  const months = recurrenceMonths ?? 0
-  const canBuildSchedule = isFixed && months >= 2 && occurredOn.length >= 10
-
-  const activeInstallment = canBuildSchedule
-    ? getFixedInstallment(
-        {
-          occurredOn,
-          recurrenceType: 'fixed',
-          recurrenceMonths: months,
-        },
-        yearMonth,
-      )
-    : null
-
-  const showMonthAmount = isEditing && activeInstallment != null
+  const ui = resolveFixedInstallmentUiState({
+    recurrenceType,
+    recurrenceMonths,
+    occurredOn,
+    isEditing,
+    yearMonth,
+    isCustomizingInstallments,
+  })
 
   useEffect(() => {
     if (!isActive) {
@@ -69,27 +61,27 @@ export const useFixedInstallmentFields = ({
   }, [isActive, entryKey, yearMonth])
 
   useEffect(() => {
-    if (!isFixed) {
+    if (!ui.isFixed) {
       setIsCustomizingInstallments(false)
     }
-  }, [isFixed])
+  }, [ui.isFixed])
 
-  const installmentSchedule = canBuildSchedule
+  const installmentSchedule = ui.canBuildSchedule
     ? buildInstallmentSchedule({
         amountCents,
-        months,
+        months: ui.months,
         occurredOn,
         overrides: occurrenceAmountOverrides,
       })
     : []
 
-  const monthAmountCents = showMonthAmount
+  const monthAmountCents = ui.showMonthAmount
     ? amountForMonth(
         {
           amountCents,
           occurredOn,
           recurrenceType: 'fixed',
-          recurrenceMonths: months,
+          recurrenceMonths: ui.months,
           occurrenceAmountOverrides,
         },
         yearMonth,
@@ -103,7 +95,7 @@ export const useFixedInstallmentFields = ({
   }
 
   const onChangeMonthAmountCents = (cents: number) => {
-    if (!showMonthAmount || months < 2) {
+    if (!ui.showMonthAmount || ui.months < 2) {
       return
     }
 
@@ -113,14 +105,14 @@ export const useFixedInstallmentFields = ({
       amountCents: cents,
       baseAmountCents: amountCents,
       occurredOn,
-      recurrenceMonths: months,
+      recurrenceMonths: ui.months,
     })
 
     onChangeOccurrenceAmountOverrides(nextOverrides)
   }
 
   const onToggleCustomizeInstallments = () => {
-    if (isCustomizingInstallments) {
+    if (ui.isCustomizingInstallments) {
       onChangeOccurrenceAmountOverrides(null)
       setIsCustomizingInstallments(false)
       return
@@ -130,7 +122,7 @@ export const useFixedInstallmentFields = ({
   }
 
   const onChangeInstallmentAmount = (index: number, cents: number) => {
-    if (!canBuildSchedule) {
+    if (!ui.canBuildSchedule) {
       return
     }
 
@@ -139,7 +131,7 @@ export const useFixedInstallmentFields = ({
 
     const nextOverrides = toOccurrenceAmountOverrides({
       amountCents,
-      months,
+      months: ui.months,
       occurredOn,
       amounts: nextAmounts,
     })
@@ -147,31 +139,19 @@ export const useFixedInstallmentFields = ({
     onChangeOccurrenceAmountOverrides(nextOverrides)
   }
 
-  const showCustomize = isFixed && months >= 2
-
-  let monthAmountLabel: string | null = null
-
-  if (showMonthAmount && activeInstallment != null) {
-    monthAmountLabel = `Parcela deste mês (${activeInstallment.current}/${activeInstallment.total})`
-  }
-
-  const showBaseParcelAmount = isFixed && !showMonthAmount
-
   return {
-    showMainAmountField: !isFixed,
-    parcelAmountLabel: showBaseParcelAmount ? 'Valor da parcela' : null,
-    parcelAmountCents: showBaseParcelAmount ? amountCents : null,
-    monthAmountLabel,
+    showMainAmountField: ui.showMainAmountField,
+    parcelAmountLabel: ui.parcelAmountLabel,
+    parcelAmountCents: ui.showBaseParcelAmount ? amountCents : null,
+    monthAmountLabel: ui.monthAmountLabel,
     monthAmountCents,
     installmentPreview:
-      isFixed && months >= 2
+      ui.isFixed && ui.months >= 2
         ? formatInstallmentPreview(installmentSchedule)
         : null,
-    isCustomizingInstallments: isCustomizingInstallments && showCustomize,
-    showCustomizeInstallments: showCustomize,
-    customizeToggleLabel: isCustomizingInstallments
-      ? 'Usar parcelas iguais'
-      : 'Personalizar parcelas',
+    isCustomizingInstallments: ui.isCustomizingInstallments,
+    showCustomizeInstallments: ui.showCustomizeInstallments,
+    customizeToggleLabel: ui.customizeToggleLabel,
     installmentSchedule,
     onChangeParcelAmountCents,
     onChangeMonthAmountCents,
