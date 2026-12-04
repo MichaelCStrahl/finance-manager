@@ -5,34 +5,35 @@ export type TagChipColors = {
   textColor: string
 }
 
+/** Maps normalized pt-BR seed names to English theme tokens. */
 const PRESET_BY_NORMALIZED_NAME: Record<string, TagChipColors> = {
   moradia: {
-    backgroundColor: colors.tag.moradia.background,
-    textColor: colors.tag.moradia.text,
+    backgroundColor: colors.tag.housing.background,
+    textColor: colors.tag.housing.text,
   },
   alimentacao: {
-    backgroundColor: colors.tag.alimentacao.background,
-    textColor: colors.tag.alimentacao.text,
+    backgroundColor: colors.tag.food.background,
+    textColor: colors.tag.food.text,
   },
   transporte: {
-    backgroundColor: colors.tag.transporte.background,
-    textColor: colors.tag.transporte.text,
+    backgroundColor: colors.tag.transport.background,
+    textColor: colors.tag.transport.text,
   },
   saude: {
-    backgroundColor: colors.tag.saude.background,
-    textColor: colors.tag.saude.text,
+    backgroundColor: colors.tag.health.background,
+    textColor: colors.tag.health.text,
   },
   lazer: {
-    backgroundColor: colors.tag.lazer.background,
-    textColor: colors.tag.lazer.text,
+    backgroundColor: colors.tag.leisure.background,
+    textColor: colors.tag.leisure.text,
   },
   educacao: {
-    backgroundColor: colors.tag.educacao.background,
-    textColor: colors.tag.educacao.text,
+    backgroundColor: colors.tag.education.background,
+    textColor: colors.tag.education.text,
   },
   outros: {
-    backgroundColor: colors.tag.outros.background,
-    textColor: colors.tag.outros.text,
+    backgroundColor: colors.tag.other.background,
+    textColor: colors.tag.other.text,
   },
 }
 

@@ -8,7 +8,7 @@ import {
 } from '@/src/shared/components/app-select-field/app-select-field'
 import { AppInput } from '@/src/shared/components/app-input/app-input'
 import { AppMoneyInput } from '@/src/shared/components/app-money-input/app-money-input'
-import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
+import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/use-fixed-installment-fields.types'
 import { transactionRecurrenceFieldsStyles } from '@/src/shared/components/transaction-recurrence-fields/transaction-recurrence-fields.styles'
 import { colors } from '@/src/shared/theme/colors'
 

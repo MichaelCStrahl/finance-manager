@@ -35,18 +35,21 @@ export const colors = {
   border: '#323238',
   danger: '#F75A68',
   focus: '#00875F',
+  /** Modal / sheet dimming layer */
+  overlay: 'rgba(0, 0, 0, 0.55)',
 
   /**
    * Soft tag chip pairs for dark UI — readable without competing with amounts.
+   * Keys are English identifiers; seed label matching stays in getTagChipColors.
    */
   tag: {
-    moradia: { background: '#2A3142', text: '#A8B4D4' },
-    alimentacao: { background: '#3A3228', text: '#D4C09A' },
-    transporte: { background: '#24363A', text: '#8FC4C4' },
-    saude: { background: '#3A2830', text: '#D4A0AE' },
-    lazer: { background: '#322840', text: '#B8A0D4' },
-    educacao: { background: '#243840', text: '#8FB8D4' },
-    outros: { background: '#323238', text: '#C4C4CC' },
+    housing: { background: '#2A3142', text: '#A8B4D4' },
+    food: { background: '#3A3228', text: '#D4C09A' },
+    transport: { background: '#24363A', text: '#8FC4C4' },
+    health: { background: '#3A2830', text: '#D4A0AE' },
+    leisure: { background: '#322840', text: '#B8A0D4' },
+    education: { background: '#243840', text: '#8FB8D4' },
+    other: { background: '#323238', text: '#C4C4CC' },
     fallbackA: { background: '#2E3340', text: '#A8B0C4' },
     fallbackB: { background: '#2E3A34', text: '#A0C4B0' },
     fallbackC: { background: '#3A3034', text: '#C4A8B0' },

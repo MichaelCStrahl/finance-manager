@@ -7,7 +7,7 @@ import { AppButton } from '@/src/shared/components/app-button/app-button'
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
 
 import { homeStyles } from '@/src/presentation/home/home.styles'
-import type { HomeViewModel } from '@/src/presentation/home/useHome.viewModel'
+import type { HomeViewModel } from '@/src/presentation/home/use-home.viewModel'
 import { Transaction } from '@/src/presentation/transaction/transaction'
 import { HomeErrorView } from '@/src/presentation/home/components/home-error/home-error.view'
 import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'

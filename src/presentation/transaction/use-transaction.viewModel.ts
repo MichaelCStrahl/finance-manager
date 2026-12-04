@@ -7,8 +7,8 @@ import type {
 } from '@/src/presentation/transaction/transaction.types'
 
 import { getKindOptions } from '@/src/presentation/transaction/helpers/get-kind-options'
-import { useIncomeViewModel } from '@/src/presentation/transaction/income/useIncome.viewModel'
-import { useExpenseViewModel } from '@/src/presentation/transaction/expense/useExpense.viewModel'
+import { useIncomeViewModel } from '@/src/presentation/transaction/income/use-income.viewModel'
+import { useExpenseViewModel } from '@/src/presentation/transaction/expense/use-expense.viewModel'
 
 export type {
   TransactionViewModel,

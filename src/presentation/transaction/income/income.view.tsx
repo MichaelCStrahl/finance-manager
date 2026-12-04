@@ -1,6 +1,6 @@
 import { FC } from 'react'
 
-import type { IncomeViewModel } from '@/src/presentation/transaction/income/useIncome.viewModel'
+import type { IncomeViewModel } from '@/src/presentation/transaction/income/use-income.viewModel'
 
 import { TransactionFormLayout } from '@/src/shared/components/transaction-form-layout/transaction-form-layout'
 import { TransactionCommentField } from '@/src/shared/components/transaction-comment-field/transaction-comment-field'

@@ -154,7 +154,7 @@ export default function HomeRoute() {
 
 ```
 src/presentation/<feature>/
-  use<Feature>.viewModel.ts
+  use-<feature>.viewModel.ts
   <feature>.view.tsx
   <feature>.styles.ts          # se a tela tiver estilos próprios
   <feature>.types.ts           # tipos só da tela
@@ -164,7 +164,7 @@ src/presentation/<feature>/
       <name>.view.tsx
       <name>.styles.ts         # se o componente tiver estilos próprios
   <variant>/                   # se a tela tiver modos distintos (ex.: income/, expense/)
-    use<Variant>.viewModel.ts  # schema + mapper + View próprios
+    use-<variant>.viewModel.ts # schema + mapper + View próprios
 ```
 
 
@@ -172,18 +172,21 @@ src/presentation/<feature>/
 ### 5.2 Naming
 
 
-| Papel           | Arquivo                 | Export                             |
-| --------------- | ----------------------- | ---------------------------------- |
-| ViewModel       | `useHome.viewModel.ts`  | `useHomeViewModel`, `HomeViewModel` |
-| View            | `home.view.tsx`         | `HomeView`                         |
-| Styles    | `home.styles.ts`        | `homeStyles` / `homeSummaryStyles` |
-| Types     | `home.types.ts`         | `HomeEntry`, `HomeSummary`, …      |
-| Mapper UI | `home.mapper.ts`        | `toHomeEntries`, …                 |
-| Subview   | `home-summary/home-summary.view.tsx` | `HomeSummaryView`           |
+| Papel           | Arquivo                          | Export                             |
+| --------------- | -------------------------------- | ---------------------------------- |
+| ViewModel       | `use-home.viewModel.ts`          | `useHomeViewModel`, `HomeViewModel` |
+| View            | `home.view.tsx`                  | `HomeView`                         |
+| Styles          | `home.styles.ts`                 | `homeStyles` / `homeSummaryStyles` |
+| Types           | `home.types.ts`                  | `HomeEntry`, `HomeSummary`, …      |
+| Mapper UI       | `home.mapper.ts`                 | `toHomeEntries`, …                 |
+| Subview         | `home-summary/home-summary.view.tsx` | `HomeSummaryView`              |
+| Hook (feature)  | `use-expense-lookups.ts`         | `useExpenseLookups`                |
 
 
-- Pastas e arquivos multi-palavra: **kebab-case**.
-- Sufixos obrigatórios: `.view.tsx`, `.viewModel.ts`, `.styles.ts`, `.types.ts`, `.mapper.ts`.
+- Pastas e **nomes de arquivo** multi-palavra: sempre **kebab-case** (`use-home.viewModel.ts`, `use-fixed-installment-fields.ts`).
+- **Exports** (funções/tipos) continuam em camelCase / PascalCase (`useHomeViewModel`, `HomeView`).
+- Sufixos obrigatórios quando aplicável: `.view.tsx`, `.viewModel.ts`, `.styles.ts`, `.types.ts`, `.mapper.ts`.
+- ❌ Evitar camelCase no nome do arquivo (`useHome.viewModel.ts`, `useTransactionPersistActions.ts`).
 
 
 
@@ -238,11 +241,11 @@ export const useHomeViewModel = (): HomeViewModel => {
 
 ```
 src/shared/components/<kebab-name>/
-  <kebab-name>.tsx             # API pública: composition root (VM → View), se houver VM
-  <kebab-name>.view.tsx        # View (props only) — se houver ViewModel
-  use<Name>.viewModel.ts       # estado de interação local — se necessário
-  <kebab-name>.types.ts        # se o contrato for grande
-  helpers/<name>.ts            # lógica pura local — um helper por arquivo (+ spec)
+  <kebab-name>.tsx                      # API pública: composition root (VM → View), se houver VM
+  <kebab-name>.view.tsx                 # View (props only) — se houver ViewModel
+  use-<kebab-name>.viewModel.ts         # estado de interação local — se necessário
+  <kebab-name>.types.ts                 # se o contrato for grande
+  helpers/<name>.ts                     # lógica pura local — um helper por arquivo (+ spec)
   <kebab-name>.styles.ts
 ```
 
@@ -258,10 +261,10 @@ src/shared/components/<kebab-name>/
 ### Hooks
 
 ```
-src/shared/hooks/<kebab-name>/
-  use<Name>.ts                 # hook (estado + handlers, sem JSX)
-  <kebab-name>.types.ts        # se o contrato for grande
-  helpers/<name>.ts            # lógica pura local — um helper por arquivo (+ spec)
+src/shared/hooks/<kebab-name>/   # ex.: use-fixed-installment-fields
+  <kebab-name>.ts                # hook (mesmo nome da pasta; estado + handlers, sem JSX)
+  <kebab-name>.types.ts          # se o contrato for grande
+  helpers/<name>.ts              # lógica pura local — um helper por arquivo (+ spec)
 ```
 
 - Usado quando **2+** features compartilham a mesma ligação de formulário/estado, sem ser um widget visual.
@@ -437,7 +440,7 @@ ViewModels **não** usam `dependencies.db` nem `dependencies.repositories` no fl
 ## 13. Checklist antes de entregar código
 
 - [ ] Código está fácil de entender (ramos claros; sem ternário aninhado)
-- [ ] Arquivo tem uma responsabilidade clara; sufixo de naming correto
+- [ ] Arquivo tem uma responsabilidade clara; nome em kebab-case e sufixo de naming correto
 - [ ] ViewModel sem factory/mapper/helper puro (estão no mapper da feature ou em `shared/utils`)
 - [ ] ViewModel da feature sem estado de widget (focus/contagem ficam no VM do componente shared)
 - [ ] Nada de barrel novo em presentation/shared/application

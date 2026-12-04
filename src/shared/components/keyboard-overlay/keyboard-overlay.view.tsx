@@ -2,7 +2,7 @@ import { FC, type ReactNode } from 'react'
 import Reanimated from 'react-native-reanimated'
 
 import { keyboardOverlayStyles } from '@/src/shared/components/keyboard-overlay/keyboard-overlay.styles'
-import type { KeyboardOverlayViewModel } from '@/src/shared/components/keyboard-overlay/useKeyboardOverlay.viewModel'
+import type { KeyboardOverlayViewModel } from '@/src/shared/components/keyboard-overlay/use-keyboard-overlay.viewModel'
 
 type KeyboardOverlayViewProps = KeyboardOverlayViewModel & {
   children: ReactNode

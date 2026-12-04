@@ -5,6 +5,7 @@ import { useDependencies } from '@/src/infra/dependencies'
 
 import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 import type { ExpenseFormValues } from '@/src/presentation/transaction/expense/expense.schema'
+import type { ExpenseLookupsViewModel } from '@/src/presentation/transaction/expense/expense.types'
 import { runLookupAction } from '@/src/presentation/transaction/expense/helpers/run-lookup-action'
 import { toExpenseLookupOptions } from '@/src/presentation/transaction/expense/helpers/to-expense-lookup-options'
 
@@ -13,19 +14,7 @@ type UseExpenseLookupsParams = {
   form: UseFormReturn<ExpenseFormValues>
 }
 
-export type ExpenseLookupsViewModel = {
-  categoryOptions: AppSelectOption[]
-  paymentMethodOptions: AppSelectOption[]
-  tagOptions: AppSelectOption[]
-  lookupError?: string
-  onChangeCategoryId: (value: string) => void
-  onChangePaymentMethodId: (value: string) => void
-  onChangeTagIds: (value: string[]) => void
-  onCreateCategory: (name: string) => Promise<string>
-  onCreateTag: (name: string) => Promise<string>
-  onDeleteCategory: (id: string) => Promise<void>
-  onDeleteTag: (id: string) => Promise<void>
-}
+export type { ExpenseLookupsViewModel }
 
 export const useExpenseLookups = ({
   isActive,
@@ -115,7 +104,7 @@ export const useExpenseLookups = ({
   const onCreateTag = async (name: string) => {
     const { tag } = await runLookupAction(
       () => useCases.createTag.execute({ name }),
-      'Não foi possível criar a tag.',
+      'Não foi possível criar a etiqueta.',
     )
     reloadLookups()
     return tag.id
@@ -136,7 +125,7 @@ export const useExpenseLookups = ({
   const onDeleteTag = async (id: string) => {
     await runLookupAction(
       () => useCases.deleteTag.execute({ id }),
-      'Não foi possível excluir a tag.',
+      'Não foi possível excluir a etiqueta.',
     )
     reloadLookups()
 

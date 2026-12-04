@@ -6,6 +6,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 
 import { colors } from '@/src/shared/theme/colors'
+import { rootLayoutStyles } from '@/src/app/root-layout.styles'
 
 import {
   createDependencies,
@@ -51,33 +52,19 @@ export default function RootLayout() {
 
   if (error) {
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          padding: 24,
-          backgroundColor: colors.bg,
-        }}
-      >
+      <View style={rootLayoutStyles.errorScreen}>
         <StatusBar style="light" />
-        <Text style={{ color: colors.text.primary }}>
+        <Text style={rootLayoutStyles.errorTitle}>
           Falha ao iniciar o banco de dados.
         </Text>
-        <Text style={{ color: colors.text.secondary }}>{error.message}</Text>
+        <Text style={rootLayoutStyles.errorMessage}>{error.message}</Text>
       </View>
     )
   }
 
   if (!dependencies) {
     return (
-      <View
-        style={{
-          flex: 1,
-          justifyContent: 'center',
-          alignItems: 'center',
-          backgroundColor: colors.header,
-        }}
-      >
+      <View style={rootLayoutStyles.loadingScreen}>
         <StatusBar style="light" />
         <ActivityIndicator color={colors.income} />
       </View>
@@ -85,15 +72,13 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView
-      style={{ flex: 1, backgroundColor: colors.header }}
-    >
+    <GestureHandlerRootView style={rootLayoutStyles.root}>
       <StatusBar style="light" />
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
         <DependenciesProvider value={dependencies}>
           <Stack
             screenOptions={{
-              contentStyle: { backgroundColor: colors.bg },
+              contentStyle: rootLayoutStyles.stackContent,
             }}
           />
         </DependenciesProvider>

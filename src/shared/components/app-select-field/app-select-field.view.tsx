@@ -16,7 +16,7 @@ import { AppInput } from '@/src/shared/components/app-input/app-input'
 import { KeyboardOverlay } from '@/src/shared/components/keyboard-overlay/keyboard-overlay'
 
 import { appSelectFieldStyles } from '@/src/shared/components/app-select-field/app-select-field.styles'
-import type { AppSelectFieldViewModel } from '@/src/shared/components/app-select-field/useAppSelectField.viewModel'
+import type { AppSelectFieldViewModel } from '@/src/shared/components/app-select-field/use-app-select-field.viewModel'
 
 export function AppSelectFieldView<T extends string>({
   label,

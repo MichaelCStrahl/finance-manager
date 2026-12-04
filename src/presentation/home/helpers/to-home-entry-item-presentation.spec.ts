@@ -63,7 +63,7 @@ describe('toHomeEntryItemPresentation', () => {
     ])
     expect(presentation.tagOverflowCount).toBe(1)
     expect(presentation.accessibilityLabel).toContain(
-      'Tags: Alimentação, Casa, Mensal, Extra',
+      'Etiquetas: Alimentação, Casa, Mensal, Extra',
     )
   })
 })

@@ -21,9 +21,9 @@ import {
   type IncomeFormValues,
 } from '@/src/presentation/transaction/income/income.schema'
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
-import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
-import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
-import { useTransactionPersistActions } from '@/src/presentation/transaction/useTransactionPersistActions'
+import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/use-transaction-form-fields'
+import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/use-fixed-installment-fields'
+import { useTransactionPersistActions } from '@/src/presentation/transaction/use-transaction-persist-actions'
 
 export type { IncomeViewModel } from '@/src/presentation/transaction/income/income.types'
 

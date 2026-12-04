@@ -12,7 +12,7 @@ describe('toExpenseSubmitErrorMessage', () => {
       toExpenseSubmitErrorMessage(
         new Error('One or more tags were not found.'),
       ),
-    ).toBe('Uma ou mais tags selecionadas não foram encontradas.')
+    ).toBe('Uma ou mais etiquetas selecionadas não foram encontradas.')
     expect(toExpenseSubmitErrorMessage(new Error('Expense not found.'))).toBe(
       'Esta despesa não foi encontrada.',
     )

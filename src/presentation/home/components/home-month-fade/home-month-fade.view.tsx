@@ -1,7 +1,7 @@
 import { FC, type ReactNode } from 'react'
 import { Animated, View } from 'react-native'
 
-import type { HomeMonthFadeViewModel } from '@/src/presentation/home/components/home-month-fade/useHomeMonthFade.viewModel'
+import type { HomeMonthFadeViewModel } from '@/src/presentation/home/components/home-month-fade/use-home-month-fade.viewModel'
 import { homeMonthFadeStyles } from '@/src/presentation/home/components/home-month-fade/home-month-fade.styles'
 
 type HomeMonthFadeViewProps = HomeMonthFadeViewModel & {

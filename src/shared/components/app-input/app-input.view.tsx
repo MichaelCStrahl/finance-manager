@@ -4,7 +4,7 @@ import { Text, TextInput, View } from 'react-native'
 import { colors } from '@/src/shared/theme/colors'
 
 import { appInputStyles } from '@/src/shared/components/app-input/app-input.styles'
-import type { AppInputViewModel } from '@/src/shared/components/app-input/useAppInput.viewModel'
+import type { AppInputViewModel } from '@/src/shared/components/app-input/use-app-input.viewModel'
 
 export const AppInputView: FC<AppInputViewModel> = ({
   label,

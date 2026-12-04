@@ -51,7 +51,7 @@ export function toHomeEntryItemPresentation(
   let accessibilityLabel = `${entry.name}. ${meta}`
 
   if (entry.kind === 'expense' && entry.tagNames.length > 0) {
-    accessibilityLabel = `${accessibilityLabel}. Tags: ${entry.tagNames.join(', ')}`
+    accessibilityLabel = `${accessibilityLabel}. Etiquetas: ${entry.tagNames.join(', ')}`
   }
 
   if (comment) {

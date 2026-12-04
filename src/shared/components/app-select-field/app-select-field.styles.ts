@@ -73,7 +73,7 @@ export const appSelectFieldStyles = StyleSheet.create({
   },
   modalBackdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: colors.overlay,
   },
   modalOverlay: {
     justifyContent: 'flex-end',

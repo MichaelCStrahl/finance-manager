@@ -1,7 +1,7 @@
 import { Text, TouchableOpacity, View } from 'react-native'
 
 import { appSegmentedControlStyles } from '@/src/shared/components/app-segmented-control/app-segmented-control.styles'
-import type { AppSegmentedControlViewModel } from '@/src/shared/components/app-segmented-control/useAppSegmentedControl.viewModel'
+import type { AppSegmentedControlViewModel } from '@/src/shared/components/app-segmented-control/use-app-segmented-control.viewModel'
 
 export function AppSegmentedControlView<T extends string>({
   items,

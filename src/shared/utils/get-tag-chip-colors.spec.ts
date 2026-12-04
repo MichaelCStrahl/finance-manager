@@ -4,12 +4,12 @@ import { colors } from '@/src/shared/theme/colors'
 describe('getTagChipColors', () => {
   it('returns the preset palette for system tag names', () => {
     expect(getTagChipColors('Moradia')).toEqual({
-      backgroundColor: colors.tag.moradia.background,
-      textColor: colors.tag.moradia.text,
+      backgroundColor: colors.tag.housing.background,
+      textColor: colors.tag.housing.text,
     })
     expect(getTagChipColors('Alimentação')).toEqual({
-      backgroundColor: colors.tag.alimentacao.background,
-      textColor: colors.tag.alimentacao.text,
+      backgroundColor: colors.tag.food.background,
+      textColor: colors.tag.food.text,
     })
   })
 

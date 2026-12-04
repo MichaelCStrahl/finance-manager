@@ -14,7 +14,7 @@ describe('toLookupActionErrorMessage', () => {
         new Error('Tag name already exists.'),
         'fallback',
       ),
-    ).toBe('Já existe uma tag com esse nome.')
+    ).toBe('Já existe uma etiqueta com esse nome.')
   })
 
   it('should return the fallback for unknown errors', () => {

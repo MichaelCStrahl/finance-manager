@@ -1,6 +1,6 @@
 import { FC } from 'react'
 
-import type { ExpenseViewModel } from '@/src/presentation/transaction/expense/useExpense.viewModel'
+import type { ExpenseViewModel } from '@/src/presentation/transaction/expense/use-expense.viewModel'
 import { ExpenseFieldsView } from '@/src/presentation/transaction/expense/components/expense-fields/expense-fields.view'
 
 import { TransactionFormLayout } from '@/src/shared/components/transaction-form-layout/transaction-form-layout'

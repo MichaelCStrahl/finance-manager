@@ -3,7 +3,7 @@ import { FC, type ReactNode } from 'react'
 import {
   useHomeMonthFadeViewModel,
   type HomeMonthFadeViewModelParams,
-} from '@/src/presentation/home/components/home-month-fade/useHomeMonthFade.viewModel'
+} from '@/src/presentation/home/components/home-month-fade/use-home-month-fade.viewModel'
 import { HomeMonthFadeView } from '@/src/presentation/home/components/home-month-fade/home-month-fade.view'
 
 export type HomeMonthFadeProps = HomeMonthFadeViewModelParams & {

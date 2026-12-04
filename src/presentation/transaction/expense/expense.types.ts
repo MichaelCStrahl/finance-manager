@@ -1,5 +1,5 @@
 import type { TransactionFormFieldsViewModel } from '@/src/shared/hooks/use-transaction-form-fields/use-transaction-form-fields.types'
-import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
+import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/use-fixed-installment-fields.types'
 
 import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 
@@ -23,6 +23,20 @@ export type ExpenseViewModelParams = {
   entry: ExpenseFormEntry | null
   onSaved: () => void
   onDeleted: () => void
+}
+
+export type ExpenseLookupsViewModel = {
+  categoryOptions: AppSelectOption[]
+  paymentMethodOptions: AppSelectOption[]
+  tagOptions: AppSelectOption[]
+  lookupError?: string
+  onChangeCategoryId: (value: string) => void
+  onChangePaymentMethodId: (value: string) => void
+  onChangeTagIds: (value: string[]) => void
+  onCreateCategory: (name: string) => Promise<string>
+  onCreateTag: (name: string) => Promise<string>
+  onDeleteCategory: (id: string) => Promise<void>
+  onDeleteTag: (id: string) => Promise<void>
 }
 
 export type ExpenseViewModel = TransactionFormFieldsViewModel & {

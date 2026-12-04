@@ -9,7 +9,7 @@ import { AppInput } from '@/src/shared/components/app-input/app-input'
 import { AppButton } from '@/src/shared/components/app-button/app-button'
 
 import { appDateInputStyles } from '@/src/shared/components/app-date-input/app-date-input.styles'
-import type { AppDateInputViewModel } from '@/src/shared/components/app-date-input/useAppDateInput.viewModel'
+import type { AppDateInputViewModel } from '@/src/shared/components/app-date-input/use-app-date-input.viewModel'
 
 export const AppDateInputView: FC<AppDateInputViewModel> = ({
   label,

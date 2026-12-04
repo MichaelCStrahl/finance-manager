@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller'
 
 import { keyboardContainerStyles } from '@/src/shared/components/keyboard-container/keyboard-container.styles'
-import type { KeyboardContainerViewModel } from '@/src/shared/components/keyboard-container/useKeyboardContainer.viewModel'
+import type { KeyboardContainerViewModel } from '@/src/shared/components/keyboard-container/use-keyboard-container.viewModel'
 
 type KeyboardContainerViewProps = KeyboardContainerViewModel & {
   children: ReactNode

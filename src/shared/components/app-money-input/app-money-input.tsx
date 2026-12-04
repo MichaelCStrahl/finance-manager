@@ -3,7 +3,7 @@ import { FC } from 'react'
 import {
   useAppMoneyInputViewModel,
   type AppMoneyInputViewModelParams,
-} from '@/src/shared/components/app-money-input/useAppMoneyInput.viewModel'
+} from '@/src/shared/components/app-money-input/use-app-money-input.viewModel'
 import { AppMoneyInputView } from '@/src/shared/components/app-money-input/app-money-input.view'
 
 export type AppMoneyInputProps = AppMoneyInputViewModelParams

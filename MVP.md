@@ -386,7 +386,7 @@ Exemplo de pasta por tela (1 responsabilidade por arquivo):
 
 ```
 src/presentation/home/           # feature/tela
-  useHome.viewModel.ts
+  use-home.viewModel.ts
   home.view.tsx
   home.styles.ts
   home.types.ts
@@ -400,7 +400,7 @@ src/presentation/home/           # feature/tela
     home-error/
 
 src/presentation/transaction/    # sheet criar/editar/excluir
-  useTransaction.viewModel.ts
+  use-transaction.viewModel.ts
   transaction.view.tsx
   income/
   expense/

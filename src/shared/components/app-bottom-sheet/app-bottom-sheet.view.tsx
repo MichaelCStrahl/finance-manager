@@ -4,7 +4,7 @@ import { FC } from 'react'
 import { KeyboardOverlay } from '@/src/shared/components/keyboard-overlay/keyboard-overlay'
 
 import { appBottomSheetStyles } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet.styles'
-import type { AppBottomSheetViewModel } from '@/src/shared/components/app-bottom-sheet/useAppBottomSheet.viewModel'
+import type { AppBottomSheetViewModel } from '@/src/shared/components/app-bottom-sheet/use-app-bottom-sheet.viewModel'
 
 export const AppBottomSheetView: FC<AppBottomSheetViewModel> = ({
   visible,

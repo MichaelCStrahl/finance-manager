@@ -9,7 +9,7 @@ export function toExpenseSubmitErrorMessage(error: unknown): string {
     case 'Payment method not found.':
       return 'A forma de pagamento selecionada não foi encontrada.'
     case 'One or more tags were not found.':
-      return 'Uma ou mais tags selecionadas não foram encontradas.'
+      return 'Uma ou mais etiquetas selecionadas não foram encontradas.'
     case 'Expense not found.':
       return 'Esta despesa não foi encontrada.'
     default:

@@ -3,7 +3,7 @@ import { FC } from 'react'
 import {
   useAppInputViewModel,
   type AppInputViewModelParams,
-} from '@/src/shared/components/app-input/useAppInput.viewModel'
+} from '@/src/shared/components/app-input/use-app-input.viewModel'
 import { AppInputView } from '@/src/shared/components/app-input/app-input.view'
 
 export type AppInputProps = AppInputViewModelParams

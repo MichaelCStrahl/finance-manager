@@ -64,15 +64,15 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
       />
 
       <AppSelectField
-        label="Tags"
-        title="Tags"
+        label="Etiquetas"
+        title="Etiquetas"
         placeholder="Opcional"
         appearance="tag"
         options={tagOptions}
         value={tagIds}
         multiple
         onChange={onChangeTagIds}
-        createLabel="Criar tag"
+        createLabel="Criar etiqueta"
         onCreateOption={onCreateTag}
         onDeleteOption={onDeleteTag}
       />

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { usePanGesture, type PanGesture } from 'react-native-gesture-handler'
+import { usePanGesture } from 'react-native-gesture-handler'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
 import { formatYearMonthLabel } from '@/src/shared/utils/format-year-month-label'
@@ -8,9 +8,12 @@ import { shiftYearMonth } from '@/src/shared/utils/shift-year-month'
 
 import { useDependencies } from '@/src/infra/dependencies'
 
-import type { TransactionViewModelParams } from '@/src/presentation/transaction/transaction.types'
 import { toHomeEntries } from '@/src/presentation/home/home.mapper'
-import type { HomeEntry, HomeSummary } from '@/src/presentation/home/home.types'
+import type {
+  HomeEntry,
+  HomeSummary,
+  HomeViewModel,
+} from '@/src/presentation/home/home.types'
 import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-transaction-sheet-title'
 import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
 import { getMonthSwipeDirection } from '@/src/presentation/home/helpers/get-month-swipe-direction'
@@ -19,35 +22,13 @@ import {
   type HomeEntryKindFilter,
 } from '@/src/presentation/home/helpers/filter-home-entries-by-kind'
 import { getHomeEmptyListMessage } from '@/src/presentation/home/helpers/get-home-empty-list-message'
+import type { TransactionViewModelParams } from '@/src/presentation/transaction/transaction.types'
+
+export type { HomeViewModel } from '@/src/presentation/home/home.types'
 
 // Horizontal drags are recognized only while they stay inside this X range; vertical drags beyond it cancel the swipe.
 const MONTH_SWIPE_ACTIVE_RANGE_X_PX: [number, number] = [-16, 16]
 const MONTH_SWIPE_FAIL_RANGE_Y_PX: [number, number] = [-16, 16]
-
-export type HomeViewModel = {
-  yearMonth: string
-  monthLabel: string
-  isCurrentMonth: boolean
-  kindFilter: HomeEntryKindFilter
-  summary: HomeSummary | null
-  entries: HomeEntry[]
-  isLoading: boolean
-  error: Error | null
-  isTransactionSheetOpen: boolean
-  sheetTitle: string
-  transactionSheet: TransactionViewModelParams
-  emptyListMessage: string
-  onPressNewTransaction: () => void
-  onPressEntry: (entry: HomeEntry) => void
-  onCloseTransactionSheet: () => void
-  onPreviousMonth: () => void
-  onNextMonth: () => void
-  onGoToCurrentMonth: () => void
-  onFilterIncome: () => void
-  onFilterExpense: () => void
-  onClearKindFilter: () => void
-  monthSwipeGesture: PanGesture
-}
 
 /**
  * Home ViewModel (§6.1):

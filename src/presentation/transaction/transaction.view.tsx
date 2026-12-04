@@ -2,7 +2,7 @@ import { FC } from 'react'
 import { View } from 'react-native'
 
 import { transactionStyles } from '@/src/presentation/transaction/transaction.styles'
-import type { TransactionViewModel } from '@/src/presentation/transaction/useTransaction.viewModel'
+import type { TransactionViewModel } from '@/src/presentation/transaction/use-transaction.viewModel'
 
 import { IncomeView } from '@/src/presentation/transaction/income/income.view'
 import { ExpenseView } from '@/src/presentation/transaction/expense/expense.view'

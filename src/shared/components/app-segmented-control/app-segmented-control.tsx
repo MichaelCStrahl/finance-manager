@@ -2,9 +2,9 @@ import { AppSegmentedControlView } from '@/src/shared/components/app-segmented-c
 import {
   useAppSegmentedControlViewModel,
   type AppSegmentedControlViewModelParams,
-} from '@/src/shared/components/app-segmented-control/useAppSegmentedControl.viewModel'
+} from '@/src/shared/components/app-segmented-control/use-app-segmented-control.viewModel'
 
-export type { AppSegmentedOption } from '@/src/shared/components/app-segmented-control/useAppSegmentedControl.viewModel'
+export type { AppSegmentedOption } from '@/src/shared/components/app-segmented-control/use-app-segmented-control.viewModel'
 export type AppSegmentedControlProps<T extends string> =
   AppSegmentedControlViewModelParams<T>
 

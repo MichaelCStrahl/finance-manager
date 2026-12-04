@@ -22,11 +22,11 @@ import {
   type ExpenseFormValues,
 } from '@/src/presentation/transaction/expense/expense.schema'
 import { toExpenseSubmitErrorMessage } from '@/src/presentation/transaction/expense/helpers/to-expense-submit-error-message'
-import { useExpenseLookups } from '@/src/presentation/transaction/expense/useExpenseLookups'
+import { useExpenseLookups } from '@/src/presentation/transaction/expense/use-expense-lookups'
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
-import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
-import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
-import { useTransactionPersistActions } from '@/src/presentation/transaction/useTransactionPersistActions'
+import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/use-transaction-form-fields'
+import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/use-fixed-installment-fields'
+import { useTransactionPersistActions } from '@/src/presentation/transaction/use-transaction-persist-actions'
 
 export type { ExpenseViewModel } from '@/src/presentation/transaction/expense/expense.types'
 

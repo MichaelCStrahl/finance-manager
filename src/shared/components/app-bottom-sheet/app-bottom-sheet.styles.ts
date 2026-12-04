@@ -10,7 +10,7 @@ export const appBottomSheetStyles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   backdropDim: {
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+    backgroundColor: colors.overlay,
   },
   sheet: {
     width: '100%',

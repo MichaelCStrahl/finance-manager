@@ -3,7 +3,7 @@ import { FC } from 'react'
 import {
   useTransactionViewModel,
   type TransactionViewModelParams,
-} from '@/src/presentation/transaction/useTransaction.viewModel'
+} from '@/src/presentation/transaction/use-transaction.viewModel'
 import { TransactionView } from '@/src/presentation/transaction/transaction.view'
 
 export type TransactionProps = TransactionViewModelParams
