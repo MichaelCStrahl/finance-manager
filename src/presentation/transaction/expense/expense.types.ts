@@ -26,10 +26,10 @@ export type ExpenseViewModelParams = {
 }
 
 export type ExpenseViewModel = TransactionFormFieldsViewModel & {
-  categoryId: string
+  categoryId: string | null
   categoryError?: string
   categoryOptions: AppSelectOption[]
-  paymentMethodId: string
+  paymentMethodId: string | null
   paymentMethodError?: string
   paymentMethodOptions: AppSelectOption[]
   tagIds: string[]

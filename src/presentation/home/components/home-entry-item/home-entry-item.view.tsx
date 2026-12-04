@@ -1,13 +1,8 @@
 import { FC } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
-import { amountForMonth } from '@/src/domain/amount-for-month'
-import { formatCents } from '@/src/shared/utils/format-cents'
-
 import type { HomeEntry } from '@/src/presentation/home/home.types'
-import { formatHomeEntryMeta } from '@/src/presentation/home/helpers/format-home-entry-meta'
-import { getTagChipColors } from '@/src/shared/utils/get-tag-chip-colors'
-import { toVisibleHomeTagNames } from '@/src/presentation/home/helpers/to-visible-home-tag-names'
+import { toHomeEntryItemPresentation } from '@/src/presentation/home/helpers/to-home-entry-item-presentation'
 
 import { homeEntryItemStyles } from '@/src/presentation/home/components/home-entry-item/home-entry-item.styles'
 
@@ -22,30 +17,12 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
   yearMonth,
   onPress,
 }) => {
-  const isIncome = entry.kind === 'income'
-  const monthAmountCents = amountForMonth(entry, yearMonth)
-  const amountLabel = `${isIncome ? '+ ' : '- '}${formatCents(monthAmountCents)}`
-  const comment = entry.comment?.trim()
-  const meta = formatHomeEntryMeta(entry, yearMonth)
-  const visibleTags =
-    entry.kind === 'expense'
-      ? toVisibleHomeTagNames(entry.tagNames)
-      : { names: [], overflowCount: 0 }
-
-  let accessibilityLabel = `${entry.name}. ${meta}`
-
-  if (entry.kind === 'expense' && entry.tagNames.length > 0) {
-    accessibilityLabel = `${accessibilityLabel}. Tags: ${entry.tagNames.join(', ')}`
-  }
-
-  if (comment) {
-    accessibilityLabel = `${accessibilityLabel}. ${comment}`
-  }
+  const presentation = toHomeEntryItemPresentation(entry, yearMonth)
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={presentation.accessibilityLabel}
       onPress={() => onPress(entry)}
       style={({ pressed }) => [
         homeEntryItemStyles.container,
@@ -53,47 +30,43 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
       ]}
     >
       <View style={homeEntryItemStyles.info}>
-        <Text style={homeEntryItemStyles.name}>{entry.name}</Text>
-        <Text style={homeEntryItemStyles.meta}>{meta}</Text>
+        <Text style={homeEntryItemStyles.name}>{presentation.name}</Text>
+        <Text style={homeEntryItemStyles.meta}>{presentation.meta}</Text>
 
-        {visibleTags.names.length > 0 && (
+        {presentation.tagChips.length > 0 && (
           <View style={homeEntryItemStyles.tagsRow}>
-            {visibleTags.names.map((tagName) => {
-              const chipColors = getTagChipColors(tagName)
-
-              return (
-                <View
-                  key={tagName}
+            {presentation.tagChips.map((tagChip) => (
+              <View
+                key={tagChip.name}
+                style={[
+                  homeEntryItemStyles.tagChip,
+                  { backgroundColor: tagChip.backgroundColor },
+                ]}
+              >
+                <Text
                   style={[
-                    homeEntryItemStyles.tagChip,
-                    { backgroundColor: chipColors.backgroundColor },
+                    homeEntryItemStyles.tagChipText,
+                    { color: tagChip.textColor },
                   ]}
                 >
-                  <Text
-                    style={[
-                      homeEntryItemStyles.tagChipText,
-                      { color: chipColors.textColor },
-                    ]}
-                  >
-                    {tagName}
-                  </Text>
-                </View>
-              )
-            })}
+                  {tagChip.name}
+                </Text>
+              </View>
+            ))}
 
-            {visibleTags.overflowCount > 0 && (
+            {presentation.tagOverflowCount > 0 && (
               <View style={homeEntryItemStyles.tagChipOverflow}>
                 <Text style={homeEntryItemStyles.tagChipOverflowText}>
-                  +{visibleTags.overflowCount}
+                  +{presentation.tagOverflowCount}
                 </Text>
               </View>
             )}
           </View>
         )}
 
-        {!!comment && (
+        {presentation.comment != null && (
           <Text style={homeEntryItemStyles.comment} numberOfLines={2}>
-            {comment}
+            {presentation.comment}
           </Text>
         )}
       </View>
@@ -101,12 +74,12 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
       <Text
         style={[
           homeEntryItemStyles.amount,
-          isIncome
+          presentation.isIncome
             ? homeEntryItemStyles.amountIncome
             : homeEntryItemStyles.amountExpense,
         ]}
       >
-        {amountLabel}
+        {presentation.amountLabel}
       </Text>
     </Pressable>
   )

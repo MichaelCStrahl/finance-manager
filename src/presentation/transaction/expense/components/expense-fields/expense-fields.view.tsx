@@ -4,13 +4,12 @@ import {
   AppSelectField,
   type AppSelectOption,
 } from '@/src/shared/components/app-select-field/app-select-field'
-import { emptyIdToNull } from '@/src/shared/utils/empty-id-to-null'
 
 type ExpenseFieldsViewProps = {
-  categoryId: string
+  categoryId: string | null
   categoryError?: string
   categoryOptions: AppSelectOption[]
-  paymentMethodId: string
+  paymentMethodId: string | null
   paymentMethodError?: string
   paymentMethodOptions: AppSelectOption[]
   tagIds: string[]
@@ -47,7 +46,7 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
         label="Categoria"
         title="Categoria"
         options={categoryOptions}
-        value={emptyIdToNull(categoryId)}
+        value={categoryId}
         error={categoryError}
         onChange={onChangeCategoryId}
         createLabel="Criar categoria"
@@ -59,7 +58,7 @@ export const ExpenseFieldsView: FC<ExpenseFieldsViewProps> = ({
         label="Forma de pagamento"
         title="Forma de pagamento"
         options={paymentMethodOptions}
-        value={emptyIdToNull(paymentMethodId)}
+        value={paymentMethodId}
         error={paymentMethodError}
         onChange={onChangePaymentMethodId}
       />

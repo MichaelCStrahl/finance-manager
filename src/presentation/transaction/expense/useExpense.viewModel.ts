@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useDependencies } from '@/src/infra/dependencies'
 
 import { defaultOccurredOnForMonth } from '@/src/shared/utils/default-occurred-on-for-month'
+import { emptyIdToNull } from '@/src/shared/utils/empty-id-to-null'
 
 import type {
   ExpenseViewModel,
@@ -287,10 +288,10 @@ export const useExpenseViewModel = ({
 
   return {
     ...fields,
-    categoryId,
+    categoryId: emptyIdToNull(categoryId),
     categoryError: form.formState.errors.categoryId?.message,
     categoryOptions,
-    paymentMethodId,
+    paymentMethodId: emptyIdToNull(paymentMethodId),
     paymentMethodError: form.formState.errors.paymentMethodId?.message,
     paymentMethodOptions,
     tagIds,

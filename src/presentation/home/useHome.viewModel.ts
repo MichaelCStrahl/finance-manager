@@ -18,6 +18,7 @@ import {
   filterHomeEntriesByKind,
   type HomeEntryKindFilter,
 } from '@/src/presentation/home/helpers/filter-home-entries-by-kind'
+import { getHomeEmptyListMessage } from '@/src/presentation/home/helpers/get-home-empty-list-message'
 
 // Horizontal drags are recognized only while they stay inside this X range; vertical drags beyond it cancel the swipe.
 const MONTH_SWIPE_ACTIVE_RANGE_X_PX: [number, number] = [-16, 16]
@@ -201,16 +202,6 @@ export const useHomeViewModel = (): HomeViewModel => {
 
   const visibleEntries = filterHomeEntriesByKind(entries, kindFilter)
 
-  let emptyListMessage = 'Nenhum lançamento neste mês.'
-
-  if (kindFilter === 'income') {
-    emptyListMessage = 'Nenhuma receita neste mês.'
-  }
-
-  if (kindFilter === 'expense') {
-    emptyListMessage = 'Nenhuma despesa neste mês.'
-  }
-
   return {
     yearMonth,
     monthLabel: formatYearMonthLabel(yearMonth),
@@ -223,7 +214,7 @@ export const useHomeViewModel = (): HomeViewModel => {
     isTransactionSheetOpen,
     sheetTitle: getTransactionSheetTitle(editingEntry),
     transactionSheet,
-    emptyListMessage,
+    emptyListMessage: getHomeEmptyListMessage(kindFilter),
     onPressNewTransaction,
     onPressEntry,
     onCloseTransactionSheet,
