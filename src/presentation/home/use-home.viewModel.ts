@@ -1,10 +1,7 @@
 import { useEffect, useState } from 'react'
-import { usePanGesture } from 'react-native-gesture-handler'
 
 import { currentYearMonth } from '@/src/shared/utils/current-year-month'
 import { formatYearMonthLabel } from '@/src/shared/utils/format-year-month-label'
-import { isCurrentYearMonth } from '@/src/shared/utils/is-current-year-month'
-import { shiftYearMonth } from '@/src/shared/utils/shift-year-month'
 
 import { useDependencies } from '@/src/infra/dependencies'
 
@@ -16,7 +13,6 @@ import type {
 } from '@/src/presentation/home/home.types'
 import { getTransactionSheetTitle } from '@/src/presentation/home/helpers/get-transaction-sheet-title'
 import { toTransactionSheetEntries } from '@/src/presentation/home/helpers/to-transaction-sheet-entries'
-import { getMonthSwipeDirection } from '@/src/presentation/home/helpers/get-month-swipe-direction'
 import {
   filterHomeEntriesByKind,
   type HomeEntryKindFilter,
@@ -26,18 +22,13 @@ import type { TransactionViewModelParams } from '@/src/presentation/transaction/
 
 export type { HomeViewModel } from '@/src/presentation/home/home.types'
 
-// Horizontal drags are recognized only while they stay inside this X range; vertical drags beyond it cancel the swipe.
-const MONTH_SWIPE_ACTIVE_RANGE_X_PX: [number, number] = [-16, 16]
-const MONTH_SWIPE_FAIL_RANGE_Y_PX: [number, number] = [-16, 16]
-
 /**
- * Home ViewModel (§6.1):
- * month summary + entries list + transaction sheet.
+ * Home ViewModel: current-month summary + entries (no month navigation).
  */
 export const useHomeViewModel = (): HomeViewModel => {
   const { useCases } = useDependencies()
 
-  const [yearMonth, setYearMonth] = useState(() => currentYearMonth())
+  const yearMonth = currentYearMonth()
   const [summary, setSummary] = useState<HomeSummary | null>(null)
   const [entries, setEntries] = useState<HomeEntry[]>([])
   const [kindFilter, setKindFilter] = useState<HomeEntryKindFilter>('all')
@@ -97,10 +88,6 @@ export const useHomeViewModel = (): HomeViewModel => {
     }
   }, [useCases, yearMonth, reloadToken])
 
-  useEffect(() => {
-    setKindFilter('all')
-  }, [yearMonth])
-
   const reload = () => {
     setReloadToken((token) => token + 1)
   }
@@ -125,18 +112,6 @@ export const useHomeViewModel = (): HomeViewModel => {
     setIsTransactionSheetOpen(true)
   }
 
-  const onPreviousMonth = () => {
-    setYearMonth((current) => shiftYearMonth(current, -1))
-  }
-
-  const onNextMonth = () => {
-    setYearMonth((current) => shiftYearMonth(current, 1))
-  }
-
-  const onGoToCurrentMonth = () => {
-    setYearMonth(currentYearMonth())
-  }
-
   const onFilterIncome = () => {
     setKindFilter('income')
   }
@@ -148,28 +123,6 @@ export const useHomeViewModel = (): HomeViewModel => {
   const onClearKindFilter = () => {
     setKindFilter('all')
   }
-
-  const monthSwipeGesture = usePanGesture({
-    activeOffsetX: MONTH_SWIPE_ACTIVE_RANGE_X_PX,
-    failOffsetY: MONTH_SWIPE_FAIL_RANGE_Y_PX,
-    runOnJS: true,
-    onDeactivate: (event) => {
-      if (event.canceled) {
-        return
-      }
-
-      const direction = getMonthSwipeDirection(event.translationX)
-
-      if (direction === 'next') {
-        setYearMonth((current) => shiftYearMonth(current, 1))
-        return
-      }
-
-      if (direction === 'previous') {
-        setYearMonth((current) => shiftYearMonth(current, -1))
-      }
-    },
-  })
 
   const { incomeEntry, expenseEntry } = toTransactionSheetEntries(editingEntry)
 
@@ -186,7 +139,6 @@ export const useHomeViewModel = (): HomeViewModel => {
   return {
     yearMonth,
     monthLabel: formatYearMonthLabel(yearMonth),
-    isCurrentMonth: isCurrentYearMonth(yearMonth),
     kindFilter,
     summary,
     entries: visibleEntries,
@@ -199,12 +151,8 @@ export const useHomeViewModel = (): HomeViewModel => {
     onPressNewTransaction,
     onPressEntry,
     onCloseTransactionSheet,
-    onPreviousMonth,
-    onNextMonth,
-    onGoToCurrentMonth,
     onFilterIncome,
     onFilterExpense,
     onClearKindFilter,
-    monthSwipeGesture,
   }
 }

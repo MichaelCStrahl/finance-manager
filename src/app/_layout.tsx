@@ -78,6 +78,7 @@ export default function RootLayout() {
         <DependenciesProvider value={dependencies}>
           <Stack
             screenOptions={{
+              headerShown: false,
               contentStyle: rootLayoutStyles.stackContent,
             }}
           />

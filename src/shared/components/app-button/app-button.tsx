@@ -44,11 +44,8 @@ export const AppButton: FC<AppButtonProps> = ({
       ]}
       {...rest}
     >
-      {isLoading ? (
-        <ActivityIndicator color={colors.text.inverse} />
-      ) : (
-        <Text style={appButtonStyles.text}>{title}</Text>
-      )}
+      {isLoading && <ActivityIndicator color={colors.text.inverse} />}
+      {!isLoading && <Text style={appButtonStyles.text}>{title}</Text>}
     </TouchableOpacity>
   )
 }

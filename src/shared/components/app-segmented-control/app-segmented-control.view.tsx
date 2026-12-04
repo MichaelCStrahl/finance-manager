@@ -22,9 +22,11 @@ export function AppSegmentedControlView<T extends string>({
           style={[
             appSegmentedControlStyles.option,
             item.selected &&
-              (selectedTone === 'expense'
-                ? appSegmentedControlStyles.optionSelectedExpense
-                : appSegmentedControlStyles.optionSelected),
+              selectedTone === 'expense' &&
+              appSegmentedControlStyles.optionSelectedExpense,
+            item.selected &&
+              selectedTone !== 'expense' &&
+              appSegmentedControlStyles.optionSelected,
           ]}
           onPress={() => onChange(item.value)}
         >

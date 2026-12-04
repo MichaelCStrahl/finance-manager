@@ -47,10 +47,13 @@ export function AppSelectFieldView<T extends string>({
 }: AppSelectFieldViewModel<T>) {
   const isTagAppearance = appearance === 'tag'
   const createPreviewName = createDraft.trim()
-  const createPreviewColors =
-    isTagAppearance && createPreviewName.length > 0
-      ? getTagChipColors(createPreviewName)
-      : null
+  const showSelectedChips = isTagAppearance && selectedOptions.length > 0
+
+  let createPreviewColors = null
+
+  if (isTagAppearance && createPreviewName.length > 0) {
+    createPreviewColors = getTagChipColors(createPreviewName)
+  }
 
   return (
     <View style={appSelectFieldStyles.wrapper}>
@@ -67,7 +70,7 @@ export function AppSelectFieldView<T extends string>({
         ]}
         onPress={onOpen}
       >
-        {isTagAppearance && selectedOptions.length > 0 ? (
+        {showSelectedChips && (
           <View style={appSelectFieldStyles.selectedChips}>
             {selectedOptions.map((option) => {
               const chipColors = getTagChipColors(option.label)
@@ -92,7 +95,9 @@ export function AppSelectFieldView<T extends string>({
               )
             })}
           </View>
-        ) : (
+        )}
+
+        {!showSelectedChips && (
           <Text
             style={[
               appSelectFieldStyles.value,
@@ -197,9 +202,11 @@ export function AppSelectFieldView<T extends string>({
                     data={optionItems}
                     keyExtractor={(item) => item.value}
                     renderItem={({ item }) => {
-                      const chipColors = isTagAppearance
-                        ? getTagChipColors(item.label)
-                        : null
+                      let chipColors = null
+
+                      if (isTagAppearance) {
+                        chipColors = getTagChipColors(item.label)
+                      }
 
                       return (
                         <View style={appSelectFieldStyles.optionRow}>
@@ -208,7 +215,7 @@ export function AppSelectFieldView<T extends string>({
                             activeOpacity={0.85}
                             onPress={() => onSelect(item.value)}
                           >
-                            {chipColors ? (
+                            {chipColors != null && (
                               <View
                                 style={[
                                   appSelectFieldStyles.optionTagChip,
@@ -227,7 +234,9 @@ export function AppSelectFieldView<T extends string>({
                                   {item.label}
                                 </Text>
                               </View>
-                            ) : (
+                            )}
+
+                            {chipColors == null && (
                               <Text
                                 style={[
                                   appSelectFieldStyles.optionLabel,

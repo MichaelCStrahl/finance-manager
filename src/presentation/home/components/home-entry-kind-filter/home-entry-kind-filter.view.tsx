@@ -12,18 +12,6 @@ type HomeEntryKindFilterViewProps = {
   onClearKindFilter: () => void
 }
 
-function getFilterLabel(kindFilter: HomeEntryKindFilter): string {
-  if (kindFilter === 'income') {
-    return 'Limpar filtro · Entradas'
-  }
-
-  if (kindFilter === 'expense') {
-    return 'Limpar filtro · Saídas'
-  }
-
-  return 'Limpar filtro'
-}
-
 export const HomeEntryKindFilterView: FC<HomeEntryKindFilterViewProps> = ({
   kindFilter,
   onClearKindFilter,
@@ -35,7 +23,7 @@ export const HomeEntryKindFilterView: FC<HomeEntryKindFilterViewProps> = ({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel="Limpar filtro da lista"
+      accessibilityLabel="Limpar filtros"
       onPress={onClearKindFilter}
       style={({ pressed }) => [
         homeEntryKindFilterStyles.button,
@@ -43,9 +31,7 @@ export const HomeEntryKindFilterView: FC<HomeEntryKindFilterViewProps> = ({
       ]}
     >
       <X size={14} color={colors.text.primary} />
-      <Text style={homeEntryKindFilterStyles.label}>
-        {getFilterLabel(kindFilter)}
-      </Text>
+      <Text style={homeEntryKindFilterStyles.label}>Limpar filtros</Text>
     </Pressable>
   )
 }

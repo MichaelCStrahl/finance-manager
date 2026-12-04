@@ -1,29 +1,24 @@
 import { FC } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
-import type { HomeEntry } from '@/src/presentation/home/home.types'
-import { toHomeEntryItemPresentation } from '@/src/presentation/home/helpers/to-home-entry-item-presentation'
+import type { HomeEntryItemPresentation } from '@/src/presentation/home/helpers/to-home-entry-item-presentation'
 
 import { homeEntryItemStyles } from '@/src/presentation/home/components/home-entry-item/home-entry-item.styles'
 
 type HomeEntryItemViewProps = {
-  entry: HomeEntry
-  yearMonth: string
-  onPress: (entry: HomeEntry) => void
+  presentation: HomeEntryItemPresentation
+  onPress: () => void
 }
 
 export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
-  entry,
-  yearMonth,
+  presentation,
   onPress,
 }) => {
-  const presentation = toHomeEntryItemPresentation(entry, yearMonth)
-
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={presentation.accessibilityLabel}
-      onPress={() => onPress(entry)}
+      onPress={onPress}
       style={({ pressed }) => [
         homeEntryItemStyles.container,
         pressed && homeEntryItemStyles.pressed,
@@ -74,9 +69,8 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
       <Text
         style={[
           homeEntryItemStyles.amount,
-          presentation.isIncome
-            ? homeEntryItemStyles.amountIncome
-            : homeEntryItemStyles.amountExpense,
+          presentation.isIncome && homeEntryItemStyles.amountIncome,
+          !presentation.isIncome && homeEntryItemStyles.amountExpense,
         ]}
       >
         {presentation.amountLabel}

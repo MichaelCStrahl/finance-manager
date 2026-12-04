@@ -26,8 +26,16 @@ export const HomeSummaryStatView: FC<HomeSummaryStatViewProps> = ({
   onPress,
 }) => {
   const isIncome = variant === 'income'
-  const Icon = isIncome ? ArrowUp : ArrowDown
-  const iconColor = isIncome ? colors.income : colors.expense
+
+  let Icon = ArrowDown
+  let iconColor: string = colors.expense
+  let accessibilityLabel = 'Filtrar lista por saídas'
+
+  if (isIncome) {
+    Icon = ArrowUp
+    iconColor = colors.income
+    accessibilityLabel = 'Filtrar lista por entradas'
+  }
 
   const content = (
     <>
@@ -38,9 +46,8 @@ export const HomeSummaryStatView: FC<HomeSummaryStatViewProps> = ({
       <Text
         style={[
           homeSummaryStatStyles.statValue,
-          isIncome
-            ? homeSummaryStatStyles.statValueIncome
-            : homeSummaryStatStyles.statValueExpense,
+          isIncome && homeSummaryStatStyles.statValueIncome,
+          !isIncome && homeSummaryStatStyles.statValueExpense,
         ]}
       >
         {formatCents(amountCents)}
@@ -51,10 +58,8 @@ export const HomeSummaryStatView: FC<HomeSummaryStatViewProps> = ({
   const style = [
     homeSummaryStatStyles.stat,
     align === 'end' && homeSummaryStatStyles.statAlignEnd,
-    selected &&
-      (isIncome
-        ? homeSummaryStatStyles.statSelectedIncome
-        : homeSummaryStatStyles.statSelectedExpense),
+    selected && isIncome && homeSummaryStatStyles.statSelectedIncome,
+    selected && !isIncome && homeSummaryStatStyles.statSelectedExpense,
   ]
 
   if (onPress == null) {
@@ -65,9 +70,7 @@ export const HomeSummaryStatView: FC<HomeSummaryStatViewProps> = ({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={
-        isIncome ? 'Filtrar lista por entradas' : 'Filtrar lista por saídas'
-      }
+      accessibilityLabel={accessibilityLabel}
       onPress={onPress}
       style={({ pressed }) => [
         ...style,

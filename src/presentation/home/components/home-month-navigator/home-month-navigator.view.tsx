@@ -1,6 +1,6 @@
-import { FC } from 'react'
+import { FC, type ReactNode } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { Pressable, Text, View } from 'react-native'
-import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react-native'
 
 import { colors } from '@/src/shared/theme/colors'
 
@@ -11,7 +11,7 @@ type HomeMonthNavigatorViewProps = {
   isCurrentMonth: boolean
   onPreviousMonth: () => void
   onNextMonth: () => void
-  onGoToCurrentMonth: () => void
+  startAccessory?: ReactNode
 }
 
 export const HomeMonthNavigatorView: FC<HomeMonthNavigatorViewProps> = ({
@@ -19,71 +19,63 @@ export const HomeMonthNavigatorView: FC<HomeMonthNavigatorViewProps> = ({
   isCurrentMonth,
   onPreviousMonth,
   onNextMonth,
-  onGoToCurrentMonth,
+  startAccessory,
 }) => {
+  const hasStartAccessory = startAccessory != null
+
   return (
     <View style={homeMonthNavigatorStyles.container}>
       <View style={homeMonthNavigatorStyles.row}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Mês anterior"
-          onPress={onPreviousMonth}
-          style={({ pressed }) => [
-            homeMonthNavigatorStyles.button,
-            pressed && homeMonthNavigatorStyles.pressed,
-          ]}
-        >
-          <ChevronLeft size={24} color={colors.text.primary} />
-        </Pressable>
+        {hasStartAccessory && (
+          <View style={homeMonthNavigatorStyles.sideSlot}>{startAccessory}</View>
+        )}
 
-        <View style={homeMonthNavigatorStyles.monthCenter}>
-          <Text
-            style={[
-              homeMonthNavigatorStyles.monthLabel,
-              isCurrentMonth && homeMonthNavigatorStyles.monthLabelCurrent,
+        <View style={homeMonthNavigatorStyles.navCluster}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Mês anterior"
+            onPress={onPreviousMonth}
+            hitSlop={8}
+            style={({ pressed }) => [
+              homeMonthNavigatorStyles.edgeHint,
+              pressed && homeMonthNavigatorStyles.edgeHintPressed,
             ]}
           >
-            {monthLabel}
-          </Text>
+            <ChevronLeft size={16} color={colors.text.muted} strokeWidth={2} />
+          </Pressable>
 
-          {isCurrentMonth && (
-            <View style={homeMonthNavigatorStyles.currentBadge}>
-              <Text style={homeMonthNavigatorStyles.currentBadgeText}>
-                Atual
-              </Text>
-            </View>
-          )}
+          <View style={homeMonthNavigatorStyles.monthCenter}>
+            <Text style={homeMonthNavigatorStyles.monthLabel} numberOfLines={1}>
+              {monthLabel}
+            </Text>
+
+            {isCurrentMonth && (
+              <View style={homeMonthNavigatorStyles.currentBadge}>
+                <Text style={homeMonthNavigatorStyles.currentBadgeText}>
+                  Atual
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Próximo mês"
+            onPress={onNextMonth}
+            hitSlop={8}
+            style={({ pressed }) => [
+              homeMonthNavigatorStyles.edgeHint,
+              pressed && homeMonthNavigatorStyles.edgeHintPressed,
+            ]}
+          >
+            <ChevronRight size={16} color={colors.text.muted} strokeWidth={2} />
+          </Pressable>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Próximo mês"
-          onPress={onNextMonth}
-          style={({ pressed }) => [
-            homeMonthNavigatorStyles.button,
-            pressed && homeMonthNavigatorStyles.pressed,
-          ]}
-        >
-          <ChevronRight size={24} color={colors.text.primary} />
-        </Pressable>
+        {hasStartAccessory && (
+          <View style={homeMonthNavigatorStyles.sideSlot} />
+        )}
       </View>
-
-      {!isCurrentMonth && (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ir para o mês atual"
-          onPress={onGoToCurrentMonth}
-          style={({ pressed }) => [
-            homeMonthNavigatorStyles.currentMonthButton,
-            pressed && homeMonthNavigatorStyles.pressed,
-          ]}
-        >
-          <Calendar size={14} color={colors.text.primary} />
-          <Text style={homeMonthNavigatorStyles.currentMonthButtonText}>
-            Mês atual
-          </Text>
-        </Pressable>
-      )}
     </View>
   )
 }

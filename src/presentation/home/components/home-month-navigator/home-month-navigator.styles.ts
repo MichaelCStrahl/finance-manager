@@ -4,33 +4,45 @@ import { colors } from '@/src/shared/theme/colors'
 
 export const homeMonthNavigatorStyles = StyleSheet.create({
   container: {
-    gap: 10,
+    gap: 8,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
   },
-  button: {
-    padding: 4,
+  sideSlot: {
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  pressed: {
-    opacity: 0.7,
-  },
-  monthCenter: {
+  navCluster: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+  },
+  edgeHint: {
+    paddingVertical: 8,
+    paddingHorizontal: 6,
+    opacity: 0.45,
+  },
+  edgeHintPressed: {
+    opacity: 0.85,
+  },
+  monthCenter: {
+    flexShrink: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
     gap: 8,
+    paddingHorizontal: 4,
   },
   monthLabel: {
     color: colors.text.primary,
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '700',
-  },
-  monthLabelCurrent: {
-    fontSize: 22,
+    textTransform: 'capitalize',
   },
   currentBadge: {
     borderRadius: 999,
@@ -42,20 +54,5 @@ export const homeMonthNavigatorStyles = StyleSheet.create({
     color: colors.text.inverse,
     fontSize: 11,
     fontWeight: '700',
-  },
-  currentMonthButton: {
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: colors.shapeSecondary,
-  },
-  currentMonthButtonText: {
-    color: colors.text.primary,
-    fontSize: 13,
-    fontWeight: '600',
   },
 })
