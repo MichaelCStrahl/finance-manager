@@ -1,7 +1,5 @@
 import { addMonths, format, parseISO, startOfMonth } from 'date-fns'
 
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
-
 export type InstallmentPlan = {
   amountCents: number
   occurrenceAmountOverrides: OccurrenceAmountOverrides | null

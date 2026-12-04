@@ -1,5 +1,3 @@
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
-
 /**
  * Parses JSON text from SQLite into occurrence overrides.
  * Invalid / empty payloads become null.

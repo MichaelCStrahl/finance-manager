@@ -132,7 +132,7 @@ export const useTransactionFormFields = ({
   }
 
   const onChangeOccurrenceAmountOverrides = (
-    overrides: Record<string, number> | null,
+    overrides: OccurrenceAmountOverrides | null,
   ) => {
     setValue('occurrenceAmountOverrides', overrides, { shouldDirty: true })
   }

@@ -1,7 +1,5 @@
 import { addMonths, format, parseISO, startOfMonth } from 'date-fns'
 
-export type OccurrenceAmountOverrides = Record<string, number>
-
 export type InstallmentScheduleItem = {
   index: number
   yearMonth: string

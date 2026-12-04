@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 
 import { amountForMonth } from '@/src/domain/amount-for-month'
 import { buildInstallmentSchedule } from '@/src/domain/build-installment-schedule'
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
 import { getFixedInstallment } from '@/src/domain/get-fixed-installment'
 import { toOccurrenceAmountOverrides } from '@/src/domain/to-occurrence-amount-overrides'
 import { upsertOccurrenceAmountOverride } from '@/src/domain/upsert-occurrence-amount-override'

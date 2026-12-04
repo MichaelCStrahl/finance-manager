@@ -1,4 +1,5 @@
 import { IncomesRepository } from '@/src/application/repositories/incomes-repository'
+import { normalizeOccurrenceAmountOverrides } from '@/src/domain/normalize-occurrence-amount-overrides'
 
 export interface UpdateIncomeUseCaseRequest {
   id: string
@@ -8,7 +9,7 @@ export interface UpdateIncomeUseCaseRequest {
   recurrenceType: RecurrenceType
   recurrenceMonths?: number | null
   comment?: string | null
-  occurrenceAmountOverrides?: Record<string, number> | null
+  occurrenceAmountOverrides?: OccurrenceAmountOverrides | null
 }
 
 export interface UpdateIncomeUseCaseResponse {
@@ -16,7 +17,7 @@ export interface UpdateIncomeUseCaseResponse {
 }
 
 export class UpdateIncomeUseCase {
-  constructor(private incomesRepository: IncomesRepository) { }
+  constructor(private incomesRepository: IncomesRepository) {}
 
   async execute({
     id,
@@ -41,8 +42,10 @@ export class UpdateIncomeUseCase {
       recurrenceType,
       recurrenceMonths,
       comment,
-      occurrenceAmountOverrides:
-        recurrenceType === 'fixed' ? (occurrenceAmountOverrides ?? null) : null,
+      occurrenceAmountOverrides: normalizeOccurrenceAmountOverrides(
+        recurrenceType,
+        occurrenceAmountOverrides,
+      ),
     })
 
     return { income }

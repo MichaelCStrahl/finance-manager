@@ -8,7 +8,7 @@ export type IncomeFormEntry = {
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
-  occurrenceAmountOverrides: Record<string, number> | null
+  occurrenceAmountOverrides: OccurrenceAmountOverrides | null
   comment: string | null
 }
 

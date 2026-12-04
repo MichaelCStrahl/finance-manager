@@ -45,10 +45,7 @@ export const toCreateIncomeRequest = (
     recurrenceType: values.recurrenceType,
     recurrenceMonths: values.recurrenceMonths,
     comment: blankToNull(values.comment),
-    occurrenceAmountOverrides:
-      values.recurrenceType === 'fixed'
-        ? values.occurrenceAmountOverrides
-        : null,
+    occurrenceAmountOverrides: values.occurrenceAmountOverrides,
   }
 }
 

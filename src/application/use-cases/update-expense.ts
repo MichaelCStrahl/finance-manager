@@ -2,6 +2,7 @@ import { TagsRepository } from '@/src/application/repositories/tags-repository'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { CategoriesRepository } from '@/src/application/repositories/categories-repository'
 import { PaymentMethodsRepository } from '@/src/application/repositories/payment-methods-repository'
+import { normalizeOccurrenceAmountOverrides } from '@/src/domain/normalize-occurrence-amount-overrides'
 
 export interface UpdateExpenseUseCaseRequest {
   id: string
@@ -13,7 +14,7 @@ export interface UpdateExpenseUseCaseRequest {
   categoryId: string
   paymentMethodId: string
   comment?: string | null
-  occurrenceAmountOverrides?: Record<string, number> | null
+  occurrenceAmountOverrides?: OccurrenceAmountOverrides | null
   tagIds?: string[]
 }
 
@@ -81,8 +82,10 @@ export class UpdateExpenseUseCase {
       categoryId,
       paymentMethodId,
       comment,
-      occurrenceAmountOverrides:
-        recurrenceType === 'fixed' ? (occurrenceAmountOverrides ?? null) : null,
+      occurrenceAmountOverrides: normalizeOccurrenceAmountOverrides(
+        recurrenceType,
+        occurrenceAmountOverrides,
+      ),
       tagIds: uniqueTagIds,
     })
 

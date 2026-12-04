@@ -1,7 +1,6 @@
 import { eq } from 'drizzle-orm'
 import { sql } from 'drizzle-orm'
 
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
 import { splitTotalIntoInstallmentPlan } from '@/src/infra/database/drizzle/data-migrations/split-total-into-installment-plan'
 import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 import { expenses } from '@/src/infra/database/drizzle/schema/expenses'

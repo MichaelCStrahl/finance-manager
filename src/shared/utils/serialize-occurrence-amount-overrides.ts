@@ -1,5 +1,3 @@
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
-
 export function serializeOccurrenceAmountOverrides(
   overrides: OccurrenceAmountOverrides | null | undefined,
 ): string | null {

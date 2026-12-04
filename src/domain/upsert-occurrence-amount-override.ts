@@ -1,4 +1,3 @@
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
 import { getFixedInstallment } from '@/src/domain/get-fixed-installment'
 
 /**

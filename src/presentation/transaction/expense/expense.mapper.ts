@@ -54,10 +54,7 @@ export const toCreateExpenseRequest = (
     paymentMethodId: values.paymentMethodId,
     tagIds: values.tagIds,
     comment: blankToNull(values.comment),
-    occurrenceAmountOverrides:
-      values.recurrenceType === 'fixed'
-        ? values.occurrenceAmountOverrides
-        : null,
+    occurrenceAmountOverrides: values.occurrenceAmountOverrides,
   }
 }
 

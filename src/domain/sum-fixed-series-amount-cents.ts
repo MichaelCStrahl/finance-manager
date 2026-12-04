@@ -1,5 +1,4 @@
 import { buildInstallmentSchedule } from '@/src/domain/build-installment-schedule'
-import type { OccurrenceAmountOverrides } from '@/src/domain/build-installment-schedule'
 
 type FixedSeriesEntry = {
   amountCents: number

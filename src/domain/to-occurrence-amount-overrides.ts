@@ -1,7 +1,4 @@
-import {
-  buildInstallmentSchedule,
-  type OccurrenceAmountOverrides,
-} from '@/src/domain/build-installment-schedule'
+import { buildInstallmentSchedule } from '@/src/domain/build-installment-schedule'
 
 /**
  * Keeps only amounts that differ from the default parcel (amountCents).
