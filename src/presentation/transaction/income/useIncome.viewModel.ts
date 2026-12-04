@@ -1,6 +1,5 @@
-import { Keyboard } from 'react-native'
+import { useEffect } from 'react'
 import { useForm } from 'react-hook-form'
-import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 
 import { useDependencies } from '@/src/infra/dependencies'
@@ -21,11 +20,10 @@ import {
   incomeFormSchema,
   type IncomeFormValues,
 } from '@/src/presentation/transaction/income/income.schema'
-import { confirmDeleteTransaction } from '@/src/presentation/transaction/helpers/confirm-delete-transaction'
-
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
 import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
 import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
+import { useTransactionPersistActions } from '@/src/presentation/transaction/useTransactionPersistActions'
 
 export type { IncomeViewModel } from '@/src/presentation/transaction/income/income.types'
 
@@ -38,9 +36,6 @@ export const useIncomeViewModel = ({
 }: IncomeViewModelParams): IncomeViewModel => {
   const { useCases } = useDependencies()
   const initialOccurredOn = defaultOccurredOnForMonth(yearMonth)
-  const [submitError, setSubmitError] = useState<string | undefined>()
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [isDeleting, setIsDeleting] = useState(false)
 
   const form = useForm<IncomeFormValues>({
     resolver: zodResolver(incomeFormSchema),
@@ -69,6 +64,42 @@ export const useIncomeViewModel = ({
     onChangeOccurrenceAmountOverrides: fields.onChangeOccurrenceAmountOverrides,
   })
 
+  const persist = async (values: IncomeFormValues) => {
+    if (entry) {
+      await useCases.updateIncome.execute(
+        toUpdateIncomeRequest(entry.id, values),
+      )
+    } else {
+      await useCases.createIncome.execute(toCreateIncomeRequest(values))
+    }
+
+    onSaved()
+  }
+
+  const remove = async () => {
+    if (!entry) {
+      return
+    }
+
+    await useCases.deleteIncome.execute({ id: entry.id })
+    onDeleted()
+  }
+
+  const { submitError, isSubmitting, isDeleting, onSubmit, onDelete } =
+    useTransactionPersistActions({
+      isActive,
+      entryKey: entry?.id ?? `new-${initialOccurredOn}`,
+      form,
+      canDelete: entry != null,
+      syncOccurredOn,
+      persist,
+      remove,
+      logLabel: 'useIncomeViewModel',
+      toPersistErrorMessage: () => 'Não foi possível salvar a receita.',
+      unexpectedSubmitErrorMessage: 'Não foi possível salvar a receita.',
+      deleteErrorMessage: 'Não foi possível excluir a receita.',
+    })
+
   useEffect(() => {
     if (!isActive) {
       return
@@ -79,88 +110,7 @@ export const useIncomeViewModel = ({
     } else {
       form.reset(toIncomeDefaultValues(initialOccurredOn))
     }
-
-    setSubmitError(undefined)
-    setIsSubmitting(false)
-    setIsDeleting(false)
   }, [isActive, entry, initialOccurredOn, form])
-
-  const persist = async (values: IncomeFormValues) => {
-    setSubmitError(undefined)
-
-    try {
-      if (entry) {
-        await useCases.updateIncome.execute(
-          toUpdateIncomeRequest(entry.id, values),
-        )
-      } else {
-        await useCases.createIncome.execute(toCreateIncomeRequest(values))
-      }
-
-      onSaved()
-    } catch {
-      setSubmitError('Não foi possível salvar a receita.')
-    }
-  }
-
-  const onSubmit = () => {
-    if (isSubmitting || isDeleting) {
-      return
-    }
-
-    Keyboard.dismiss()
-    syncOccurredOn()
-    setSubmitError(undefined)
-    setIsSubmitting(true)
-
-    void form
-      .handleSubmit(
-        async (values) => {
-          await persist(values)
-        },
-        () => {
-          setSubmitError('Verifique os campos destacados.')
-        },
-      )()
-      .catch((unexpectedError) => {
-        if (__DEV__) {
-          console.error('[useIncomeViewModel] submit failed:', unexpectedError)
-        }
-        setSubmitError('Não foi possível salvar a receita.')
-      })
-      .finally(() => {
-        setIsSubmitting(false)
-      })
-  }
-
-  const remove = async () => {
-    if (!entry) {
-      return
-    }
-
-    setSubmitError(undefined)
-    setIsDeleting(true)
-
-    try {
-      await useCases.deleteIncome.execute({ id: entry.id })
-      onDeleted()
-    } catch {
-      setSubmitError('Não foi possível excluir a receita.')
-    } finally {
-      setIsDeleting(false)
-    }
-  }
-
-  const onDelete = () => {
-    if (isSubmitting || isDeleting) {
-      return
-    }
-
-    Keyboard.dismiss()
-    confirmDeleteTransaction(() => {
-      void remove()
-    })
-  }
 
   return {
     ...fields,
@@ -170,6 +120,6 @@ export const useIncomeViewModel = ({
     submitTitle: entry ? 'Salvar' : 'Cadastrar',
     submitError,
     onSubmit,
-    onDelete: entry ? onDelete : undefined,
+    onDelete,
   }
 }
