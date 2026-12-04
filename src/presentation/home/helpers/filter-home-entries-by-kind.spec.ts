@@ -10,6 +10,7 @@ const entries: HomeEntry[] = [
     occurredOn: '2026-12-01',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: null,
   },
   {
@@ -20,6 +21,7 @@ const entries: HomeEntry[] = [
     occurredOn: '2026-12-02',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: null,
     categoryId: 'c1',
     paymentMethodId: 'p1',

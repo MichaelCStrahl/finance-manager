@@ -33,7 +33,7 @@ describe('List Expenses By Month Use Case', () => {
     expect(august.expenses).toHaveLength(0)
   })
 
-  it('should list fixed expense across its months', async () => {
+  it('should list fixed expense across its months keeping stored total', async () => {
     await inMemoryExpensesRepository.create({
       name: 'Parcela 3x',
       amountCents: 10000,
@@ -49,6 +49,7 @@ describe('List Expenses By Month Use Case', () => {
     const october = await sut.execute({ yearMonth: '2026-10' })
 
     expect(july.expenses).toHaveLength(1)
+    expect(july.expenses[0].amountCents).toBe(10000)
     expect(september.expenses).toHaveLength(1)
     expect(october.expenses).toHaveLength(0)
   })

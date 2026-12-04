@@ -1,6 +1,7 @@
 import { FC } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import { amountForMonth } from '@/src/domain/amount-for-month'
 import { formatCents } from '@/src/shared/utils/format-cents'
 
 import type { HomeEntry } from '@/src/presentation/home/home.types'
@@ -22,7 +23,8 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
   onPress,
 }) => {
   const isIncome = entry.kind === 'income'
-  const amountLabel = `${isIncome ? '+ ' : '- '}${formatCents(entry.amountCents)}`
+  const monthAmountCents = amountForMonth(entry, yearMonth)
+  const amountLabel = `${isIncome ? '+ ' : '- '}${formatCents(monthAmountCents)}`
   const comment = entry.comment?.trim()
   const meta = formatHomeEntryMeta(entry, yearMonth)
   const visibleTags =

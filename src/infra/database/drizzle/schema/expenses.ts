@@ -19,6 +19,8 @@ export const expenses = sqliteTable('expenses', {
     .notNull()
     .references(() => paymentMethods.id),
   comment: text('comment'),
+  /** JSON map YYYY-MM → amountCents for fixed installment exceptions. */
+  occurrenceAmountOverrides: text('occurrenceAmountOverrides'),
   createdAt: text('createdAt').notNull(),
   updatedAt: text('updatedAt').notNull(),
 })

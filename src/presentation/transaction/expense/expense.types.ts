@@ -1,4 +1,5 @@
 import type { TransactionFormFieldsViewModel } from '@/src/shared/hooks/use-transaction-form-fields/use-transaction-form-fields.types'
+import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
 
 import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 
@@ -9,6 +10,7 @@ export type ExpenseFormEntry = {
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
+  occurrenceAmountOverrides: Record<string, number> | null
   comment: string | null
   categoryId: string
   paymentMethodId: string
@@ -32,6 +34,7 @@ export type ExpenseViewModel = TransactionFormFieldsViewModel & {
   paymentMethodOptions: AppSelectOption[]
   tagIds: string[]
   tagOptions: AppSelectOption[]
+  fixedInstallment: FixedInstallmentFieldsViewModel
   isSubmitting: boolean
   isDeleting: boolean
   submitTitle: string

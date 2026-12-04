@@ -25,6 +25,7 @@ import { confirmDeleteTransaction } from '@/src/presentation/transaction/helpers
 
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
 import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
+import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
 
 export type { IncomeViewModel } from '@/src/presentation/transaction/income/income.types'
 
@@ -52,6 +53,20 @@ export const useIncomeViewModel = ({
     form: toSharedForm(form),
     isActive,
     defaultOccurredOn: entry?.occurredOn ?? initialOccurredOn,
+  })
+
+  const fixedInstallment = useFixedInstallmentFields({
+    isActive,
+    isEditing: entry != null,
+    entryKey: entry?.id ?? 'new',
+    yearMonth,
+    amountCents: fields.amountCents,
+    recurrenceType: fields.recurrenceType,
+    recurrenceMonths: fields.recurrenceMonths,
+    occurredOn: fields.occurredOn,
+    occurrenceAmountOverrides: fields.occurrenceAmountOverrides,
+    onChangeAmountCents: fields.onChangeAmountCents,
+    onChangeOccurrenceAmountOverrides: fields.onChangeOccurrenceAmountOverrides,
   })
 
   useEffect(() => {
@@ -149,6 +164,7 @@ export const useIncomeViewModel = ({
 
   return {
     ...fields,
+    fixedInstallment,
     isSubmitting,
     isDeleting,
     submitTitle: entry ? 'Salvar' : 'Cadastrar',

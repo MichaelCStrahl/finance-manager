@@ -11,6 +11,7 @@ describe('transactionSharedFormFields', () => {
     occurredOn: '2026-08-01',
     recurrenceType: 'once' as const,
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: '',
   }
 

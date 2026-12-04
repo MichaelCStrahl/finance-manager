@@ -8,6 +8,7 @@ export interface UpdateIncomeUseCaseRequest {
   recurrenceType: RecurrenceType
   recurrenceMonths?: number | null
   comment?: string | null
+  occurrenceAmountOverrides?: Record<string, number> | null
 }
 
 export interface UpdateIncomeUseCaseResponse {
@@ -25,6 +26,7 @@ export class UpdateIncomeUseCase {
     recurrenceType,
     recurrenceMonths,
     comment,
+    occurrenceAmountOverrides,
   }: UpdateIncomeUseCaseRequest): Promise<UpdateIncomeUseCaseResponse> {
     const existingIncome = await this.incomesRepository.findById(id)
 
@@ -39,6 +41,8 @@ export class UpdateIncomeUseCase {
       recurrenceType,
       recurrenceMonths,
       comment,
+      occurrenceAmountOverrides:
+        recurrenceType === 'fixed' ? (occurrenceAmountOverrides ?? null) : null,
     })
 
     return { income }

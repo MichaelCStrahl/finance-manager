@@ -8,6 +8,8 @@ export type TransactionCommonFieldsProps = {
   namePlaceholder: string
   name: string
   nameError?: string
+  showAmountField?: boolean
+  amountLabel: string
   amountCents: number
   amountError?: string
   occurredOnDraft: string
@@ -24,6 +26,8 @@ export const TransactionCommonFields: FC<TransactionCommonFieldsProps> = ({
   namePlaceholder,
   name,
   nameError,
+  showAmountField = true,
+  amountLabel,
   amountCents,
   amountError,
   occurredOnDraft,
@@ -48,13 +52,15 @@ export const TransactionCommonFields: FC<TransactionCommonFieldsProps> = ({
         returnKeyType="next"
       />
 
-      <AppMoneyInput
-        label="Valor"
-        valueCents={amountCents}
-        error={amountError}
-        onChangeCents={onChangeAmountCents}
-        onBlur={onBlurAmount}
-      />
+      {showAmountField && (
+        <AppMoneyInput
+          label={amountLabel}
+          valueCents={amountCents}
+          error={amountError}
+          onChangeCents={onChangeAmountCents}
+          onBlur={onBlurAmount}
+        />
+      )}
 
       <AppDateInput
         label="Data"

@@ -21,6 +21,7 @@ export const IncomeView: FC<IncomeViewModel> = ({
   recurrenceOptions,
   comment,
   commentError,
+  fixedInstallment,
   isSubmitting,
   isDeleting,
   submitTitle,
@@ -52,6 +53,8 @@ export const IncomeView: FC<IncomeViewModel> = ({
         namePlaceholder="Ex.: Salário"
         name={name}
         nameError={nameError}
+        showAmountField={fixedInstallment.showMainAmountField}
+        amountLabel="Valor"
         amountCents={amountCents}
         amountError={amountError}
         occurredOnDraft={occurredOnDraft}
@@ -69,10 +72,13 @@ export const IncomeView: FC<IncomeViewModel> = ({
         recurrenceTypeError={recurrenceTypeError}
         recurrenceMonths={recurrenceMonths}
         recurrenceMonthsError={recurrenceMonthsError}
+        amountError={amountError}
         recurrenceOptions={recurrenceOptions}
+        fixedInstallment={fixedInstallment}
         onChangeRecurrenceType={onChangeRecurrenceType}
         onChangeRecurrenceMonths={onChangeRecurrenceMonths}
         onBlurRecurrenceMonths={onBlurRecurrenceMonths}
+        onBlurAmount={onBlurAmount}
       />
 
       <TransactionCommentField

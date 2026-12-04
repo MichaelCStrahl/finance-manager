@@ -1,3 +1,4 @@
+import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
@@ -45,6 +46,7 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
       ...expense,
       recurrenceMonths: expense.recurrenceMonths ?? null,
       comment: expense.comment ?? null,
+      occurrenceAmountOverrides: expense.occurrenceAmountOverrides ?? null,
       tagIds: [],
       createdAt: now,
       updatedAt: now,
@@ -82,6 +84,10 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
       paymentMethodId: expense.paymentMethodId,
       comment:
         expense.comment !== undefined ? expense.comment : current.comment,
+      occurrenceAmountOverrides:
+        expense.occurrenceAmountOverrides !== undefined
+          ? expense.occurrenceAmountOverrides
+          : current.occurrenceAmountOverrides,
       tagIds: [],
       updatedAt: now,
     }
@@ -146,6 +152,9 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
   async sumByMonth(yearMonth: string): Promise<number> {
     const expenses = await this.listByMonth(yearMonth)
 
-    return expenses.reduce((total, expense) => total + expense.amountCents, 0)
+    return expenses.reduce(
+      (total, expense) => total + amountForMonth(expense, yearMonth),
+      0,
+    )
   }
 }

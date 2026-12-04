@@ -18,6 +18,7 @@ function makeFormValues(
     occurredOn: '2026-08-26',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: '  Apartamento  ',
     categoryId: 'category-1',
     paymentMethodId: 'payment-method-1',
@@ -36,6 +37,7 @@ function makeExpenseEntry(
     occurredOn: '2026-08-05',
     recurrenceType: 'indefinite',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: 'Apartamento',
     categoryId: 'category-1',
     paymentMethodId: 'payment-method-1',
@@ -52,6 +54,7 @@ describe('toExpenseDefaultValues', () => {
       occurredOn: currentIsoDate(),
       recurrenceType: 'once',
       recurrenceMonths: null,
+      occurrenceAmountOverrides: null,
       comment: '',
       categoryId: '',
       paymentMethodId: '',
@@ -68,6 +71,7 @@ describe('toExpenseFormValues', () => {
       occurredOn: '2026-08-05',
       recurrenceType: 'indefinite',
       recurrenceMonths: null,
+      occurrenceAmountOverrides: null,
       comment: 'Apartamento',
       categoryId: 'category-1',
       paymentMethodId: 'payment-method-1',
@@ -94,7 +98,20 @@ describe('toCreateExpenseRequest', () => {
       paymentMethodId: 'payment-method-1',
       tagIds: ['tag-1', 'tag-2'],
       comment: 'Apartamento',
+      occurrenceAmountOverrides: null,
     })
+  })
+
+  it('should keep occurrence overrides for fixed recurrence', () => {
+    expect(
+      toCreateExpenseRequest(
+        makeFormValues({
+          recurrenceType: 'fixed',
+          recurrenceMonths: 3,
+          occurrenceAmountOverrides: { '2026-08': 3400 },
+        }),
+      ).occurrenceAmountOverrides,
+    ).toEqual({ '2026-08': 3400 })
   })
 
   it('should map a blank comment to null', () => {
@@ -117,6 +134,7 @@ describe('toUpdateExpenseRequest', () => {
       paymentMethodId: 'payment-method-1',
       tagIds: ['tag-1', 'tag-2'],
       comment: 'Apartamento',
+      occurrenceAmountOverrides: null,
     })
   })
 })

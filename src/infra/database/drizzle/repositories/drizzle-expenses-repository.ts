@@ -1,6 +1,7 @@
 import { eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'expo-crypto'
 
+import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 import { expenses } from '@/src/infra/database/drizzle/schema/expenses'
@@ -8,6 +9,7 @@ import { ExpenseMapper } from '@/src/infra/database/drizzle/mappers/expense-mapp
 import type { ExpenseRow } from '@/src/infra/database/drizzle/mappers/expense-mapper'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
+import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
 
 export class DrizzleExpensesRepository implements ExpensesRepository {
   constructor(
@@ -60,6 +62,9 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
         categoryId: expense.categoryId,
         paymentMethodId: expense.paymentMethodId,
         comment: expense.comment ?? null,
+        occurrenceAmountOverrides: serializeOccurrenceAmountOverrides(
+          expense.occurrenceAmountOverrides,
+        ),
         createdAt: now,
         updatedAt: now,
       })
@@ -78,6 +83,10 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
     }
 
     const now = new Date().toISOString()
+    const nextOverrides =
+      expense.occurrenceAmountOverrides !== undefined
+        ? expense.occurrenceAmountOverrides
+        : current.occurrenceAmountOverrides
 
     const [row] = await this.db
       .update(expenses)
@@ -94,6 +103,8 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
         paymentMethodId: expense.paymentMethodId,
         comment:
           expense.comment !== undefined ? expense.comment : current.comment,
+        occurrenceAmountOverrides:
+          serializeOccurrenceAmountOverrides(nextOverrides),
         updatedAt: now,
       })
       .where(eq(expenses.id, id))
@@ -166,6 +177,9 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
   async sumByMonth(yearMonth: string): Promise<number> {
     const items = await this.listByMonth(yearMonth)
 
-    return items.reduce((total, expense) => total + expense.amountCents, 0)
+    return items.reduce(
+      (total, expense) => total + amountForMonth(expense, yearMonth),
+      0,
+    )
   }
 }

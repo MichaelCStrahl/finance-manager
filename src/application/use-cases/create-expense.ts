@@ -12,6 +12,7 @@ export interface CreateExpenseUseCaseRequest {
   categoryId: string
   paymentMethodId: string
   comment?: string | null
+  occurrenceAmountOverrides?: Record<string, number> | null
   tagIds?: string[]
 }
 
@@ -36,6 +37,7 @@ export class CreateExpenseUseCase {
     categoryId,
     paymentMethodId,
     comment,
+    occurrenceAmountOverrides,
     tagIds,
   }: CreateExpenseUseCaseRequest): Promise<CreateExpenseUseCaseResponse> {
     const category = await this.categoriesRepository.findById(categoryId)
@@ -70,6 +72,8 @@ export class CreateExpenseUseCase {
       categoryId,
       paymentMethodId,
       comment,
+      occurrenceAmountOverrides:
+        recurrenceType === 'fixed' ? (occurrenceAmountOverrides ?? null) : null,
       tagIds: uniqueTagIds,
     })
 

@@ -30,6 +30,7 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
   paymentMethodOptions,
   tagIds,
   tagOptions,
+  fixedInstallment,
   isSubmitting,
   isDeleting,
   submitTitle,
@@ -68,6 +69,8 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
         namePlaceholder="Ex.: Aluguel"
         name={name}
         nameError={nameError}
+        showAmountField={fixedInstallment.showMainAmountField}
+        amountLabel="Valor"
         amountCents={amountCents}
         amountError={amountError}
         occurredOnDraft={occurredOnDraft}
@@ -85,10 +88,13 @@ export const ExpenseView: FC<ExpenseViewModel> = ({
         recurrenceTypeError={recurrenceTypeError}
         recurrenceMonths={recurrenceMonths}
         recurrenceMonthsError={recurrenceMonthsError}
+        amountError={amountError}
         recurrenceOptions={recurrenceOptions}
+        fixedInstallment={fixedInstallment}
         onChangeRecurrenceType={onChangeRecurrenceType}
         onChangeRecurrenceMonths={onChangeRecurrenceMonths}
         onBlurRecurrenceMonths={onBlurRecurrenceMonths}
+        onBlurAmount={onBlurAmount}
       />
 
       <ExpenseFieldsView

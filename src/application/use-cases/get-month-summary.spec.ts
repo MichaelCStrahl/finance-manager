@@ -86,4 +86,41 @@ describe('Get Month Summary Use Case', () => {
       balanceCents: -50000,
     })
   })
+
+  it('should use installment amounts for fixed recurrence in the summary', async () => {
+    await inMemoryIncomesRepository.create({
+      name: 'Freela',
+      amountCents: 10000,
+      occurredOn: '2026-07-01',
+      recurrenceType: 'once',
+    })
+
+    await inMemoryExpensesRepository.create({
+      name: 'Compra 3x',
+      amountCents: 3333,
+      occurredOn: '2026-07-01',
+      recurrenceType: 'fixed',
+      recurrenceMonths: 3,
+      occurrenceAmountOverrides: { '2026-09': 3334 },
+      categoryId: 'category-1',
+      paymentMethodId: 'payment-1',
+    })
+
+    const july = await sut.execute({ yearMonth: '2026-07' })
+    const september = await sut.execute({ yearMonth: '2026-09' })
+
+    expect(july).toEqual({
+      yearMonth: '2026-07',
+      totalIncomeCents: 10000,
+      totalExpenseCents: 3333,
+      balanceCents: 6667,
+    })
+
+    expect(september).toEqual({
+      yearMonth: '2026-09',
+      totalIncomeCents: 0,
+      totalExpenseCents: 3334,
+      balanceCents: -3334,
+    })
+  })
 })

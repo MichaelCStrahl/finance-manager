@@ -29,6 +29,7 @@ import { toExpenseSubmitErrorMessage } from '@/src/presentation/transaction/expe
 import type { AppSelectOption } from '@/src/shared/components/app-select-field/app-select-field'
 import { toSharedForm } from '@/src/shared/hooks/use-transaction-form-fields/helpers/to-shared-form'
 import { useTransactionFormFields } from '@/src/shared/hooks/use-transaction-form-fields/useTransactionFormFields'
+import { useFixedInstallmentFields } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
 
 export type { ExpenseViewModel } from '@/src/presentation/transaction/expense/expense.types'
 
@@ -63,6 +64,20 @@ export const useExpenseViewModel = ({
     form: toSharedForm(form),
     isActive,
     defaultOccurredOn: entry?.occurredOn ?? initialOccurredOn,
+  })
+
+  const fixedInstallment = useFixedInstallmentFields({
+    isActive,
+    isEditing: entry != null,
+    entryKey: entry?.id ?? 'new',
+    yearMonth,
+    amountCents: fields.amountCents,
+    recurrenceType: fields.recurrenceType,
+    recurrenceMonths: fields.recurrenceMonths,
+    occurredOn: fields.occurredOn,
+    occurrenceAmountOverrides: fields.occurrenceAmountOverrides,
+    onChangeAmountCents: fields.onChangeAmountCents,
+    onChangeOccurrenceAmountOverrides: fields.onChangeOccurrenceAmountOverrides,
   })
 
   const categoryId = form.watch('categoryId')
@@ -280,6 +295,7 @@ export const useExpenseViewModel = ({
     paymentMethodOptions,
     tagIds,
     tagOptions,
+    fixedInstallment,
     isSubmitting,
     isDeleting,
     submitTitle: entry ? 'Salvar' : 'Cadastrar',

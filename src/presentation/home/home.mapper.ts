@@ -20,6 +20,7 @@ export const toHomeEntries = (
     occurredOn: income.occurredOn,
     recurrenceType: income.recurrenceType,
     recurrenceMonths: income.recurrenceMonths,
+    occurrenceAmountOverrides: income.occurrenceAmountOverrides,
     comment: income.comment,
   }))
 
@@ -31,6 +32,7 @@ export const toHomeEntries = (
     occurredOn: expense.occurredOn,
     recurrenceType: expense.recurrenceType,
     recurrenceMonths: expense.recurrenceMonths,
+    occurrenceAmountOverrides: expense.occurrenceAmountOverrides,
     comment: expense.comment,
     categoryId: expense.categoryId,
     paymentMethodId: expense.paymentMethodId,

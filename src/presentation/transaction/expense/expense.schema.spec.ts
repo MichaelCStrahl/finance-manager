@@ -7,6 +7,7 @@ describe('expenseFormSchema', () => {
     occurredOn: '2026-08-01',
     recurrenceType: 'once' as const,
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: '',
     categoryId: 'category-1',
     paymentMethodId: 'payment-method-1',

@@ -18,6 +18,7 @@ function makeFormValues(
     occurredOn: '2026-08-26',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: '  Pagamento extra  ',
     ...overrides,
   }
@@ -33,6 +34,7 @@ function makeIncomeEntry(
     occurredOn: '2026-08-01',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: 'Mensal',
     ...overrides,
   }
@@ -46,6 +48,7 @@ describe('toIncomeDefaultValues', () => {
       occurredOn: currentIsoDate(),
       recurrenceType: 'once',
       recurrenceMonths: null,
+      occurrenceAmountOverrides: null,
       comment: '',
     })
   })
@@ -59,6 +62,7 @@ describe('toIncomeFormValues', () => {
       occurredOn: '2026-08-01',
       recurrenceType: 'once',
       recurrenceMonths: null,
+      occurrenceAmountOverrides: null,
       comment: 'Mensal',
     })
   })
@@ -79,6 +83,7 @@ describe('toCreateIncomeRequest', () => {
       recurrenceType: 'once',
       recurrenceMonths: null,
       comment: 'Pagamento extra',
+      occurrenceAmountOverrides: null,
     })
   })
 
@@ -113,6 +118,7 @@ describe('toUpdateIncomeRequest', () => {
       recurrenceType: 'once',
       recurrenceMonths: null,
       comment: 'Pagamento extra',
+      occurrenceAmountOverrides: null,
     })
   })
 })

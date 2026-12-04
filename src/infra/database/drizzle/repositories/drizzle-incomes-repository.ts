@@ -1,11 +1,13 @@
 import { eq, sql } from 'drizzle-orm'
 import { randomUUID } from 'expo-crypto'
 
+import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 import { incomes } from '@/src/infra/database/drizzle/schema/incomes'
 import { IncomeMapper } from '@/src/infra/database/drizzle/mappers/income-mapper'
 import { IncomesRepository } from '@/src/application/repositories/incomes-repository'
+import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
 
 export class DrizzleIncomesRepository implements IncomesRepository {
   constructor(private db: DrizzleDb) { }
@@ -23,6 +25,9 @@ export class DrizzleIncomesRepository implements IncomesRepository {
         recurrenceType: income.recurrenceType,
         recurrenceMonths: income.recurrenceMonths ?? null,
         comment: income.comment ?? null,
+        occurrenceAmountOverrides: serializeOccurrenceAmountOverrides(
+          income.occurrenceAmountOverrides,
+        ),
         createdAt: now,
         updatedAt: now,
       })
@@ -39,6 +44,10 @@ export class DrizzleIncomesRepository implements IncomesRepository {
     }
 
     const now = new Date().toISOString()
+    const nextOverrides =
+      income.occurrenceAmountOverrides !== undefined
+        ? income.occurrenceAmountOverrides
+        : current.occurrenceAmountOverrides
 
     const [row] = await this.db
       .update(incomes)
@@ -53,6 +62,8 @@ export class DrizzleIncomesRepository implements IncomesRepository {
             : current.recurrenceMonths,
         comment:
           income.comment !== undefined ? income.comment : current.comment,
+        occurrenceAmountOverrides:
+          serializeOccurrenceAmountOverrides(nextOverrides),
         updatedAt: now,
       })
       .where(eq(incomes.id, id))
@@ -96,6 +107,9 @@ export class DrizzleIncomesRepository implements IncomesRepository {
   async sumByMonth(yearMonth: string): Promise<number> {
     const items = await this.listByMonth(yearMonth)
 
-    return items.reduce((total, income) => total + income.amountCents, 0)
+    return items.reduce(
+      (total, income) => total + amountForMonth(income, yearMonth),
+      0,
+    )
   }
 }

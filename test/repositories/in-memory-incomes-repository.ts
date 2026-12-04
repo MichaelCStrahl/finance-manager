@@ -1,3 +1,4 @@
+import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import { IncomesRepository } from '@/src/application/repositories/incomes-repository'
 
@@ -12,6 +13,7 @@ export class InMemoryIncomesRepository implements IncomesRepository {
       ...income,
       recurrenceMonths: income.recurrenceMonths ?? null,
       comment: income.comment ?? null,
+      occurrenceAmountOverrides: income.occurrenceAmountOverrides ?? null,
       createdAt: now,
       updatedAt: now,
     }
@@ -41,6 +43,10 @@ export class InMemoryIncomesRepository implements IncomesRepository {
           : current.recurrenceMonths,
       comment:
         income.comment !== undefined ? income.comment : current.comment,
+      occurrenceAmountOverrides:
+        income.occurrenceAmountOverrides !== undefined
+          ? income.occurrenceAmountOverrides
+          : current.occurrenceAmountOverrides,
       updatedAt: now,
     }
 
@@ -70,6 +76,9 @@ export class InMemoryIncomesRepository implements IncomesRepository {
   async sumByMonth(yearMonth: string): Promise<number> {
     const incomes = await this.listByMonth(yearMonth)
 
-    return incomes.reduce((total, income) => total + income.amountCents, 0)
+    return incomes.reduce(
+      (total, income) => total + amountForMonth(income, yearMonth),
+      0,
+    )
   }
 }

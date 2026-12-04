@@ -10,6 +10,7 @@ function makeIncomeEntry(): HomeIncomeEntry {
     occurredOn: '2026-08-01',
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: null,
   }
 }
@@ -23,6 +24,7 @@ function makeExpenseEntry(): HomeExpenseEntry {
     occurredOn: '2026-08-05',
     recurrenceType: 'indefinite',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: null,
     categoryId: 'category-1',
     paymentMethodId: 'payment-method-1',

@@ -1,4 +1,5 @@
 import type { TransactionFormFieldsViewModel } from '@/src/shared/hooks/use-transaction-form-fields/use-transaction-form-fields.types'
+import type { FixedInstallmentFieldsViewModel } from '@/src/shared/hooks/use-fixed-installment-fields/useFixedInstallmentFields'
 
 export type IncomeFormEntry = {
   id: string
@@ -7,6 +8,7 @@ export type IncomeFormEntry = {
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
+  occurrenceAmountOverrides: Record<string, number> | null
   comment: string | null
 }
 
@@ -19,6 +21,7 @@ export type IncomeViewModelParams = {
 }
 
 export type IncomeViewModel = TransactionFormFieldsViewModel & {
+  fixedInstallment: FixedInstallmentFieldsViewModel
   isSubmitting: boolean
   isDeleting: boolean
   submitTitle: string

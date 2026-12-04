@@ -6,6 +6,7 @@ export type TransactionFormFieldsValues = {
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
+  occurrenceAmountOverrides: Record<string, number> | null
   comment: string
 }
 
@@ -14,12 +15,14 @@ export type TransactionFormFieldsViewModel = {
   nameError?: string
   amountCents: number
   amountError?: string
+  occurredOn: string
   occurredOnDraft: string
   occurredOnError?: string
   recurrenceType: RecurrenceType
   recurrenceTypeError?: string
   recurrenceMonths: number | null
   recurrenceMonthsError?: string
+  occurrenceAmountOverrides: Record<string, number> | null
   recurrenceOptions: AppSelectOption<RecurrenceType>[]
   comment: string
   commentError?: string
@@ -32,6 +35,9 @@ export type TransactionFormFieldsViewModel = {
   onChangeRecurrenceType: (value: RecurrenceType) => void
   onChangeRecurrenceMonths: (value: string) => void
   onBlurRecurrenceMonths: () => void
+  onChangeOccurrenceAmountOverrides: (
+    overrides: Record<string, number> | null,
+  ) => void
   onChangeComment: (value: string) => void
   onBlurComment: () => void
 }

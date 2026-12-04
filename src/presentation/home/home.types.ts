@@ -9,6 +9,7 @@ type HomeEntryBase = {
   occurredOn: string
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
+  occurrenceAmountOverrides: Record<string, number> | null
   comment: string | null
 }
 

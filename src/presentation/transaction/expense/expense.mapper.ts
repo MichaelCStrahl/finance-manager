@@ -16,6 +16,7 @@ export const toExpenseDefaultValues = (
     occurredOn,
     recurrenceType: 'once',
     recurrenceMonths: null,
+    occurrenceAmountOverrides: null,
     comment: '',
     categoryId: '',
     paymentMethodId: '',
@@ -32,6 +33,7 @@ export const toExpenseFormValues = (
     occurredOn: entry.occurredOn,
     recurrenceType: entry.recurrenceType,
     recurrenceMonths: entry.recurrenceMonths,
+    occurrenceAmountOverrides: entry.occurrenceAmountOverrides,
     comment: entry.comment ?? '',
     categoryId: entry.categoryId,
     paymentMethodId: entry.paymentMethodId,
@@ -52,6 +54,10 @@ export const toCreateExpenseRequest = (
     paymentMethodId: values.paymentMethodId,
     tagIds: values.tagIds,
     comment: blankToNull(values.comment),
+    occurrenceAmountOverrides:
+      values.recurrenceType === 'fixed'
+        ? values.occurrenceAmountOverrides
+        : null,
   }
 }
 

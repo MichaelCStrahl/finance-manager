@@ -13,6 +13,7 @@ export interface UpdateExpenseUseCaseRequest {
   categoryId: string
   paymentMethodId: string
   comment?: string | null
+  occurrenceAmountOverrides?: Record<string, number> | null
   tagIds?: string[]
 }
 
@@ -38,6 +39,7 @@ export class UpdateExpenseUseCase {
     categoryId,
     paymentMethodId,
     comment,
+    occurrenceAmountOverrides,
     tagIds,
   }: UpdateExpenseUseCaseRequest): Promise<UpdateExpenseUseCaseResponse> {
     const existingExpense = await this.expensesRepository.findById(id)
@@ -79,6 +81,8 @@ export class UpdateExpenseUseCase {
       categoryId,
       paymentMethodId,
       comment,
+      occurrenceAmountOverrides:
+        recurrenceType === 'fixed' ? (occurrenceAmountOverrides ?? null) : null,
       tagIds: uniqueTagIds,
     })
 

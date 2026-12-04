@@ -10,6 +10,8 @@ export const incomes = sqliteTable('incomes', {
   }).notNull(),
   recurrenceMonths: integer('recurrenceMonths'),
   comment: text('comment'),
+  /** JSON map YYYY-MM → amountCents for fixed installment exceptions. */
+  occurrenceAmountOverrides: text('occurrenceAmountOverrides'),
   createdAt: text('createdAt').notNull(),
   updatedAt: text('updatedAt').notNull(),
 })

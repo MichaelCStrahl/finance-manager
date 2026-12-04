@@ -42,6 +42,8 @@ export const useTransactionFormFields = ({
   const amountCents = watch('amountCents')
   const recurrenceType = watch('recurrenceType')
   const recurrenceMonths = watch('recurrenceMonths')
+  const occurrenceAmountOverrides = watch('occurrenceAmountOverrides')
+  const occurredOn = watch('occurredOn')
   const comment = watch('comment')
 
   useEffect(() => {
@@ -115,6 +117,7 @@ export const useTransactionFormFields = ({
 
     if (nextType !== 'fixed') {
       setValue('recurrenceMonths', null, { shouldValidate: true })
+      setValue('occurrenceAmountOverrides', null, { shouldDirty: true })
     }
   }
 
@@ -125,6 +128,13 @@ export const useTransactionFormFields = ({
       shouldDirty: true,
       shouldValidate: !!errors.recurrenceMonths,
     })
+    setValue('occurrenceAmountOverrides', null, { shouldDirty: true })
+  }
+
+  const onChangeOccurrenceAmountOverrides = (
+    overrides: Record<string, number> | null,
+  ) => {
+    setValue('occurrenceAmountOverrides', overrides, { shouldDirty: true })
   }
 
   const onBlurRecurrenceMonths = () => {
@@ -147,12 +157,14 @@ export const useTransactionFormFields = ({
     nameError: errors.name?.message,
     amountCents,
     amountError: errors.amountCents?.message,
+    occurredOn,
     occurredOnDraft: dateDraft,
     occurredOnError: errors.occurredOn?.message,
     recurrenceType,
     recurrenceTypeError: errors.recurrenceType?.message,
     recurrenceMonths,
     recurrenceMonthsError: errors.recurrenceMonths?.message,
+    occurrenceAmountOverrides,
     recurrenceOptions: getRecurrenceOptions(),
     comment,
     commentError: errors.comment?.message,
@@ -165,6 +177,7 @@ export const useTransactionFormFields = ({
     onChangeRecurrenceType,
     onChangeRecurrenceMonths,
     onBlurRecurrenceMonths,
+    onChangeOccurrenceAmountOverrides,
     onChangeComment,
     onBlurComment,
     syncOccurredOn,
