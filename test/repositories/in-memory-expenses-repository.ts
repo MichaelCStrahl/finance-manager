@@ -127,6 +127,10 @@ export class InMemoryExpensesRepository implements ExpensesRepository {
     await this.expensesTagsRepository.deleteManyByExpenseId(id)
   }
 
+  async listAll(): Promise<Expense[]> {
+    return Promise.all(this.items.map((item) => this.hydrate(item)))
+  }
+
   async listByMonth(yearMonth: string): Promise<Expense[]> {
     const expenses = this.items.filter((expense) =>
       isActiveInMonth(expense, yearMonth),

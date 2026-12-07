@@ -9,6 +9,11 @@ export function isLikelySqliteBackupFileName(fileName: string): boolean {
     return false
   }
 
+  // App CSV exports also contain "finance-manager" in the file name.
+  if (normalized.endsWith('.csv')) {
+    return false
+  }
+
   if (
     normalized.endsWith('.db') ||
     normalized.endsWith('.sqlite') ||

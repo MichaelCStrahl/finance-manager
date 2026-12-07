@@ -12,8 +12,12 @@ describe('isLikelySqliteBackupFileName', () => {
     )
   })
 
-  it('rejects unrelated files', () => {
+  it('rejects unrelated files and app csv exports', () => {
     expect(isLikelySqliteBackupFileName('export.csv')).toBe(false)
+    expect(
+      isLikelySqliteBackupFileName('finance-manager-export-2026-01-01.csv'),
+    ).toBe(false)
     expect(isLikelySqliteBackupFileName('photo.jpg')).toBe(false)
   })
 })
+

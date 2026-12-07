@@ -69,6 +69,10 @@ export class InMemoryIncomesRepository implements IncomesRepository {
     this.items.splice(index, 1)
   }
 
+  async listAll(): Promise<Income[]> {
+    return [...this.items]
+  }
+
   async listByMonth(yearMonth: string): Promise<Income[]> {
     return this.items.filter((income) => isActiveInMonth(income, yearMonth))
   }

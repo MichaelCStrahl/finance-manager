@@ -11,6 +11,10 @@ export class InMemoryExpensesTagsRepository implements ExpensesTagsRepository {
     return this.items.filter((item) => item.tagId === tagId)
   }
 
+  async listAll(): Promise<ExpenseTag[]> {
+    return [...this.items]
+  }
+
   async createMany(expenseTags: CreateExpenseTagData[]): Promise<void> {
     this.items.push(...expenseTags)
   }

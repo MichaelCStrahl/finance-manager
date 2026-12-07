@@ -26,6 +26,12 @@ export class DrizzleExpensesTagsRepository implements ExpensesTagsRepository {
     return rows.map(ExpenseTagMapper.toDomain)
   }
 
+  async listAll(): Promise<ExpenseTag[]> {
+    const rows = await this.db.select().from(expenseTags)
+
+    return rows.map(ExpenseTagMapper.toDomain)
+  }
+
   async createMany(items: CreateExpenseTagData[]): Promise<void> {
     if (items.length === 0) {
       return

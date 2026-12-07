@@ -149,6 +149,12 @@ export class DrizzleExpensesRepository implements ExpensesRepository {
     await this.expensesTagsRepository.deleteManyByExpenseId(id)
   }
 
+  async listAll(): Promise<Expense[]> {
+    const rows = await this.db.select().from(expenses)
+
+    return Promise.all(rows.map((row) => this.hydrate(row)))
+  }
+
   async listByMonth(yearMonth: string): Promise<Expense[]> {
     const rows = await this.db
       .select()

@@ -93,6 +93,12 @@ export class DrizzleIncomesRepository implements IncomesRepository {
     }
   }
 
+  async listAll(): Promise<Income[]> {
+    const rows = await this.db.select().from(incomes)
+
+    return rows.map(IncomeMapper.toDomain)
+  }
+
   async listByMonth(yearMonth: string): Promise<Income[]> {
     const rows = await this.db
       .select()

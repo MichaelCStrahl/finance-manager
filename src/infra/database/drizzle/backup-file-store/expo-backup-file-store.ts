@@ -200,6 +200,8 @@ export class ExpoBackupFileStore implements BackupFileStore {
     this.createSafetyCopyOfLiveDatabase()
 
     try {
+      // TODO: extract tryDeleteDatabase(name) to remove nested try/catch noise
+      // in replace / safety-copy / restore-safety paths.
       try {
         deleteDatabaseSync(DATABASE_NAME)
       } catch {
