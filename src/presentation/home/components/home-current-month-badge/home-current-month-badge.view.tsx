@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { Pressable, Text } from 'react-native'
-import { Calendar } from 'lucide-react-native'
+import { Undo2 } from 'lucide-react-native'
 
 import { colors } from '@/src/shared/theme/colors'
 
@@ -33,8 +33,8 @@ export const HomeCurrentMonthBadgeView: FC<HomeCurrentMonthBadgeViewProps> = ({
         pressed && homeCurrentMonthBadgeStyles.buttonPressed,
       ]}
     >
-      <Calendar size={14} color={colors.text.primary} />
-      <Text style={homeCurrentMonthBadgeStyles.label}>Mês atual</Text>
+      <Undo2 size={14} color={colors.text.primary} />
+      <Text style={homeCurrentMonthBadgeStyles.label}>Ir ao mês atual</Text>
     </Pressable>
   )
 }

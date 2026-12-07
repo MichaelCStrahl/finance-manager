@@ -18,6 +18,12 @@ export type FixedInstallmentUiState = {
   activeInstallment: FixedInstallment | null
 }
 
+const FIXED_INSTALLMENT_LABEL = {
+  parcelAmount: 'Valor da parcela',
+  useEqualParcels: 'Usar parcelas iguais',
+  customizeParcels: 'Personalizar parcelas',
+} as const
+
 export function resolveFixedInstallmentUiState(params: {
   recurrenceType: RecurrenceType
   recurrenceMonths: number | null
@@ -64,10 +70,12 @@ export function resolveFixedInstallmentUiState(params: {
     showCustomizeInstallments,
     isCustomizingInstallments,
     monthAmountLabel,
-    parcelAmountLabel: showBaseParcelAmount ? 'Valor da parcela' : null,
+    parcelAmountLabel: showBaseParcelAmount
+      ? FIXED_INSTALLMENT_LABEL.parcelAmount
+      : null,
     customizeToggleLabel: isCustomizingInstallments
-      ? 'Usar parcelas iguais'
-      : 'Personalizar parcelas',
+      ? FIXED_INSTALLMENT_LABEL.useEqualParcels
+      : FIXED_INSTALLMENT_LABEL.customizeParcels,
     activeInstallment,
   }
 }

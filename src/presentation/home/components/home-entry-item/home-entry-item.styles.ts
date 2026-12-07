@@ -5,7 +5,7 @@ import { colors } from '@/src/shared/theme/colors'
 export const homeEntryItemStyles = StyleSheet.create({
   container: {
     backgroundColor: colors.shape,
-    borderRadius: 6,
+    borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 14,
     flexDirection: 'row',
@@ -14,7 +14,26 @@ export const homeEntryItemStyles = StyleSheet.create({
     gap: 12,
   },
   pressed: {
-    opacity: 0.7,
+    opacity: 0.85,
+  },
+  leading: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    flex: 1,
+    gap: 12,
+  },
+  iconWrap: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconWrapIncome: {
+    backgroundColor: colors.incomeSoft,
+  },
+  iconWrapExpense: {
+    backgroundColor: colors.expenseSoft,
   },
   info: {
     flex: 1,

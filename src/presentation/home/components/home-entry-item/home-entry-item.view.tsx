@@ -1,5 +1,8 @@
 import { FC } from 'react'
 import { Pressable, Text, View } from 'react-native'
+import { ArrowDown, ArrowUp } from 'lucide-react-native'
+
+import { colors } from '@/src/shared/theme/colors'
 
 import type { HomeEntryItemPresentation } from '@/src/presentation/home/helpers/to-home-entry-item-presentation'
 
@@ -14,6 +17,9 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
   presentation,
   onPress,
 }) => {
+  const Icon = presentation.isIncome ? ArrowUp : ArrowDown
+  const iconColor = presentation.isIncome ? colors.income : colors.expense
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -24,46 +30,58 @@ export const HomeEntryItemView: FC<HomeEntryItemViewProps> = ({
         pressed && homeEntryItemStyles.pressed,
       ]}
     >
-      <View style={homeEntryItemStyles.info}>
-        <Text style={homeEntryItemStyles.name}>{presentation.name}</Text>
-        <Text style={homeEntryItemStyles.meta}>{presentation.meta}</Text>
+      <View style={homeEntryItemStyles.leading}>
+        <View
+          style={[
+            homeEntryItemStyles.iconWrap,
+            presentation.isIncome && homeEntryItemStyles.iconWrapIncome,
+            !presentation.isIncome && homeEntryItemStyles.iconWrapExpense,
+          ]}
+        >
+          <Icon size={18} color={iconColor} strokeWidth={2.5} />
+        </View>
 
-        {presentation.tagChips.length > 0 && (
-          <View style={homeEntryItemStyles.tagsRow}>
-            {presentation.tagChips.map((tagChip) => (
-              <View
-                key={tagChip.name}
-                style={[
-                  homeEntryItemStyles.tagChip,
-                  { backgroundColor: tagChip.backgroundColor },
-                ]}
-              >
-                <Text
+        <View style={homeEntryItemStyles.info}>
+          <Text style={homeEntryItemStyles.name}>{presentation.name}</Text>
+          <Text style={homeEntryItemStyles.meta}>{presentation.meta}</Text>
+
+          {presentation.tagChips.length > 0 && (
+            <View style={homeEntryItemStyles.tagsRow}>
+              {presentation.tagChips.map((tagChip) => (
+                <View
+                  key={tagChip.name}
                   style={[
-                    homeEntryItemStyles.tagChipText,
-                    { color: tagChip.textColor },
+                    homeEntryItemStyles.tagChip,
+                    { backgroundColor: tagChip.backgroundColor },
                   ]}
                 >
-                  {tagChip.name}
-                </Text>
-              </View>
-            ))}
+                  <Text
+                    style={[
+                      homeEntryItemStyles.tagChipText,
+                      { color: tagChip.textColor },
+                    ]}
+                  >
+                    {tagChip.name}
+                  </Text>
+                </View>
+              ))}
 
-            {presentation.tagOverflowCount > 0 && (
-              <View style={homeEntryItemStyles.tagChipOverflow}>
-                <Text style={homeEntryItemStyles.tagChipOverflowText}>
-                  +{presentation.tagOverflowCount}
-                </Text>
-              </View>
-            )}
-          </View>
-        )}
+              {presentation.tagOverflowCount > 0 && (
+                <View style={homeEntryItemStyles.tagChipOverflow}>
+                  <Text style={homeEntryItemStyles.tagChipOverflowText}>
+                    +{presentation.tagOverflowCount}
+                  </Text>
+                </View>
+              )}
+            </View>
+          )}
 
-        {presentation.comment != null && (
-          <Text style={homeEntryItemStyles.comment} numberOfLines={2}>
-            {presentation.comment}
-          </Text>
-        )}
+          {presentation.comment != null && (
+            <Text style={homeEntryItemStyles.comment} numberOfLines={2}>
+              {presentation.comment}
+            </Text>
+          )}
+        </View>
       </View>
 
       <Text

@@ -8,7 +8,7 @@ export const homeSummaryStyles = StyleSheet.create({
     paddingHorizontal: 24,
     paddingTop: 8,
     paddingBottom: 28,
-    gap: 20,
+    gap: 16,
   },
   containerCompact: {
     paddingBottom: 16,
@@ -26,7 +26,16 @@ export const homeSummaryStyles = StyleSheet.create({
     fontWeight: '600',
     textTransform: 'capitalize',
   },
-  totalBlock: {
+  totalCard: {
+    backgroundColor: colors.total,
+    borderRadius: 8,
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    gap: 8,
+  },
+  totalCardCompact: {
+    paddingHorizontal: 16,
+    paddingVertical: 14,
     gap: 6,
   },
   totalHeaderRow: {
@@ -37,24 +46,20 @@ export const homeSummaryStyles = StyleSheet.create({
     minHeight: 28,
   },
   totalLabel: {
-    color: colors.text.secondary,
+    color: colors.text.inverse,
     fontSize: 14,
+    opacity: 0.9,
   },
   totalValue: {
-    color: colors.text.primary,
+    color: colors.text.inverse,
     fontSize: 32,
     fontWeight: '700',
   },
   totalValueCompact: {
     fontSize: 28,
   },
-  divider: {
-    height: StyleSheet.hairlineWidth,
-    backgroundColor: colors.border,
-  },
   statsRow: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    gap: 24,
+    gap: 12,
   },
 })

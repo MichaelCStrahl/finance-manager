@@ -20,6 +20,9 @@ export type HistoryViewModel = {
   categoryId: string | null
   tagId: string | null
   paymentMethodId: string | null
+  draftCategoryId: string | null
+  draftTagId: string | null
+  draftPaymentMethodId: string | null
   categoryOptions: AppSelectOption[]
   tagOptions: AppSelectOption[]
   paymentMethodOptions: AppSelectOption[]
@@ -43,12 +46,13 @@ export type HistoryViewModel = {
   onFilterExpense: () => void
   onClearKindFilter: () => void
   onChangeSearchQuery: (value: string) => void
-  onChangeCategoryId: (value: string) => void
-  onChangeTagId: (value: string) => void
-  onChangePaymentMethodId: (value: string) => void
+  onChangeDraftCategoryId: (value: string) => void
+  onChangeDraftTagId: (value: string) => void
+  onChangeDraftPaymentMethodId: (value: string) => void
   onOpenAdvancedFilters: () => void
   onCloseAdvancedFilters: () => void
-  onClearAdvancedFilters: () => void
+  onClearAdvancedFiltersDraft: () => void
+  onApplyAdvancedFilters: () => void
   onClearFilters: () => void
   monthSwipeGesture: PanGesture
 }

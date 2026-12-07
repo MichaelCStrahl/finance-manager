@@ -14,6 +14,7 @@ import type {
   HistorySummary,
   HistoryViewModel,
 } from '@/src/presentation/history/history.types'
+import { createEmptyAdvancedHistoryFilters } from '@/src/presentation/history/helpers/create-empty-advanced-history-filters'
 import { createEmptyHistoryFilters } from '@/src/presentation/history/helpers/create-empty-history-filters'
 import { filterHistoryEntries } from '@/src/presentation/history/helpers/filter-history-entries'
 import { getHistoryEmptyListMessage } from '@/src/presentation/history/helpers/get-history-empty-list-message'
@@ -44,6 +45,11 @@ export const useHistoryViewModel = (): HistoryViewModel => {
   const [categoryId, setCategoryId] = useState<string | null>(null)
   const [tagId, setTagId] = useState<string | null>(null)
   const [paymentMethodId, setPaymentMethodId] = useState<string | null>(null)
+  const [draftCategoryId, setDraftCategoryId] = useState<string | null>(null)
+  const [draftTagId, setDraftTagId] = useState<string | null>(null)
+  const [draftPaymentMethodId, setDraftPaymentMethodId] = useState<
+    string | null
+  >(null)
   const [categoryOptions, setCategoryOptions] = useState<AppSelectOption[]>([])
   const [tagOptions, setTagOptions] = useState<AppSelectOption[]>([])
   const [paymentMethodOptions, setPaymentMethodOptions] = useState<
@@ -125,11 +131,17 @@ export const useHistoryViewModel = (): HistoryViewModel => {
 
   useEffect(() => {
     const emptyFilters = createEmptyHistoryFilters()
+    const emptyAdvancedFilters = createEmptyAdvancedHistoryFilters()
+
     setKindFilter(emptyFilters.kind)
     setSearchQuery(emptyFilters.searchQuery)
-    setCategoryId(emptyFilters.categoryId)
-    setTagId(emptyFilters.tagId)
-    setPaymentMethodId(emptyFilters.paymentMethodId)
+    setCategoryId(emptyAdvancedFilters.categoryId)
+    setTagId(emptyAdvancedFilters.tagId)
+    setPaymentMethodId(emptyAdvancedFilters.paymentMethodId)
+    setDraftCategoryId(emptyAdvancedFilters.categoryId)
+    setDraftTagId(emptyAdvancedFilters.tagId)
+    setDraftPaymentMethodId(emptyAdvancedFilters.paymentMethodId)
+    setIsAdvancedFiltersOpen(false)
   }, [yearMonth])
 
   const reload = () => {
@@ -179,19 +191,22 @@ export const useHistoryViewModel = (): HistoryViewModel => {
     setSearchQuery(value)
   }
 
-  const onChangeCategoryId = (value: string) => {
-    setCategoryId(parseHistoryFilterSelectValue(value))
+  const onChangeDraftCategoryId = (value: string) => {
+    setDraftCategoryId(parseHistoryFilterSelectValue(value))
   }
 
-  const onChangeTagId = (value: string) => {
-    setTagId(parseHistoryFilterSelectValue(value))
+  const onChangeDraftTagId = (value: string) => {
+    setDraftTagId(parseHistoryFilterSelectValue(value))
   }
 
-  const onChangePaymentMethodId = (value: string) => {
-    setPaymentMethodId(parseHistoryFilterSelectValue(value))
+  const onChangeDraftPaymentMethodId = (value: string) => {
+    setDraftPaymentMethodId(parseHistoryFilterSelectValue(value))
   }
 
   const onOpenAdvancedFilters = () => {
+    setDraftCategoryId(categoryId)
+    setDraftTagId(tagId)
+    setDraftPaymentMethodId(paymentMethodId)
     setIsAdvancedFiltersOpen(true)
   }
 
@@ -199,19 +214,32 @@ export const useHistoryViewModel = (): HistoryViewModel => {
     setIsAdvancedFiltersOpen(false)
   }
 
-  const onClearAdvancedFilters = () => {
-    setCategoryId(null)
-    setTagId(null)
-    setPaymentMethodId(null)
+  const onClearAdvancedFiltersDraft = () => {
+    const emptyAdvancedFilters = createEmptyAdvancedHistoryFilters()
+    setDraftCategoryId(emptyAdvancedFilters.categoryId)
+    setDraftTagId(emptyAdvancedFilters.tagId)
+    setDraftPaymentMethodId(emptyAdvancedFilters.paymentMethodId)
+  }
+
+  const onApplyAdvancedFilters = () => {
+    setCategoryId(draftCategoryId)
+    setTagId(draftTagId)
+    setPaymentMethodId(draftPaymentMethodId)
+    setIsAdvancedFiltersOpen(false)
   }
 
   const onClearFilters = () => {
     const emptyFilters = createEmptyHistoryFilters()
+    const emptyAdvancedFilters = createEmptyAdvancedHistoryFilters()
+
     setKindFilter(emptyFilters.kind)
     setSearchQuery(emptyFilters.searchQuery)
-    setCategoryId(emptyFilters.categoryId)
-    setTagId(emptyFilters.tagId)
-    setPaymentMethodId(emptyFilters.paymentMethodId)
+    setCategoryId(emptyAdvancedFilters.categoryId)
+    setTagId(emptyAdvancedFilters.tagId)
+    setPaymentMethodId(emptyAdvancedFilters.paymentMethodId)
+    setDraftCategoryId(emptyAdvancedFilters.categoryId)
+    setDraftTagId(emptyAdvancedFilters.tagId)
+    setDraftPaymentMethodId(emptyAdvancedFilters.paymentMethodId)
   }
 
   const monthSwipeGesture = usePanGesture({
@@ -265,6 +293,9 @@ export const useHistoryViewModel = (): HistoryViewModel => {
     categoryId,
     tagId,
     paymentMethodId,
+    draftCategoryId,
+    draftTagId,
+    draftPaymentMethodId,
     categoryOptions,
     tagOptions,
     paymentMethodOptions,
@@ -292,12 +323,13 @@ export const useHistoryViewModel = (): HistoryViewModel => {
     onFilterExpense,
     onClearKindFilter,
     onChangeSearchQuery,
-    onChangeCategoryId,
-    onChangeTagId,
-    onChangePaymentMethodId,
+    onChangeDraftCategoryId,
+    onChangeDraftTagId,
+    onChangeDraftPaymentMethodId,
     onOpenAdvancedFilters,
     onCloseAdvancedFilters,
-    onClearAdvancedFilters,
+    onClearAdvancedFiltersDraft,
+    onApplyAdvancedFilters,
     onClearFilters,
     monthSwipeGesture,
   }

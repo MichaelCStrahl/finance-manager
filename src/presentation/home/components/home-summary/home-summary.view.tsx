@@ -71,7 +71,12 @@ export const HomeSummaryView: FC<HomeSummaryViewProps> = ({
         </View>
       )}
 
-      <View style={homeSummaryStyles.totalBlock}>
+      <View
+        style={[
+          homeSummaryStyles.totalCard,
+          compact && homeSummaryStyles.totalCardCompact,
+        ]}
+      >
         <View style={homeSummaryStyles.totalHeaderRow}>
           <Text style={homeSummaryStyles.totalLabel}>Total disponível</Text>
           <HomeCurrentMonthBadgeView
@@ -90,8 +95,6 @@ export const HomeSummaryView: FC<HomeSummaryViewProps> = ({
         </Text>
       </View>
 
-      <View style={homeSummaryStyles.divider} />
-
       <View style={homeSummaryStyles.statsRow}>
         <HomeSummaryStatView
           label="Entradas"
@@ -104,7 +107,6 @@ export const HomeSummaryView: FC<HomeSummaryViewProps> = ({
           label="Saídas"
           amountCents={totalExpenseCents}
           variant="expense"
-          align="end"
           selected={kindFilter === 'expense'}
           onPress={onFilterExpense}
         />

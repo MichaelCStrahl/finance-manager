@@ -18,10 +18,10 @@ export const homeStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.bg,
   },
-  filterBar: {
+  toolbar: {
     paddingHorizontal: 24,
     paddingTop: 12,
-    minHeight: 12,
+    gap: 12,
   },
   list: {
     flex: 1,
@@ -31,12 +31,6 @@ export const homeStyles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 24,
     gap: 12,
-  },
-  emptyText: {
-    color: colors.text.muted,
-    fontSize: 14,
-    textAlign: 'center',
-    marginTop: 32,
   },
   footer: {
     paddingHorizontal: 24,

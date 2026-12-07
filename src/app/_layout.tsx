@@ -1,12 +1,13 @@
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 
 import { colors } from '@/src/shared/theme/colors'
-import { rootLayoutStyles } from '@/src/app/root-layout.styles'
+import { AppBootError } from '@/src/shared/components/app-boot-error/app-boot-error'
+import { AppBootLoading } from '@/src/shared/components/app-boot-loading/app-boot-loading'
 
 import {
   createDependencies,
@@ -52,34 +53,31 @@ export default function RootLayout() {
 
   if (error) {
     return (
-      <View style={rootLayoutStyles.errorScreen}>
+      <>
         <StatusBar style="light" />
-        <Text style={rootLayoutStyles.errorTitle}>
-          Falha ao iniciar o banco de dados.
-        </Text>
-        <Text style={rootLayoutStyles.errorMessage}>{error.message}</Text>
-      </View>
+        <AppBootError message={error.message} />
+      </>
     )
   }
 
   if (!dependencies) {
     return (
-      <View style={rootLayoutStyles.loadingScreen}>
+      <>
         <StatusBar style="light" />
-        <ActivityIndicator color={colors.income} />
-      </View>
+        <AppBootLoading />
+      </>
     )
   }
 
   return (
-    <GestureHandlerRootView style={rootLayoutStyles.root}>
+    <GestureHandlerRootView style={styles.root}>
       <StatusBar style="light" />
       <KeyboardProvider statusBarTranslucent navigationBarTranslucent>
         <DependenciesProvider value={dependencies}>
           <Stack
             screenOptions={{
               headerShown: false,
-              contentStyle: rootLayoutStyles.stackContent,
+              contentStyle: styles.stackContent,
             }}
           />
         </DependenciesProvider>
@@ -87,3 +85,13 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   )
 }
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: colors.header,
+  },
+  stackContent: {
+    backgroundColor: colors.bg,
+  },
+})

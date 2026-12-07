@@ -1,9 +1,10 @@
 import { FC } from 'react'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { GestureDetector } from 'react-native-gesture-handler'
-import { FlatList, Text, View } from 'react-native'
+import { FlatList, View } from 'react-native'
 
 import { AppBottomSheet } from '@/src/shared/components/app-bottom-sheet/app-bottom-sheet'
+import { AppEmptyState } from '@/src/shared/components/app-empty-state/app-empty-state'
 import { AppNavigationMenu } from '@/src/shared/components/app-navigation-menu/app-navigation-menu'
 
 import { historyStyles } from '@/src/presentation/history/history.styles'
@@ -23,9 +24,9 @@ export const HistoryView: FC<HistoryViewModel> = ({
   isCurrentMonth,
   kindFilter,
   searchQuery,
-  categoryId,
-  tagId,
-  paymentMethodId,
+  draftCategoryId,
+  draftTagId,
+  draftPaymentMethodId,
   categoryOptions,
   tagOptions,
   paymentMethodOptions,
@@ -48,12 +49,13 @@ export const HistoryView: FC<HistoryViewModel> = ({
   onFilterIncome,
   onFilterExpense,
   onChangeSearchQuery,
-  onChangeCategoryId,
-  onChangeTagId,
-  onChangePaymentMethodId,
+  onChangeDraftCategoryId,
+  onChangeDraftTagId,
+  onChangeDraftPaymentMethodId,
   onOpenAdvancedFilters,
   onCloseAdvancedFilters,
-  onClearAdvancedFilters,
+  onClearAdvancedFiltersDraft,
+  onApplyAdvancedFilters,
   onClearFilters,
   monthSwipeGesture,
 }) => {
@@ -106,7 +108,10 @@ export const HistoryView: FC<HistoryViewModel> = ({
                 keyExtractor={(item) => `${item.kind}-${item.id}`}
                 keyboardShouldPersistTaps="handled"
                 ListEmptyComponent={
-                  <Text style={historyStyles.emptyText}>{emptyListMessage}</Text>
+                  <AppEmptyState
+                    title="Nenhum lançamento"
+                    description={emptyListMessage}
+                  />
                 }
                 renderItem={({ item }) => (
                   <HomeEntryItem
@@ -127,16 +132,17 @@ export const HistoryView: FC<HistoryViewModel> = ({
         title="Filtros"
       >
         <HistoryAdvancedFiltersView
-          categoryId={categoryId}
-          tagId={tagId}
-          paymentMethodId={paymentMethodId}
+          categoryId={draftCategoryId}
+          tagId={draftTagId}
+          paymentMethodId={draftPaymentMethodId}
           categoryOptions={categoryOptions}
           tagOptions={tagOptions}
           paymentMethodOptions={paymentMethodOptions}
-          onChangeCategoryId={onChangeCategoryId}
-          onChangeTagId={onChangeTagId}
-          onChangePaymentMethodId={onChangePaymentMethodId}
-          onClearAdvancedFilters={onClearAdvancedFilters}
+          onChangeCategoryId={onChangeDraftCategoryId}
+          onChangeTagId={onChangeDraftTagId}
+          onChangePaymentMethodId={onChangeDraftPaymentMethodId}
+          onClearAdvancedFilters={onClearAdvancedFiltersDraft}
+          onApplyAdvancedFilters={onApplyAdvancedFilters}
         />
       </AppBottomSheet>
 

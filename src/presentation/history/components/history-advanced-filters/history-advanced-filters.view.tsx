@@ -20,6 +20,7 @@ type HistoryAdvancedFiltersViewProps = {
   onChangeTagId: (value: string) => void
   onChangePaymentMethodId: (value: string) => void
   onClearAdvancedFilters: () => void
+  onApplyAdvancedFilters: () => void
 }
 
 export const HistoryAdvancedFiltersView: FC<
@@ -48,12 +49,20 @@ export const HistoryAdvancedFiltersView: FC<
         value={props.paymentMethodId ?? HISTORY_FILTER_ALL_VALUE}
         onChange={props.onChangePaymentMethodId}
       />
-      <AppButton
-        title="Limpar filtros avançados"
-        variant="secondary"
-        fullWidth
-        onPress={props.onClearAdvancedFilters}
-      />
+
+      <View style={historyAdvancedFiltersStyles.actions}>
+        <AppButton
+          title="Aplicar filtros"
+          fullWidth
+          onPress={props.onApplyAdvancedFilters}
+        />
+        <AppButton
+          title="Limpar"
+          variant="secondary"
+          fullWidth
+          onPress={props.onClearAdvancedFilters}
+        />
+      </View>
     </View>
   )
 }

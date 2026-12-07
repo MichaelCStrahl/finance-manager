@@ -1,18 +1,18 @@
+const EXPENSE_SUBMIT_ERROR_MESSAGE: Record<string, string> = {
+  'Category not found.': 'A categoria selecionada não foi encontrada.',
+  'Payment method not found.':
+    'A forma de pagamento selecionada não foi encontrada.',
+  'One or more tags were not found.':
+    'Uma ou mais etiquetas selecionadas não foram encontradas.',
+  'Expense not found.': 'Esta despesa não foi encontrada.',
+}
+
+const EXPENSE_SUBMIT_FALLBACK = 'Não foi possível salvar a despesa.'
+
 export function toExpenseSubmitErrorMessage(error: unknown): string {
   if (!(error instanceof Error)) {
-    return 'Não foi possível salvar a despesa.'
+    return EXPENSE_SUBMIT_FALLBACK
   }
 
-  switch (error.message) {
-    case 'Category not found.':
-      return 'A categoria selecionada não foi encontrada.'
-    case 'Payment method not found.':
-      return 'A forma de pagamento selecionada não foi encontrada.'
-    case 'One or more tags were not found.':
-      return 'Uma ou mais etiquetas selecionadas não foram encontradas.'
-    case 'Expense not found.':
-      return 'Esta despesa não foi encontrada.'
-    default:
-      return 'Não foi possível salvar a despesa.'
-  }
+  return EXPENSE_SUBMIT_ERROR_MESSAGE[error.message] ?? EXPENSE_SUBMIT_FALLBACK
 }

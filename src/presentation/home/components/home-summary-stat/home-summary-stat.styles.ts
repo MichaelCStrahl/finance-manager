@@ -5,10 +5,11 @@ import { colors } from '@/src/shared/theme/colors'
 export const homeSummaryStatStyles = StyleSheet.create({
   stat: {
     flex: 1,
-    gap: 6,
+    gap: 8,
     borderRadius: 8,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
+    paddingVertical: 12,
+    paddingHorizontal: 12,
+    backgroundColor: colors.shape,
   },
   statSelectedIncome: {
     backgroundColor: colors.incomeSoft,
@@ -17,7 +18,7 @@ export const homeSummaryStatStyles = StyleSheet.create({
     backgroundColor: colors.expenseSoft,
   },
   pressed: {
-    opacity: 0.75,
+    opacity: 0.85,
   },
   statAlignEnd: {
     alignItems: 'flex-end',
@@ -33,7 +34,7 @@ export const homeSummaryStatStyles = StyleSheet.create({
   },
   statValue: {
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: '700',
     color: colors.text.primary,
   },
   statValueIncome: {

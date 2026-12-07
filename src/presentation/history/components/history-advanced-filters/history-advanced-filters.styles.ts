@@ -5,4 +5,8 @@ export const historyAdvancedFiltersStyles = StyleSheet.create({
     gap: 12,
     paddingBottom: 16,
   },
+  actions: {
+    gap: 8,
+    marginTop: 4,
+  },
 })
