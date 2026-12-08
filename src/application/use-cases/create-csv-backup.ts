@@ -1,15 +1,14 @@
-import { randomUUID } from 'expo-crypto'
-
+import type { AppVersionReader } from '@/src/application/repositories/app-version-reader'
 import type { BackupFileStore } from '@/src/application/repositories/backup-file-store'
 import type { CategoriesRepository } from '@/src/application/repositories/categories-repository'
 import type { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import type { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
+import type { IdGenerator } from '@/src/application/repositories/id-generator'
 import type { IncomesRepository } from '@/src/application/repositories/incomes-repository'
 import type { PaymentMethodsRepository } from '@/src/application/repositories/payment-methods-repository'
 import type { TagsRepository } from '@/src/application/repositories/tags-repository'
 import type { UserBackupsRepository } from '@/src/application/repositories/user-backups-repository'
-import { buildCompleteExportCsv } from '@/src/shared/utils/build-complete-export-csv'
-import { getAppVersion } from '@/src/shared/utils/get-app-version'
+import { buildCompleteExportCsv } from '@/src/domain/build-complete-export-csv'
 
 export type CreateCsvBackupUseCaseResponse = {
   backup: UserBackup
@@ -25,16 +24,16 @@ export class CreateCsvBackupUseCase {
     private expensesTagsRepository: ExpensesTagsRepository,
     private userBackupsRepository: UserBackupsRepository,
     private backupFileStore: BackupFileStore,
+    private idGenerator: IdGenerator,
+    private appVersionReader: AppVersionReader,
   ) {}
 
   async execute(): Promise<CreateCsvBackupUseCaseResponse> {
-    const backupId = randomUUID()
+    const backupId = this.idGenerator.generate()
     const createdAt = new Date().toISOString()
     const fileName = `finance-manager-export-${createdAt.slice(0, 10)}.csv`
-    const appVersion = getAppVersion()
-    // TODO: drop catalogCreated flag — record failed status only when write fails,
-    // without a boolean tracking whether the ready row was already created.
-    let catalogCreated = false
+    const appVersion = this.appVersionReader.read()
+    const relativePath = `backups/${backupId}/${fileName}`
 
     const [
       categories,
@@ -61,41 +60,39 @@ export class CreateCsvBackupUseCase {
       expenseTags,
     })
 
+    let written
+
     try {
-      const written = await this.backupFileStore.writeCsvBackup({
+      written = await this.backupFileStore.writeCsvBackup({
         backupId,
         fileName,
         csvContent,
       })
-
-      const backup = await this.userBackupsRepository.create({
+    } catch (error) {
+      await this.userBackupsRepository.create({
         id: backupId,
         type: 'csv',
         createdAt,
         fileName,
-        relativePath: written.relativePath,
-        sizeBytes: written.sizeBytes,
+        relativePath,
+        sizeBytes: 0,
         appVersion,
-        status: 'ready',
+        status: 'failed',
       })
-      catalogCreated = true
-
-      return { backup }
-    } catch (error) {
-      if (!catalogCreated) {
-        await this.userBackupsRepository.create({
-          id: backupId,
-          type: 'csv',
-          createdAt,
-          fileName,
-          relativePath: `backups/${backupId}/${fileName}`,
-          sizeBytes: 0,
-          appVersion,
-          status: 'failed',
-        })
-      }
-
       throw error
     }
+
+    const backup = await this.userBackupsRepository.create({
+      id: backupId,
+      type: 'csv',
+      createdAt,
+      fileName,
+      relativePath: written.relativePath,
+      sizeBytes: written.sizeBytes,
+      appVersion,
+      status: 'ready',
+    })
+
+    return { backup }
   }
 }

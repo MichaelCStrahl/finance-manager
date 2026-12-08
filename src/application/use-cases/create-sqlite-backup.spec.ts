@@ -1,4 +1,6 @@
 import { CreateSqliteBackupUseCase } from '@/src/application/use-cases/create-sqlite-backup'
+import { FixedAppVersionReader } from '@/test/repositories/fixed-app-version-reader'
+import { FixedIdGenerator } from '@/test/repositories/fixed-id-generator'
 import { InMemoryBackupFileStore } from '@/test/repositories/in-memory-backup-file-store'
 import { InMemoryUserBackupsRepository } from '@/test/repositories/in-memory-user-backups-repository'
 
@@ -10,7 +12,12 @@ describe('Create Sqlite Backup Use Case', () => {
   beforeEach(() => {
     userBackupsRepository = new InMemoryUserBackupsRepository()
     backupFileStore = new InMemoryBackupFileStore()
-    sut = new CreateSqliteBackupUseCase(userBackupsRepository, backupFileStore)
+    sut = new CreateSqliteBackupUseCase(
+      userBackupsRepository,
+      backupFileStore,
+      new FixedIdGenerator(),
+      new FixedAppVersionReader(),
+    )
   })
 
   it('writes sqlite file and catalogs it without sharing', async () => {

@@ -1,4 +1,4 @@
-import { escapeCsvCell } from '@/src/shared/utils/escape-csv-cell'
+import { escapeCsvCell } from '@/src/domain/escape-csv-cell'
 
 describe('escapeCsvCell', () => {
   it('returns plain text unchanged', () => {

@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Alert } from 'react-native'
 
 import { useDependencies } from '@/src/infra/dependencies'
 import { toBackupListItems } from '@/src/presentation/backup/backup.mapper'
@@ -10,8 +9,14 @@ import { buildConfirmImportBackupAlert } from '@/src/presentation/backup/helpers
 import { buildConfirmRestoreBackupAlert } from '@/src/presentation/backup/helpers/build-confirm-restore-backup-alert'
 import { toBackupActionErrorMessage } from '@/src/presentation/backup/helpers/to-backup-action-error-message'
 
-// TODO: replace React Native Alert with an in-app modal/dialog for confirmations
-// and success feedback (shared confirmation UI).
+export type BackupDialogState = {
+  title: string
+  message: string
+  confirmLabel: string
+  cancelLabel?: string
+  confirmDestructive?: boolean
+  onConfirm: () => void
+}
 
 export type BackupViewModel = {
   items: BackupListItem[]
@@ -21,6 +26,7 @@ export type BackupViewModel = {
   isImporting: boolean
   isRestoring: boolean
   errorMessage: string | null
+  dialog: BackupDialogState | null
   onExportCsv: () => void
   onExportSqlite: () => void
   onShareBackup: (backupId: string) => void
@@ -28,6 +34,7 @@ export type BackupViewModel = {
   onDeleteBackup: (backupId: string) => void
   onImportFromDevice: () => void
   onDismissError: () => void
+  onDismissDialog: () => void
 }
 
 export const useBackupViewModel = (): BackupViewModel => {
@@ -39,6 +46,7 @@ export const useBackupViewModel = (): BackupViewModel => {
   const [isImporting, setIsImporting] = useState(false)
   const [isRestoring, setIsRestoring] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [dialog, setDialog] = useState<BackupDialogState | null>(null)
   const [reloadToken, setReloadToken] = useState(0)
 
   useEffect(() => {
@@ -79,13 +87,19 @@ export const useBackupViewModel = (): BackupViewModel => {
     setReloadToken((current) => current + 1)
   }
 
-  const notifyBackupCreated = (type: UserBackupType) => {
+  const onDismissDialog = () => {
+    setDialog(null)
+  }
+
+  const showCreatedDialog = (type: UserBackupType) => {
     const alertConfig = buildBackupCreatedAlert(type)
 
-    // TODO: replace Alert with in-app modal/dialog.
-    Alert.alert(alertConfig.title, alertConfig.message, [
-      { text: alertConfig.confirmLabel },
-    ])
+    setDialog({
+      title: alertConfig.title,
+      message: alertConfig.message,
+      confirmLabel: alertConfig.confirmLabel,
+      onConfirm: () => setDialog(null),
+    })
   }
 
   const onExportCsv = () => {
@@ -95,7 +109,7 @@ export const useBackupViewModel = (): BackupViewModel => {
 
       try {
         await useCases.createCsvBackup.execute()
-        notifyBackupCreated('csv')
+        showCreatedDialog('csv')
         refreshList()
       } catch (error) {
         setErrorMessage(toBackupActionErrorMessage(error))
@@ -113,7 +127,7 @@ export const useBackupViewModel = (): BackupViewModel => {
 
       try {
         await useCases.createSqliteBackup.execute()
-        notifyBackupCreated('sqlite')
+        showCreatedDialog('sqlite')
         refreshList()
       } catch (error) {
         setErrorMessage(toBackupActionErrorMessage(error))
@@ -138,88 +152,88 @@ export const useBackupViewModel = (): BackupViewModel => {
   const onRestoreBackup = (backupId: string) => {
     const alertConfig = buildConfirmRestoreBackupAlert()
 
-    // TODO: replace Alert with in-app modal/dialog.
-    Alert.alert(alertConfig.title, alertConfig.message, [
-      { text: alertConfig.cancelLabel, style: 'cancel' },
-      {
-        text: alertConfig.confirmLabel,
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            setIsRestoring(true)
-            setErrorMessage(null)
+    setDialog({
+      title: alertConfig.title,
+      message: alertConfig.message,
+      cancelLabel: alertConfig.cancelLabel,
+      confirmLabel: alertConfig.confirmLabel,
+      confirmDestructive: true,
+      onConfirm: () => {
+        setDialog(null)
 
-            try {
-              await useCases.restoreSqliteBackup.execute({
-                source: 'catalog',
-                backupId,
-              })
-              // Successful restore reloads the app session (new DI tree).
-            } catch (error) {
-              setErrorMessage(toBackupActionErrorMessage(error))
-            } finally {
-              setIsRestoring(false)
-            }
-          })()
-        },
+        void (async () => {
+          setIsRestoring(true)
+          setErrorMessage(null)
+
+          try {
+            await useCases.restoreSqliteBackup.execute({
+              source: 'catalog',
+              backupId,
+            })
+          } catch (error) {
+            setErrorMessage(toBackupActionErrorMessage(error))
+          } finally {
+            setIsRestoring(false)
+          }
+        })()
       },
-    ])
+    })
   }
 
   const onDeleteBackup = (backupId: string) => {
     const alertConfig = buildConfirmDeleteUserBackupAlert()
 
-    // TODO: replace Alert with in-app modal/dialog.
-    Alert.alert(alertConfig.title, alertConfig.message, [
-      { text: alertConfig.cancelLabel, style: 'cancel' },
-      {
-        text: alertConfig.confirmLabel,
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            try {
-              await useCases.deleteUserBackup.execute({ backupId })
-              refreshList()
-            } catch (error) {
-              setErrorMessage(toBackupActionErrorMessage(error))
-            }
-          })()
-        },
+    setDialog({
+      title: alertConfig.title,
+      message: alertConfig.message,
+      cancelLabel: alertConfig.cancelLabel,
+      confirmLabel: alertConfig.confirmLabel,
+      confirmDestructive: true,
+      onConfirm: () => {
+        setDialog(null)
+
+        void (async () => {
+          try {
+            await useCases.deleteUserBackup.execute({ backupId })
+            refreshList()
+          } catch (error) {
+            setErrorMessage(toBackupActionErrorMessage(error))
+          }
+        })()
       },
-    ])
+    })
   }
 
   const onImportFromDevice = () => {
     const alertConfig = buildConfirmImportBackupAlert()
 
-    // TODO: replace Alert with in-app modal/dialog.
-    Alert.alert(alertConfig.title, alertConfig.message, [
-      { text: alertConfig.cancelLabel, style: 'cancel' },
-      {
-        text: alertConfig.confirmLabel,
-        style: 'destructive',
-        onPress: () => {
-          void (async () => {
-            setIsImporting(true)
-            setErrorMessage(null)
+    setDialog({
+      title: alertConfig.title,
+      message: alertConfig.message,
+      cancelLabel: alertConfig.cancelLabel,
+      confirmLabel: alertConfig.confirmLabel,
+      confirmDestructive: true,
+      onConfirm: () => {
+        setDialog(null)
 
-            try {
-              const result = await useCases.importBackupFromDevice.execute()
+        void (async () => {
+          setIsImporting(true)
+          setErrorMessage(null)
 
-              if (result.outcome === 'cancelled') {
-                return
-              }
+          try {
+            const result = await useCases.importBackupFromDevice.execute()
 
-              // Successful sqlite import reloads the app session (new DI tree).
-            } catch (error) {
-              setErrorMessage(toBackupActionErrorMessage(error))
-            } finally {
-              setIsImporting(false)
+            if (result.outcome === 'cancelled') {
+              return
             }
-          })()
-        },
+          } catch (error) {
+            setErrorMessage(toBackupActionErrorMessage(error))
+          } finally {
+            setIsImporting(false)
+          }
+        })()
       },
-    ])
+    })
   }
 
   const onDismissError = () => {
@@ -234,6 +248,7 @@ export const useBackupViewModel = (): BackupViewModel => {
     isImporting,
     isRestoring,
     errorMessage,
+    dialog,
     onExportCsv,
     onExportSqlite,
     onShareBackup,
@@ -241,5 +256,6 @@ export const useBackupViewModel = (): BackupViewModel => {
     onDeleteBackup,
     onImportFromDevice,
     onDismissError,
+    onDismissDialog,
   }
 }

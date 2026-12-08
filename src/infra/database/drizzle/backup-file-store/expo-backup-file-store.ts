@@ -6,6 +6,7 @@ import {
   defaultDatabaseDirectory,
   deleteDatabaseSync,
   openDatabaseSync,
+  type SQLiteDatabase,
 } from 'expo-sqlite'
 
 import type {
@@ -40,10 +41,59 @@ function ensureBackupDirectory(backupId: string): Directory {
   return directory
 }
 
+function tryDeleteDatabase(name: string): void {
+  try {
+    deleteDatabaseSync(name)
+  } catch {
+    // Database may not exist yet.
+  }
+}
+
+function copyDatabaseSync(
+  source: SQLiteDatabase,
+  destination: SQLiteDatabase,
+): void {
+  backupDatabaseSync({
+    sourceDatabase: source,
+    destDatabase: destination,
+  })
+}
+
+function toRestoreFailedError(error: unknown): Error {
+  if (error instanceof Error && error.message === 'Backup file not found.') {
+    return error
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === 'Could not create restore safety copy.'
+  ) {
+    return error
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === 'Restore failed and safety copy is missing.'
+  ) {
+    return error
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === 'SQLite directory is not available on this platform.'
+  ) {
+    return error
+  }
+
+  return new Error('Restore failed.', { cause: error })
+}
+
 /**
  * User backup files under document/backups + share/restore via Expo APIs.
  */
 export class ExpoBackupFileStore implements BackupFileStore {
+  private safetyCopyReady = false
+
   constructor(private db: DrizzleDb) {}
 
   async writeCsvBackup(
@@ -82,10 +132,7 @@ export class ExpoBackupFileStore implements BackupFileStore {
     )
 
     try {
-      backupDatabaseSync({
-        sourceDatabase: source,
-        destDatabase: destination,
-      })
+      copyDatabaseSync(source, destination)
     } finally {
       destination.closeSync()
     }
@@ -134,21 +181,32 @@ export class ExpoBackupFileStore implements BackupFileStore {
   }
 
   async restoreFromRelativePath(relativePath: string): Promise<void> {
-    const backupFile = resolveRelativeFile(relativePath)
+    const segments = relativePath
+      .split('/')
+      .filter((segment) => segment.length > 0)
+
+    if (segments.length < 3 || segments[0] !== 'backups') {
+      throw new Error('Backup file not found.')
+    }
+
+    const backupId = segments[1]
+    const fileName = segments[2]
+    const directory = new Directory(Paths.document, 'backups', backupId)
+    const backupFile = new File(directory, fileName)
 
     if (!backupFile.exists) {
       throw new Error('Backup file not found.')
     }
 
-    await this.replaceLiveDatabaseFromFile(backupFile)
+    // Prefer SQLite backup API over File.copy — more reliable for .db files.
+    await this.replaceLiveDatabaseFromNamedSqlite(fileName, directory.uri)
   }
 
   async restoreFromExternalUri(uri: string): Promise<void> {
     const externalFile = new File(uri)
 
-    // DocumentPicker cache URIs are readable after copyToCacheDirectory;
-    // avoid a strict exists() gate that fails on some Android URI shapes.
-    await this.replaceLiveDatabaseFromFile(externalFile)
+    // DocumentPicker cache URIs need a local SQLite-accessible copy first.
+    await this.replaceLiveDatabaseFromExternalFile(externalFile)
   }
 
   async pickExternalBackupFile(): Promise<PickedBackupFile | null> {
@@ -176,13 +234,66 @@ export class ExpoBackupFileStore implements BackupFileStore {
     }
   }
 
-  async readTextFile(uri: string): Promise<string> {
-    const file = new File(uri)
+  private async replaceLiveDatabaseFromNamedSqlite(
+    fileName: string,
+    directoryUri: string,
+  ): Promise<void> {
+    await this.withLiveDatabaseReplace(() => {
+      const source = openDatabaseSync(fileName, undefined, directoryUri)
+      const destination = openDatabaseSync(DATABASE_NAME)
 
-    return file.text()
+      try {
+        copyDatabaseSync(source, destination)
+      } finally {
+        source.closeSync()
+        destination.closeSync()
+      }
+    })
   }
 
-  private async replaceLiveDatabaseFromFile(backupFile: File): Promise<void> {
+  private async replaceLiveDatabaseFromExternalFile(
+    backupFile: File,
+  ): Promise<void> {
+    await this.withLiveDatabaseReplace(async () => {
+      const stagingDirectory = new Directory(Paths.cache, 'restore-staging')
+
+      if (stagingDirectory.exists) {
+        stagingDirectory.delete()
+      }
+
+      stagingDirectory.create({ intermediates: true, idempotent: true })
+
+      const stagingFile = new File(stagingDirectory, DATABASE_NAME)
+
+      try {
+        await backupFile.copy(stagingFile, { overwrite: true })
+      } catch (error) {
+        throw toRestoreFailedError(error)
+      }
+
+      const source = openDatabaseSync(
+        DATABASE_NAME,
+        undefined,
+        stagingDirectory.uri,
+      )
+      const destination = openDatabaseSync(DATABASE_NAME)
+
+      try {
+        copyDatabaseSync(source, destination)
+      } finally {
+        source.closeSync()
+        destination.closeSync()
+      }
+
+      if (stagingDirectory.exists) {
+        stagingDirectory.delete()
+      }
+    })
+  }
+
+  private async withLiveDatabaseReplace(
+    replace: () => void | Promise<void>,
+  ): Promise<void> {
     if (defaultDatabaseDirectory == null) {
       throw new Error('SQLite directory is not available on this platform.')
     }
@@ -195,106 +306,62 @@ export class ExpoBackupFileStore implements BackupFileStore {
       // Best effort before close.
     }
 
+    // Safety copy must succeed before we close/delete the live DB.
+    this.createSafetyCopyFromLiveClient(liveClient)
+
     liveClient.closeSync()
 
-    this.createSafetyCopyOfLiveDatabase()
-
     try {
-      // TODO: extract tryDeleteDatabase(name) to remove nested try/catch noise
-      // in replace / safety-copy / restore-safety paths.
-      try {
-        deleteDatabaseSync(DATABASE_NAME)
-      } catch {
-        // Live DB may already be gone.
-      }
-
-      const stagingDirectory = new Directory(Paths.cache, 'restore-staging')
-
-      if (stagingDirectory.exists) {
-        stagingDirectory.delete()
-      }
-
-      stagingDirectory.create({ intermediates: true, idempotent: true })
-
-      const stagingFile = new File(stagingDirectory, DATABASE_NAME)
-
-      // copy is async; without await the rejection becomes an uncaught promise.
-      // overwrite covers leftover staging files from a previous attempt.
-      await backupFile.copy(stagingFile, { overwrite: true })
-
-      const source = openDatabaseSync(
-        DATABASE_NAME,
-        undefined,
-        stagingDirectory.uri,
-      )
-      const destination = openDatabaseSync(DATABASE_NAME)
-
-      try {
-        backupDatabaseSync({
-          sourceDatabase: source,
-          destDatabase: destination,
-        })
-      } finally {
-        source.closeSync()
-        destination.closeSync()
-      }
-
-      if (stagingDirectory.exists) {
-        stagingDirectory.delete()
-      }
+      tryDeleteDatabase(DATABASE_NAME)
+      await replace()
     } catch (restoreError) {
-      this.restoreSafetyCopyIfPossible()
-      throw restoreError
+      this.restoreSafetyCopy()
+      throw toRestoreFailedError(restoreError)
     }
   }
 
-  private createSafetyCopyOfLiveDatabase(): void {
-    try {
-      try {
-        deleteDatabaseSync(PRE_RESTORE_DATABASE_NAME)
-      } catch {
-        // No previous safety file.
-      }
+  private createSafetyCopyFromLiveClient(liveClient: SQLiteDatabase): void {
+    this.safetyCopyReady = false
 
-      const source = openDatabaseSync(DATABASE_NAME)
+    try {
+      tryDeleteDatabase(PRE_RESTORE_DATABASE_NAME)
+
       const destination = openDatabaseSync(PRE_RESTORE_DATABASE_NAME)
 
       try {
-        backupDatabaseSync({
-          sourceDatabase: source,
-          destDatabase: destination,
-        })
+        copyDatabaseSync(liveClient, destination)
       } finally {
-        source.closeSync()
         destination.closeSync()
       }
-    } catch {
-      // Soft-fail: restore may still proceed without safety copy.
+
+      this.safetyCopyReady = true
+    } catch (error) {
+      this.safetyCopyReady = false
+      throw new Error('Could not create restore safety copy.', { cause: error })
     }
   }
 
-  private restoreSafetyCopyIfPossible(): void {
+  private restoreSafetyCopy(): void {
+    if (!this.safetyCopyReady) {
+      throw new Error('Restore failed and safety copy is missing.')
+    }
+
     try {
-      try {
-        deleteDatabaseSync(DATABASE_NAME)
-      } catch {
-        // Ignore.
-      }
+      tryDeleteDatabase(DATABASE_NAME)
 
       const source = openDatabaseSync(PRE_RESTORE_DATABASE_NAME)
       const destination = openDatabaseSync(DATABASE_NAME)
 
       try {
-        backupDatabaseSync({
-          sourceDatabase: source,
-          destDatabase: destination,
-        })
+        copyDatabaseSync(source, destination)
       } finally {
         source.closeSync()
         destination.closeSync()
       }
-    } catch {
-      // Caller still receives the original restore error.
+    } catch (error) {
+      throw new Error('Restore failed and safety copy is missing.', {
+        cause: error,
+      })
     }
   }
 }

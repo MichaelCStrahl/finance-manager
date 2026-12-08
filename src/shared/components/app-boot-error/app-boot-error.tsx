@@ -15,9 +15,10 @@ export const AppBootError: FC<AppBootErrorProps> = ({ message }) => {
       </Text>
       <Text style={appBootErrorStyles.message}>{message}</Text>
       <Text style={appBootErrorStyles.hint}>
-        Se você já salvou um backup fora do app, reabra o Finance Manager e use
-        a tela Backup (menu lateral) → Importar do dispositivo para recuperar
-        os dados.
+        O menu do app não está disponível neste estado. Se você já guardou um
+        backup SQLite fora do app, feche o Finance Manager, abra-o novamente
+        quando possível e use Backup → Importar do dispositivo. Sem um backup
+        externo, os dados deste aparelho podem não ser recuperáveis.
       </Text>
     </View>
   )

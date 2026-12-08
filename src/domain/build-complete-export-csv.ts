@@ -1,5 +1,5 @@
-import { escapeCsvCell } from '@/src/shared/utils/escape-csv-cell'
-import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
+import { escapeCsvCell } from '@/src/domain/escape-csv-cell'
+import { serializeOccurrenceAmountOverrides } from '@/src/domain/serialize-occurrence-amount-overrides'
 
 export type CompleteExportCsvInput = {
   categories: Category[]

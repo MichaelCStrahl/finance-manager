@@ -1,4 +1,6 @@
 import { CreateCsvBackupUseCase } from '@/src/application/use-cases/create-csv-backup'
+import { FixedAppVersionReader } from '@/test/repositories/fixed-app-version-reader'
+import { FixedIdGenerator } from '@/test/repositories/fixed-id-generator'
 import { InMemoryBackupFileStore } from '@/test/repositories/in-memory-backup-file-store'
 import { InMemoryCategoriesRepository } from '@/test/repositories/in-memory-categories-repository'
 import { InMemoryExpensesRepository } from '@/test/repositories/in-memory-expenses-repository'
@@ -38,6 +40,8 @@ describe('Create Csv Backup Use Case', () => {
       expensesTagsRepository,
       userBackupsRepository,
       backupFileStore,
+      new FixedIdGenerator(),
+      new FixedAppVersionReader(),
     )
   })
 

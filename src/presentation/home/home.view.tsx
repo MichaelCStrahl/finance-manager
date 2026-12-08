@@ -12,7 +12,7 @@ import { homeStyles } from '@/src/presentation/home/home.styles'
 import type { HomeViewModel } from '@/src/presentation/home/use-home.viewModel'
 import { Transaction } from '@/src/presentation/transaction/transaction'
 import { HomeErrorView } from '@/src/presentation/home/components/home-error/home-error.view'
-import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
+import { AppScreenLoading } from '@/src/shared/components/app-screen-loading/app-screen-loading'
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary/home-summary.view'
 import { HomeEntryItem } from '@/src/presentation/home/components/home-entry-item/home-entry-item'
 import { HomeEntryKindFilterView } from '@/src/presentation/home/components/home-entry-kind-filter/home-entry-kind-filter.view'
@@ -47,7 +47,7 @@ export const HomeView: FC<HomeViewModel> = ({
   onClearKindFilter,
 }) => {
   if (isLoading && summary == null) {
-    return <HomeLoadingView />
+    return <AppScreenLoading />
   }
 
   if (error) {

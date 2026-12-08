@@ -20,7 +20,6 @@ export class InMemoryBackupFileStore implements BackupFileStore {
   public restoredRelativePaths: string[] = []
   public restoredExternalUris: string[] = []
   public deletedBackupIds: string[] = []
-  public textByUri = new Map<string, string>()
   public nextPickedFile: PickedBackupFile | null = null
   public failRestore = false
 
@@ -96,15 +95,5 @@ export class InMemoryBackupFileStore implements BackupFileStore {
 
   async pickExternalBackupFile(): Promise<PickedBackupFile | null> {
     return this.nextPickedFile
-  }
-
-  async readTextFile(uri: string): Promise<string> {
-    const content = this.textByUri.get(uri)
-
-    if (content == null) {
-      throw new Error('Backup file not found.')
-    }
-
-    return content
   }
 }

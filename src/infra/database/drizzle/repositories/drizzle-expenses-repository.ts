@@ -9,8 +9,8 @@ import { ExpenseMapper } from '@/src/infra/database/drizzle/mappers/expense-mapp
 import type { ExpenseRow } from '@/src/infra/database/drizzle/mappers/expense-mapper'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
-import { syncExpenseTags } from '@/src/application/repositories/sync-expense-tags'
-import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
+import { syncExpenseTags } from '@/src/application/use-cases/sync-expense-tags'
+import { serializeOccurrenceAmountOverrides } from '@/src/domain/serialize-occurrence-amount-overrides'
 
 export class DrizzleExpensesRepository implements ExpensesRepository {
   constructor(

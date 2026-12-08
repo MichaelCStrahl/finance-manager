@@ -1,8 +1,7 @@
-import { randomUUID } from 'expo-crypto'
-
+import type { AppVersionReader } from '@/src/application/repositories/app-version-reader'
 import type { BackupFileStore } from '@/src/application/repositories/backup-file-store'
+import type { IdGenerator } from '@/src/application/repositories/id-generator'
 import type { UserBackupsRepository } from '@/src/application/repositories/user-backups-repository'
-import { getAppVersion } from '@/src/shared/utils/get-app-version'
 
 export type CreateSqliteBackupUseCaseResponse = {
   backup: UserBackup
@@ -12,51 +11,49 @@ export class CreateSqliteBackupUseCase {
   constructor(
     private userBackupsRepository: UserBackupsRepository,
     private backupFileStore: BackupFileStore,
+    private idGenerator: IdGenerator,
+    private appVersionReader: AppVersionReader,
   ) {}
 
   async execute(): Promise<CreateSqliteBackupUseCaseResponse> {
-    const backupId = randomUUID()
+    const backupId = this.idGenerator.generate()
     const createdAt = new Date().toISOString()
     const fileName = `finance-manager-${createdAt.slice(0, 10)}.db`
-    const appVersion = getAppVersion()
-    // TODO: drop catalogCreated flag — record failed status only when write fails,
-    // without a boolean tracking whether the ready row was already created.
-    let catalogCreated = false
+    const appVersion = this.appVersionReader.read()
+    const relativePath = `backups/${backupId}/${fileName}`
+
+    let written
 
     try {
-      const written = await this.backupFileStore.writeSqliteBackup({
+      written = await this.backupFileStore.writeSqliteBackup({
         backupId,
         fileName,
       })
-
-      const backup = await this.userBackupsRepository.create({
+    } catch (error) {
+      await this.userBackupsRepository.create({
         id: backupId,
         type: 'sqlite',
         createdAt,
         fileName,
-        relativePath: written.relativePath,
-        sizeBytes: written.sizeBytes,
+        relativePath,
+        sizeBytes: 0,
         appVersion,
-        status: 'ready',
+        status: 'failed',
       })
-      catalogCreated = true
-
-      return { backup }
-    } catch (error) {
-      if (!catalogCreated) {
-        await this.userBackupsRepository.create({
-          id: backupId,
-          type: 'sqlite',
-          createdAt,
-          fileName,
-          relativePath: `backups/${backupId}/${fileName}`,
-          sizeBytes: 0,
-          appVersion,
-          status: 'failed',
-        })
-      }
-
       throw error
     }
+
+    const backup = await this.userBackupsRepository.create({
+      id: backupId,
+      type: 'sqlite',
+      createdAt,
+      fileName,
+      relativePath: written.relativePath,
+      sizeBytes: written.sizeBytes,
+      appVersion,
+      status: 'ready',
+    })
+
+    return { backup }
   }
 }

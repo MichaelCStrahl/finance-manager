@@ -1,7 +1,6 @@
 import { FC } from 'react'
-import { StatusBar, Text, View } from 'react-native'
 
-import { homeErrorStyles } from '@/src/presentation/home/components/home-error/home-error.styles'
+import { AppScreenError } from '@/src/shared/components/app-screen-error/app-screen-error'
 
 type HomeErrorViewProps = {
   message: string
@@ -9,10 +8,9 @@ type HomeErrorViewProps = {
 
 export const HomeErrorView: FC<HomeErrorViewProps> = ({ message }) => {
   return (
-    <View style={homeErrorStyles.container}>
-      <StatusBar barStyle="light-content" />
-      <Text style={homeErrorStyles.message}>Não foi possível carregar o mês.</Text>
-      <Text style={homeErrorStyles.detail}>{message}</Text>
-    </View>
+    <AppScreenError
+      title="Não foi possível carregar o mês."
+      message={message}
+    />
   )
 }

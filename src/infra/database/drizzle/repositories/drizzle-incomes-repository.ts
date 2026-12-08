@@ -7,7 +7,7 @@ import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 import { incomes } from '@/src/infra/database/drizzle/schema/incomes'
 import { IncomeMapper } from '@/src/infra/database/drizzle/mappers/income-mapper'
 import { IncomesRepository } from '@/src/application/repositories/incomes-repository'
-import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
+import { serializeOccurrenceAmountOverrides } from '@/src/domain/serialize-occurrence-amount-overrides'
 
 export class DrizzleIncomesRepository implements IncomesRepository {
   constructor(private db: DrizzleDb) { }

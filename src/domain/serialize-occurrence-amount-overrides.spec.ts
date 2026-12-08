@@ -1,4 +1,4 @@
-import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
+import { serializeOccurrenceAmountOverrides } from '@/src/domain/serialize-occurrence-amount-overrides'
 
 describe('serializeOccurrenceAmountOverrides', () => {
   it('should return null for empty overrides', () => {

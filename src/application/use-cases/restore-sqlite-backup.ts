@@ -31,23 +31,31 @@ export class RestoreSqliteBackupUseCase {
   }
 
   /**
-   * Replace always closes the live SQLite handle. Reload reconnects DI even
-   * when replace fails after that close (safety copy may have been restored).
+   * Replace closes the live SQLite handle. Reload reconnects DI.
+   * Notices ride along so feedback survives remount.
+   * After an error notice + reload we do not rethrow: rethrow races the
+   * remount and the Backup ViewModel maps native errors to a generic banner.
    */
   private async restoreAndReload(
     restore: () => Promise<void>,
   ): Promise<void> {
     try {
       await restore()
-      await this.appSessionReloader.reload()
+      await this.appSessionReloader.reload({
+        notice: {
+          kind: 'success',
+          title: 'Backup restaurado',
+          message: 'Os dados foram substituídos pelo backup selecionado.',
+        },
+      })
     } catch (error) {
-      try {
-        await this.appSessionReloader.reload()
-      } catch {
-        // Prefer the original restore error for the caller.
-      }
-
-      throw error
+      await this.appSessionReloader.reload({
+        notice: {
+          kind: 'error',
+          title: 'Falha ao restaurar',
+          message: toRestoreNoticeMessage(error),
+        },
+      })
     }
   }
 
@@ -77,4 +85,32 @@ export class RestoreSqliteBackupUseCase {
 
     return backup.relativePath
   }
+}
+
+const FALLBACK_RESTORE_NOTICE =
+  'Não foi possível restaurar o backup.'
+
+const RESTORE_NOTICE_MESSAGES: Record<string, string> = {
+  'Could not create restore safety copy.':
+    'Não foi possível criar a cópia de segurança. O restore foi cancelado.',
+  'Restore failed and safety copy is missing.':
+    'O restore falhou e não havia cópia de segurança para reverter.',
+  'Backup file not found.': 'Arquivo de backup não encontrado.',
+  'SQLite directory is not available on this platform.':
+    'Armazenamento SQLite indisponível neste dispositivo.',
+  'Restore failed.': 'Falha ao restaurar o backup.',
+}
+
+function toRestoreNoticeMessage(error: unknown): string {
+  if (!(error instanceof Error) || error.message.trim().length === 0) {
+    return FALLBACK_RESTORE_NOTICE
+  }
+
+  const mappedMessage = RESTORE_NOTICE_MESSAGES[error.message]
+
+  if (mappedMessage == null) {
+    return FALLBACK_RESTORE_NOTICE
+  }
+
+  return mappedMessage
 }

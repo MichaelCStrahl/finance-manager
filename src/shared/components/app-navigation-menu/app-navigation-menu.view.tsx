@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { Pressable } from 'react-native'
-import { History, House, Menu } from 'lucide-react-native'
+import { Database, History, House, Menu } from 'lucide-react-native'
 
 import { colors } from '@/src/shared/theme/colors'
 import { AppDrawer } from '@/src/shared/components/app-drawer/app-drawer'
@@ -20,6 +20,13 @@ export const AppNavigationMenuView: FC<AppNavigationMenuViewModel> = ({
       return {
         ...item,
         icon: <History size={20} color={colors.text.primary} />,
+      }
+    }
+
+    if (item.key === 'backup') {
+      return {
+        ...item,
+        icon: <Database size={20} color={colors.text.primary} />,
       }
     }
 

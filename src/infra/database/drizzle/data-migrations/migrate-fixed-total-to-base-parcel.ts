@@ -6,7 +6,7 @@ import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 import { expenses } from '@/src/infra/database/drizzle/schema/expenses'
 import { incomes } from '@/src/infra/database/drizzle/schema/incomes'
 import { parseOccurrenceAmountOverrides } from '@/src/shared/utils/parse-occurrence-amount-overrides'
-import { serializeOccurrenceAmountOverrides } from '@/src/shared/utils/serialize-occurrence-amount-overrides'
+import { serializeOccurrenceAmountOverrides } from '@/src/domain/serialize-occurrence-amount-overrides'
 
 const DATA_MIGRATION_ID = 'fixed_total_to_base_parcel_v1'
 

@@ -44,6 +44,8 @@ import { DrizzleExpensesTagsRepository } from '@/src/infra/database/drizzle/repo
 import { DrizzlePaymentMethodsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-payment-methods-repository'
 import { DrizzleUserBackupsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-user-backups-repository'
 import { ExpoBackupFileStore } from '@/src/infra/database/drizzle/backup-file-store/expo-backup-file-store'
+import { ExpoAppVersionReader } from '@/src/infra/system/expo-app-version-reader'
+import { ExpoIdGenerator } from '@/src/infra/system/expo-id-generator'
 
 /**
  * Composition root: liga DrizzleDb → repositórios → use cases.
@@ -118,6 +120,8 @@ export function createDependencies(
     options.backupFileStore ?? new ExpoBackupFileStore(db)
   const appSessionReloader =
     options.appSessionReloader ?? unconfiguredAppSessionReloader
+  const idGenerator = new ExpoIdGenerator()
+  const appVersionReader = new ExpoAppVersionReader()
 
   const restoreSqliteBackup = new RestoreSqliteBackupUseCase(
     userBackups,
@@ -179,10 +183,14 @@ export function createDependencies(
         expensesTags,
         userBackups,
         backupFileStore,
+        idGenerator,
+        appVersionReader,
       ),
       createSqliteBackup: new CreateSqliteBackupUseCase(
         userBackups,
         backupFileStore,
+        idGenerator,
+        appVersionReader,
       ),
       listUserBackups: new ListUserBackupsUseCase(
         userBackups,

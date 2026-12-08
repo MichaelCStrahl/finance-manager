@@ -5,9 +5,11 @@ import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
 
+import type { AppSessionNotice } from '@/src/application/repositories/app-session-reloader'
 import { colors } from '@/src/shared/theme/colors'
 import { AppBootError } from '@/src/shared/components/app-boot-error/app-boot-error'
 import { AppBootLoading } from '@/src/shared/components/app-boot-loading/app-boot-loading'
+import { AppConfirmDialog } from '@/src/shared/components/app-confirm-dialog/app-confirm-dialog'
 
 import {
   createDependencies,
@@ -15,48 +17,71 @@ import {
   type AppDependencies,
 } from '@/src/infra/dependencies'
 import { bootstrapDatabase } from '@/src/infra/database'
+import {
+  consumeAppSessionNotice,
+  setAppSessionNotice,
+} from '@/src/infra/session/app-session-notice'
 
 export default function RootLayout() {
   const [dependencies, setDependencies] = useState<AppDependencies | null>(
     null,
   )
   const [error, setError] = useState<Error | null>(null)
+  const [sessionNotice, setSessionNotice] = useState<AppSessionNotice | null>(
+    null,
+  )
   const bootRequestIdRef = useRef(0)
-  const reloadAppSessionRef = useRef<() => Promise<void>>(async () => {})
+  const reloadAppSessionRef = useRef<
+    (options?: { notice?: AppSessionNotice }) => Promise<void>
+  >(async () => {})
 
-  const reloadAppSession = useCallback(async () => {
-    const requestId = bootRequestIdRef.current + 1
-    bootRequestIdRef.current = requestId
-
-    setDependencies(null)
-    setError(null)
-
-    try {
-      const db = await bootstrapDatabase()
-
-      if (bootRequestIdRef.current !== requestId) {
-        return
+  const reloadAppSession = useCallback(
+    async (options?: { notice?: AppSessionNotice }) => {
+      if (options?.notice != null) {
+        setAppSessionNotice(options.notice)
       }
 
-      setDependencies(
-        createDependencies(db, {
-          appSessionReloader: {
-            reload: () => reloadAppSessionRef.current(),
-          },
-        }),
-      )
-    } catch (bootError) {
-      if (bootRequestIdRef.current !== requestId) {
-        return
-      }
+      const requestId = bootRequestIdRef.current + 1
+      bootRequestIdRef.current = requestId
 
-      setError(
-        bootError instanceof Error
-          ? bootError
-          : new Error(String(bootError)),
-      )
-    }
-  }, [])
+      setDependencies(null)
+      setError(null)
+
+      try {
+        const db = await bootstrapDatabase()
+
+        if (bootRequestIdRef.current !== requestId) {
+          return
+        }
+
+        setDependencies(
+          createDependencies(db, {
+            appSessionReloader: {
+              reload: (reloadOptions) =>
+                reloadAppSessionRef.current(reloadOptions),
+            },
+          }),
+        )
+
+        const notice = consumeAppSessionNotice()
+
+        if (notice != null) {
+          setSessionNotice(notice)
+        }
+      } catch (bootError) {
+        if (bootRequestIdRef.current !== requestId) {
+          return
+        }
+
+        setError(
+          bootError instanceof Error
+            ? bootError
+            : new Error(String(bootError)),
+        )
+      }
+    },
+    [],
+  )
 
   useEffect(() => {
     reloadAppSessionRef.current = reloadAppSession
@@ -98,6 +123,15 @@ export default function RootLayout() {
               headerShown: false,
               contentStyle: styles.stackContent,
             }}
+          />
+          <AppConfirmDialog
+            visible={sessionNotice != null}
+            title={sessionNotice?.title ?? ''}
+            message={sessionNotice?.message ?? ''}
+            confirmLabel="OK"
+            confirmDestructive={sessionNotice?.kind === 'error'}
+            onConfirm={() => setSessionNotice(null)}
+            onCancel={() => setSessionNotice(null)}
           />
         </DependenciesProvider>
       </KeyboardProvider>

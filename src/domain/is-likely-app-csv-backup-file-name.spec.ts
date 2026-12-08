@@ -1,4 +1,4 @@
-import { isLikelyAppCsvBackupFileName } from '@/src/shared/utils/is-likely-app-csv-backup-file-name'
+import { isLikelyAppCsvBackupFileName } from '@/src/domain/is-likely-app-csv-backup-file-name'
 
 describe('isLikelyAppCsvBackupFileName', () => {
   it('accepts csv extensions', () => {

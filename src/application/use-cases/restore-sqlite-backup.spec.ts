@@ -7,6 +7,7 @@ describe('Restore Sqlite Backup Use Case', () => {
   let userBackupsRepository: InMemoryUserBackupsRepository
   let backupFileStore: InMemoryBackupFileStore
   let reloadCalls: number
+  let lastReloadNoticeKind: 'success' | 'error' | null
   let appSessionReloader: AppSessionReloader
   let sut: RestoreSqliteBackupUseCase
 
@@ -14,9 +15,11 @@ describe('Restore Sqlite Backup Use Case', () => {
     userBackupsRepository = new InMemoryUserBackupsRepository()
     backupFileStore = new InMemoryBackupFileStore()
     reloadCalls = 0
+    lastReloadNoticeKind = null
     appSessionReloader = {
-      reload: async () => {
+      reload: async (options) => {
         reloadCalls += 1
+        lastReloadNoticeKind = options?.notice?.kind ?? null
       },
     }
     sut = new RestoreSqliteBackupUseCase(
@@ -46,6 +49,7 @@ describe('Restore Sqlite Backup Use Case', () => {
 
     expect(backupFileStore.restoredRelativePaths).toEqual([written.relativePath])
     expect(reloadCalls).toBe(1)
+    expect(lastReloadNoticeKind).toBe('success')
   })
 
   it('rejects csv backups', async () => {
@@ -65,7 +69,7 @@ describe('Restore Sqlite Backup Use Case', () => {
     expect(reloadCalls).toBe(0)
   })
 
-  it('reloads the session when restore fails after starting replace', async () => {
+  it('reloads the session with an error notice when restore fails', async () => {
     const written = await backupFileStore.writeSqliteBackup({
       backupId: 'b3',
       fileName: 'finance-manager.db',
@@ -83,11 +87,11 @@ describe('Restore Sqlite Backup Use Case', () => {
 
     backupFileStore.failRestore = true
 
-    await expect(
-      sut.execute({ source: 'catalog', backupId: 'b3' }),
-    ).rejects.toThrow('Restore failed.')
-    // Live SQLite handle is closed during replace — reconnect even on failure.
+    // Does not rethrow after notice reload — avoids a remount race that
+    // mapped native errors to a generic Backup banner.
+    await sut.execute({ source: 'catalog', backupId: 'b3' })
     expect(reloadCalls).toBe(1)
+    expect(lastReloadNoticeKind).toBe('error')
   })
 
   it('restores from an external uri', async () => {

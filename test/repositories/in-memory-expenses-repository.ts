@@ -2,7 +2,7 @@ import { amountForMonth } from '@/src/domain/amount-for-month'
 import { isActiveInMonth } from '@/src/domain/is-active-in-month'
 import { ExpensesRepository } from '@/src/application/repositories/expenses-repository'
 import { ExpensesTagsRepository } from '@/src/application/repositories/expenses-tags-repository'
-import { syncExpenseTags } from '@/src/application/repositories/sync-expense-tags'
+import { syncExpenseTags } from '@/src/application/use-cases/sync-expense-tags'
 
 export class InMemoryExpensesRepository implements ExpensesRepository {
   public items: Expense[] = []

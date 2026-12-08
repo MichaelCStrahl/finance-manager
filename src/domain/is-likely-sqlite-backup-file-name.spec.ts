@@ -1,4 +1,4 @@
-import { isLikelySqliteBackupFileName } from '@/src/shared/utils/is-likely-sqlite-backup-file-name'
+import { isLikelySqliteBackupFileName } from '@/src/domain/is-likely-sqlite-backup-file-name'
 
 describe('isLikelySqliteBackupFileName', () => {
   it('accepts common sqlite extensions', () => {

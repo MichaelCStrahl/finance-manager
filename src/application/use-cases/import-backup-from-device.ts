@@ -1,7 +1,7 @@
 import type { BackupFileStore } from '@/src/application/repositories/backup-file-store'
 import { RestoreSqliteBackupUseCase } from '@/src/application/use-cases/restore-sqlite-backup'
-import { isLikelyAppCsvBackupFileName } from '@/src/shared/utils/is-likely-app-csv-backup-file-name'
-import { isLikelySqliteBackupFileName } from '@/src/shared/utils/is-likely-sqlite-backup-file-name'
+import { isLikelyAppCsvBackupFileName } from '@/src/domain/is-likely-app-csv-backup-file-name'
+import { isLikelySqliteBackupFileName } from '@/src/domain/is-likely-sqlite-backup-file-name'
 
 export type ImportBackupFromDeviceUseCaseResponse =
   | { outcome: 'cancelled' }

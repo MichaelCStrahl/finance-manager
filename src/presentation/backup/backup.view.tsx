@@ -10,10 +10,11 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { DatabaseBackup } from 'lucide-react-native'
 
 import { AppButton } from '@/src/shared/components/app-button/app-button'
+import { AppConfirmDialog } from '@/src/shared/components/app-confirm-dialog/app-confirm-dialog'
 import { AppEmptyState } from '@/src/shared/components/app-empty-state/app-empty-state'
 import { AppNavigationMenu } from '@/src/shared/components/app-navigation-menu/app-navigation-menu'
+import { AppScreenLoading } from '@/src/shared/components/app-screen-loading/app-screen-loading'
 import { colors } from '@/src/shared/theme/colors'
-import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
 import { backupStyles } from '@/src/presentation/backup/backup.styles'
 import { BackupListItemView } from '@/src/presentation/backup/components/backup-list-item/backup-list-item.view'
 import type { BackupViewModel } from '@/src/presentation/backup/use-backup.viewModel'
@@ -26,6 +27,7 @@ export const BackupView: FC<BackupViewModel> = ({
   isImporting,
   isRestoring,
   errorMessage,
+  dialog,
   onExportCsv,
   onExportSqlite,
   onShareBackup,
@@ -33,9 +35,10 @@ export const BackupView: FC<BackupViewModel> = ({
   onDeleteBackup,
   onImportFromDevice,
   onDismissError,
+  onDismissDialog,
 }) => {
   if (isLoading && items.length === 0) {
-    return <HomeLoadingView />
+    return <AppScreenLoading />
   }
 
   const isBusy =
@@ -129,6 +132,17 @@ export const BackupView: FC<BackupViewModel> = ({
           </Text>
         </View>
       )}
+
+      <AppConfirmDialog
+        visible={dialog != null}
+        title={dialog?.title ?? ''}
+        message={dialog?.message ?? ''}
+        confirmLabel={dialog?.confirmLabel ?? 'OK'}
+        cancelLabel={dialog?.cancelLabel}
+        confirmDestructive={dialog?.confirmDestructive}
+        onConfirm={() => dialog?.onConfirm()}
+        onCancel={onDismissDialog}
+      />
     </SafeAreaView>
   )
 }

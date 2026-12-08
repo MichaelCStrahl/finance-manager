@@ -12,8 +12,8 @@ import type { HistoryViewModel } from '@/src/presentation/history/use-history.vi
 import { HistoryFiltersView } from '@/src/presentation/history/components/history-filters/history-filters.view'
 import { HistoryAdvancedFiltersView } from '@/src/presentation/history/components/history-advanced-filters/history-advanced-filters.view'
 import { Transaction } from '@/src/presentation/transaction/transaction'
-import { HomeErrorView } from '@/src/presentation/home/components/home-error/home-error.view'
-import { HomeLoadingView } from '@/src/presentation/home/components/home-loading/home-loading.view'
+import { AppScreenError } from '@/src/shared/components/app-screen-error/app-screen-error'
+import { AppScreenLoading } from '@/src/shared/components/app-screen-loading/app-screen-loading'
 import { HomeSummaryView } from '@/src/presentation/home/components/home-summary/home-summary.view'
 import { HomeEntryItem } from '@/src/presentation/home/components/home-entry-item/home-entry-item'
 import { HomeMonthFade } from '@/src/presentation/home/components/home-month-fade/home-month-fade'
@@ -60,11 +60,16 @@ export const HistoryView: FC<HistoryViewModel> = ({
   monthSwipeGesture,
 }) => {
   if (isLoading && summary == null) {
-    return <HomeLoadingView />
+    return <AppScreenLoading />
   }
 
   if (error) {
-    return <HomeErrorView message={error.message} />
+    return (
+      <AppScreenError
+        title="Não foi possível carregar o mês."
+        message={error.message}
+      />
+    )
   }
 
   return (

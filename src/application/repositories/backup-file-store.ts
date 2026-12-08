@@ -32,5 +32,4 @@ export interface BackupFileStore {
   restoreFromRelativePath(relativePath: string): Promise<void>
   restoreFromExternalUri(uri: string): Promise<void>
   pickExternalBackupFile(): Promise<PickedBackupFile | null>
-  readTextFile(uri: string): Promise<string>
 }
