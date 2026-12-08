@@ -65,7 +65,7 @@ describe('Restore Sqlite Backup Use Case', () => {
     expect(reloadCalls).toBe(0)
   })
 
-  it('does not reload when restore fails', async () => {
+  it('reloads the session when restore fails after starting replace', async () => {
     const written = await backupFileStore.writeSqliteBackup({
       backupId: 'b3',
       fileName: 'finance-manager.db',
@@ -86,7 +86,8 @@ describe('Restore Sqlite Backup Use Case', () => {
     await expect(
       sut.execute({ source: 'catalog', backupId: 'b3' }),
     ).rejects.toThrow('Restore failed.')
-    expect(reloadCalls).toBe(0)
+    // Live SQLite handle is closed during replace — reconnect even on failure.
+    expect(reloadCalls).toBe(1)
   })
 
   it('restores from an external uri', async () => {

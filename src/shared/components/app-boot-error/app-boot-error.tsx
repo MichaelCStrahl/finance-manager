@@ -14,6 +14,11 @@ export const AppBootError: FC<AppBootErrorProps> = ({ message }) => {
         Falha ao iniciar o banco de dados.
       </Text>
       <Text style={appBootErrorStyles.message}>{message}</Text>
+      <Text style={appBootErrorStyles.hint}>
+        Se você já salvou um backup fora do app, reabra o Finance Manager e use
+        a tela Backup (menu lateral) → Importar do dispositivo para recuperar
+        os dados.
+      </Text>
     </View>
   )
 }

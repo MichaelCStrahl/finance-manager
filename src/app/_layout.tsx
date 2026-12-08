@@ -1,6 +1,6 @@
 import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { StyleSheet } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { KeyboardProvider } from 'react-native-keyboard-controller'
@@ -21,35 +21,54 @@ export default function RootLayout() {
     null,
   )
   const [error, setError] = useState<Error | null>(null)
+  const bootRequestIdRef = useRef(0)
+  const reloadAppSessionRef = useRef<() => Promise<void>>(async () => {})
 
-  useEffect(() => {
-    let cancelled = false
+  const reloadAppSession = useCallback(async () => {
+    const requestId = bootRequestIdRef.current + 1
+    bootRequestIdRef.current = requestId
 
-    async function boot() {
-      try {
-        const db = await bootstrapDatabase()
-        const nextDependencies = createDependencies(db)
+    setDependencies(null)
+    setError(null)
 
-        if (!cancelled) {
-          setDependencies(nextDependencies)
-        }
-      } catch (bootError) {
-        if (!cancelled) {
-          setError(
-            bootError instanceof Error
-              ? bootError
-              : new Error(String(bootError)),
-          )
-        }
+    try {
+      const db = await bootstrapDatabase()
+
+      if (bootRequestIdRef.current !== requestId) {
+        return
       }
-    }
 
-    void boot()
+      setDependencies(
+        createDependencies(db, {
+          appSessionReloader: {
+            reload: () => reloadAppSessionRef.current(),
+          },
+        }),
+      )
+    } catch (bootError) {
+      if (bootRequestIdRef.current !== requestId) {
+        return
+      }
 
-    return () => {
-      cancelled = true
+      setError(
+        bootError instanceof Error
+          ? bootError
+          : new Error(String(bootError)),
+      )
     }
   }, [])
+
+  useEffect(() => {
+    reloadAppSessionRef.current = reloadAppSession
+  }, [reloadAppSession])
+
+  useEffect(() => {
+    void reloadAppSession()
+
+    return () => {
+      bootRequestIdRef.current += 1
+    }
+  }, [reloadAppSession])
 
   if (error) {
     return (

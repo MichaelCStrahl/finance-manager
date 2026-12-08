@@ -29,6 +29,11 @@ export const useAppNavigationMenuViewModel = (): AppNavigationMenuViewModel => {
       label: 'Histórico',
       href: '/history',
     },
+    {
+      key: 'backup',
+      label: 'Backup',
+      href: '/backup',
+    },
   ]
 
   const onOpen = () => {

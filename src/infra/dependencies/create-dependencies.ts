@@ -1,3 +1,5 @@
+import type { AppSessionReloader } from '@/src/application/repositories/app-session-reloader'
+import type { BackupFileStore } from '@/src/application/repositories/backup-file-store'
 import type { DrizzleDb } from '@/src/infra/database/drizzle/client'
 
 import { CreateTagUseCase } from '@/src/application/use-cases/create-tag'
@@ -5,12 +7,15 @@ import { CreateIncomeUseCase } from '@/src/application/use-cases/create-income'
 import { CreateExpenseUseCase } from '@/src/application/use-cases/create-expense'
 import { CreateCategoryUseCase } from '@/src/application/use-cases/create-category'
 import { CreatePaymentMethodUseCase } from '@/src/application/use-cases/create-payment-method'
+import { CreateCsvBackupUseCase } from '@/src/application/use-cases/create-csv-backup'
+import { CreateSqliteBackupUseCase } from '@/src/application/use-cases/create-sqlite-backup'
 
 import { DeleteTagUseCase } from '@/src/application/use-cases/delete-tag'
 import { DeleteIncomeUseCase } from '@/src/application/use-cases/delete-income'
 import { DeleteExpenseUseCase } from '@/src/application/use-cases/delete-expense'
 import { DeleteCategoryUseCase } from '@/src/application/use-cases/delete-category'
 import { DeletePaymentMethodUseCase } from '@/src/application/use-cases/delete-payment-method'
+import { DeleteUserBackupUseCase } from '@/src/application/use-cases/delete-user-backup'
 
 import { GetMonthSummaryUseCase } from '@/src/application/use-cases/get-month-summary'
 
@@ -19,6 +24,7 @@ import { ListCategoriesUseCase } from '@/src/application/use-cases/list-categori
 import { ListPaymentMethodsUseCase } from '@/src/application/use-cases/list-payment-methods'
 import { ListIncomesByMonthUseCase } from '@/src/application/use-cases/list-incomes-by-month'
 import { ListExpensesByMonthUseCase } from '@/src/application/use-cases/list-expenses-by-month'
+import { ListUserBackupsUseCase } from '@/src/application/use-cases/list-user-backups'
 
 import { SumIncomesByMonthUseCase } from '@/src/application/use-cases/sum-incomes-by-month'
 import { SumExpensesByMonthUseCase } from '@/src/application/use-cases/sum-expenses-by-month'
@@ -26,12 +32,18 @@ import { SumExpensesByMonthUseCase } from '@/src/application/use-cases/sum-expen
 import { UpdateIncomeUseCase } from '@/src/application/use-cases/update-income'
 import { UpdateExpenseUseCase } from '@/src/application/use-cases/update-expense'
 
+import { ShareUserBackupUseCase } from '@/src/application/use-cases/share-user-backup'
+import { RestoreSqliteBackupUseCase } from '@/src/application/use-cases/restore-sqlite-backup'
+import { ImportBackupFromDeviceUseCase } from '@/src/application/use-cases/import-backup-from-device'
+
 import { DrizzleTagsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-tags-repository'
 import { DrizzleIncomesRepository } from '@/src/infra/database/drizzle/repositories/drizzle-incomes-repository'
 import { DrizzleExpensesRepository } from '@/src/infra/database/drizzle/repositories/drizzle-expenses-repository'
 import { DrizzleCategoriesRepository } from '@/src/infra/database/drizzle/repositories/drizzle-categories-repository'
 import { DrizzleExpensesTagsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-expenses-tags-repository'
 import { DrizzlePaymentMethodsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-payment-methods-repository'
+import { DrizzleUserBackupsRepository } from '@/src/infra/database/drizzle/repositories/drizzle-user-backups-repository'
+import { ExpoBackupFileStore } from '@/src/infra/database/drizzle/backup-file-store/expo-backup-file-store'
 
 /**
  * Composition root: liga DrizzleDb → repositórios → use cases.
@@ -46,6 +58,7 @@ export type AppDependencies = {
     categories: DrizzleCategoriesRepository
     expensesTags: DrizzleExpensesTagsRepository
     paymentMethods: DrizzlePaymentMethodsRepository
+    userBackups: DrizzleUserBackupsRepository
   }
   useCases: {
     createTag: CreateTagUseCase
@@ -68,16 +81,49 @@ export type AppDependencies = {
     listExpensesByMonth: ListExpensesByMonthUseCase
     sumExpensesByMonth: SumExpensesByMonthUseCase
     getMonthSummary: GetMonthSummaryUseCase
+    createCsvBackup: CreateCsvBackupUseCase
+    createSqliteBackup: CreateSqliteBackupUseCase
+    listUserBackups: ListUserBackupsUseCase
+    shareUserBackup: ShareUserBackupUseCase
+    deleteUserBackup: DeleteUserBackupUseCase
+    restoreSqliteBackup: RestoreSqliteBackupUseCase
+    importBackupFromDevice: ImportBackupFromDeviceUseCase
   }
 }
 
-export function createDependencies(db: DrizzleDb): AppDependencies {
+export type CreateDependenciesOptions = {
+  appSessionReloader?: AppSessionReloader
+  backupFileStore?: BackupFileStore
+}
+
+const unconfiguredAppSessionReloader: AppSessionReloader = {
+  async reload() {
+    throw new Error('App session reloader is not configured.')
+  },
+}
+
+export function createDependencies(
+  db: DrizzleDb,
+  options: CreateDependenciesOptions = {},
+): AppDependencies {
   const tags = new DrizzleTagsRepository(db)
   const incomes = new DrizzleIncomesRepository(db)
   const categories = new DrizzleCategoriesRepository(db)
   const expensesTags = new DrizzleExpensesTagsRepository(db)
   const paymentMethods = new DrizzlePaymentMethodsRepository(db)
   const expenses = new DrizzleExpensesRepository(db, expensesTags)
+  const userBackups = new DrizzleUserBackupsRepository(db)
+
+  const backupFileStore =
+    options.backupFileStore ?? new ExpoBackupFileStore(db)
+  const appSessionReloader =
+    options.appSessionReloader ?? unconfiguredAppSessionReloader
+
+  const restoreSqliteBackup = new RestoreSqliteBackupUseCase(
+    userBackups,
+    backupFileStore,
+    appSessionReloader,
+  )
 
   return {
     db,
@@ -88,6 +134,7 @@ export function createDependencies(db: DrizzleDb): AppDependencies {
       categories,
       expensesTags,
       paymentMethods,
+      userBackups,
     },
     useCases: {
       createTag: new CreateTagUseCase(tags),
@@ -123,6 +170,37 @@ export function createDependencies(db: DrizzleDb): AppDependencies {
       listExpensesByMonth: new ListExpensesByMonthUseCase(expenses),
       sumExpensesByMonth: new SumExpensesByMonthUseCase(expenses),
       getMonthSummary: new GetMonthSummaryUseCase(incomes, expenses),
+      createCsvBackup: new CreateCsvBackupUseCase(
+        categories,
+        tags,
+        paymentMethods,
+        incomes,
+        expenses,
+        expensesTags,
+        userBackups,
+        backupFileStore,
+      ),
+      createSqliteBackup: new CreateSqliteBackupUseCase(
+        userBackups,
+        backupFileStore,
+      ),
+      listUserBackups: new ListUserBackupsUseCase(
+        userBackups,
+        backupFileStore,
+      ),
+      shareUserBackup: new ShareUserBackupUseCase(
+        userBackups,
+        backupFileStore,
+      ),
+      deleteUserBackup: new DeleteUserBackupUseCase(
+        userBackups,
+        backupFileStore,
+      ),
+      restoreSqliteBackup,
+      importBackupFromDevice: new ImportBackupFromDeviceUseCase(
+        backupFileStore,
+        restoreSqliteBackup,
+      ),
     },
   }
 }

@@ -3,5 +3,9 @@ export function getActiveNavigationKey(pathname: string): string {
     return 'history'
   }
 
+  if (pathname === '/backup' || pathname.startsWith('/backup/')) {
+    return 'backup'
+  }
+
   return 'home'
 }

@@ -3,7 +3,7 @@
     "name": "Finance Manager",
     "slug": "finance-manager",
     "scheme": "finance-manager",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "backgroundColor": "#121214",

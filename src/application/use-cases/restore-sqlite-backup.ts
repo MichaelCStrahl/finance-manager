@@ -15,16 +15,43 @@ export class RestoreSqliteBackupUseCase {
 
   async execute(request: RestoreSqliteBackupUseCaseRequest): Promise<void> {
     if (request.source === 'catalog') {
-      await this.restoreFromCatalog(request.backupId)
-      await this.appSessionReloader.reload()
+      const relativePath = await this.resolveCatalogRelativePath(
+        request.backupId,
+      )
+
+      await this.restoreAndReload(() =>
+        this.backupFileStore.restoreFromRelativePath(relativePath),
+      )
       return
     }
 
-    await this.backupFileStore.restoreFromExternalUri(request.uri)
-    await this.appSessionReloader.reload()
+    await this.restoreAndReload(() =>
+      this.backupFileStore.restoreFromExternalUri(request.uri),
+    )
   }
 
-  private async restoreFromCatalog(backupId: string): Promise<void> {
+  /**
+   * Replace always closes the live SQLite handle. Reload reconnects DI even
+   * when replace fails after that close (safety copy may have been restored).
+   */
+  private async restoreAndReload(
+    restore: () => Promise<void>,
+  ): Promise<void> {
+    try {
+      await restore()
+      await this.appSessionReloader.reload()
+    } catch (error) {
+      try {
+        await this.appSessionReloader.reload()
+      } catch {
+        // Prefer the original restore error for the caller.
+      }
+
+      throw error
+    }
+  }
+
+  private async resolveCatalogRelativePath(backupId: string): Promise<string> {
     const backup = await this.userBackupsRepository.findById(backupId)
 
     if (!backup) {
@@ -48,6 +75,6 @@ export class RestoreSqliteBackupUseCase {
       throw new Error('Backup file not found.')
     }
 
-    await this.backupFileStore.restoreFromRelativePath(backup.relativePath)
+    return backup.relativePath
   }
 }

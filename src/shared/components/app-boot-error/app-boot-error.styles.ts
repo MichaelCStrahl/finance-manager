@@ -14,5 +14,12 @@ export const appBootErrorStyles = StyleSheet.create({
   },
   message: {
     color: colors.text.secondary,
+    marginTop: 8,
+  },
+  hint: {
+    color: colors.text.muted,
+    fontSize: 13,
+    lineHeight: 18,
+    marginTop: 16,
   },
 })
